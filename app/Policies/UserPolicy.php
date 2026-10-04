@@ -27,8 +27,17 @@ class UserPolicy
         return $actor->hasAnyRole(['system_admin', 'data_entry', 'auditor']);
     }
 
+    /**
+     * The tenant's system_admin account is not shown to data_entry at all
+     * (not in the list, not by id) — they may manage accounts but the admin
+     * is outside their world (see also User::scopeVisibleTo()).
+     */
     public function view(User $actor, User $target): bool
     {
+        if ($actor->hasRole('data_entry') && ! $actor->hasRole('system_admin') && $target->hasRole('system_admin')) {
+            return false;
+        }
+
         return $actor->hasAnyRole(['system_admin', 'data_entry', 'auditor']);
     }
 
@@ -50,9 +59,14 @@ class UserPolicy
         return $this->canManage($actor, $target) && ! $target->hasRole('driver');
     }
 
+    /**
+     * Nobody changes their OWN status — not to "on vacation", not to "deactivated", not back to
+     * "active". It is a decision about an account taken by someone else (otherwise an admin could
+     * lock out their own session, or take themselves "off the hook" by going on vacation).
+     */
     public function updateStatus(User $actor, User $target): bool
     {
-        return $this->canManage($actor, $target);
+        return $actor->isNot($target) && $this->canManage($actor, $target);
     }
 
     /**
