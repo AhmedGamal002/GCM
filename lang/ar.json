@@ -324,7 +324,7 @@
   "Compatible vehicle categories": "تصنيفات المركبات المتناسبة",
   "Purchase date": "تاريخ الشراء",
   "Select at least one option.": "اختر خيارًا واحدًا على الأقل.",
-  "Only the asset name can be edited. Capacity, type, affiliation and compatible vehicle categories are locked after creation.": "اسم الأصل فقط قابل للتعديل. السعة والنوع والتبعية وتصنيفات المركبات المتناسبة مقفلة بعد الإنشاء.",
+  "Only the asset name and additional data can be edited. Capacity, type, affiliation and compatible vehicle categories are locked after creation.": "اسم الأصل والبيانات الإضافية فقط قابلين للتعديل. السعة والنوع والتبعية وتصنيفات المركبات المتناسبة مقفلة بعد الإنشاء.",
   "Last updated by :name — :at": "آخر تحديث بواسطة :name — :at",
   "Asset status updated successfully.": "تم تحديث حالة الأصل بنجاح.",
   "Whether this asset is currently out with a project will appear here once the Projects module is available.": "سيظهر هنا ما إذا كان هذا الأصل موجودًا حاليًا في مشروع بمجرد توفر موديول المشاريع.",
@@ -339,7 +339,7 @@
   "Applies to": "خاص بـ",
   "Capacity (CBM)": "السعة (متر مكعب CBM)",
   "Capacity (TON)": "السعة (طن TON)",
-  "Only the name can be edited. The capacity and applicability are locked after creation.": "الاسم فقط قابل للتعديل. السعة والنوعية مقفلة بعد الإنشاء.",
+  "Only the name and additional data can be edited. The capacity and applicability are locked after creation.": "الاسم والبيانات الإضافية فقط قابلين للتعديل. السعة والنوعية مقفلة بعد الإنشاء.",
   "Additional data": "بيانات إضافية",
   "The selected capacity does not apply to this asset type.": "السعة المختارة لا تنطبق على نوع الأصل هذا.",
   "Add Driver": "إضافة سائق",
@@ -445,5 +445,7 @@
   "Choose the container type first.": "اختر نوع الحاوية المدمجة (حاوية / صهريج) أولًا.",
   "No :type capacities are defined yet.": "لا توجد سعات معرّفة لنوع \":type\" بعد.",
   "The selected capacity doesn't apply to a :type.": "السعة المختارة لا تنطبق على نوع \":type\".",
-  "You cannot change the status of your own account — ask the System Admin or Data Entry.": "مينفعش تغيّر حالة حسابك بنفسك — اطلب ده من مدير النظام أو مدخل البيانات."
+  "You cannot change the status of your own account — ask the System Admin or Data Entry.": "مينفعش تغيّر حالة حسابك بنفسك — اطلب ده من مدير النظام أو مدخل البيانات.",
+  "Current file": "الملف الحالي",
+  "Leave empty to keep the current file.": "اترك الحقل فارغًا للإبقاء على الملف الحالي."
 }

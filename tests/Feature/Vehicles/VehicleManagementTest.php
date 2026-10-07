@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Vehicles;
 
-use App\Models\Asset;
 use App\Models\AssetCapacityCategory;
 use App\Models\Tenant;
 use App\Models\User;
@@ -44,16 +43,10 @@ class VehicleManagementTest extends TestCase
         $this->dataEntry = User::factory()->create(['email' => 'de@gcm.test']);
         $this->dataEntry->assignRole('data_entry');
 
-        // The embedded-container capacity in validPayload() must be one the
-        // fleet can field for a hook_lift vehicle + container kind — that's
-        // derived from the asset pool (see EmbeddedCapacityFitsVehicleRule),
-        // so a matching, compatible asset has to exist.
-        $capacity = AssetCapacityCategory::factory()->container()->create(['name' => 'Standard skip']);
-        $hookLift = VehicleCategory::where('slug', 'hook_lift')->firstOrFail();
-        Asset::factory()->create([
-            'asset_type' => 'container',
-            'asset_capacity_category_id' => $capacity->id,
-        ])->compatibleVehicleCategories()->attach($hookLift->id);
+        // The embedded-container capacity in validPayload() only has to apply
+        // to the chosen kind (container) — see EmbeddedCapacityFitsTypeRule.
+        // No asset has to exist for it.
+        AssetCapacityCategory::factory()->container()->create(['name' => 'Standard skip']);
     }
 
     private function validPayload(array $overrides = []): array
@@ -326,7 +319,7 @@ class VehicleManagementTest extends TestCase
 
         $response
             ->assertJsonPath('data.availability.on_maintenance', 1)
-            ->assertJsonPath('data.availability.on_trip', 0);
+            ->assertJsonMissingPath('data.availability.on_trip');
     }
 
     public function test_export_returns_xlsx_and_pdf(): void

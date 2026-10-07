@@ -324,7 +324,7 @@
   "Compatible vehicle categories": "Compatible vehicle categories",
   "Purchase date": "Purchase date",
   "Select at least one option.": "Select at least one option.",
-  "Only the asset name can be edited. Capacity, type, affiliation and compatible vehicle categories are locked after creation.": "Only the asset name can be edited. Capacity, type, affiliation and compatible vehicle categories are locked after creation.",
+  "Only the asset name and additional data can be edited. Capacity, type, affiliation and compatible vehicle categories are locked after creation.": "Only the asset name and additional data can be edited. Capacity, type, affiliation and compatible vehicle categories are locked after creation.",
   "Last updated by :name — :at": "Last updated by :name — :at",
   "Asset status updated successfully.": "Asset status updated successfully.",
   "Whether this asset is currently out with a project will appear here once the Projects module is available.": "Whether this asset is currently out with a project will appear here once the Projects module is available.",
@@ -339,7 +339,7 @@
   "Applies to": "Applies to",
   "Capacity (CBM)": "Capacity (CBM)",
   "Capacity (TON)": "Capacity (TON)",
-  "Only the name can be edited. The capacity and applicability are locked after creation.": "Only the name can be edited. The capacity and applicability are locked after creation.",
+  "Only the name and additional data can be edited. The capacity and applicability are locked after creation.": "Only the name and additional data can be edited. The capacity and applicability are locked after creation.",
   "Additional data": "Additional data",
   "The selected capacity does not apply to this asset type.": "The selected capacity does not apply to this asset type.",
   "Add Driver": "Add Driver",
@@ -445,5 +445,7 @@
   "Choose the container type first.": "Choose the container type first.",
   "No :type capacities are defined yet.": "No :type capacities are defined yet.",
   "The selected capacity doesn't apply to a :type.": "The selected capacity doesn't apply to a :type.",
-  "You cannot change the status of your own account — ask the System Admin or Data Entry.": "You cannot change the status of your own account — ask the System Admin or Data Entry."
+  "You cannot change the status of your own account — ask the System Admin or Data Entry.": "You cannot change the status of your own account — ask the System Admin or Data Entry.",
+  "Current file": "Current file",
+  "Leave empty to keep the current file.": "Leave empty to keep the current file."
 }
