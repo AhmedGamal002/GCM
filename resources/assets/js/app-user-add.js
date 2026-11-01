@@ -39,6 +39,14 @@ document.addEventListener('DOMContentLoaded', function () {
       data.append('photo', photo);
     }
 
+    // Optional signature / operational stamp (private uploads).
+    ['signature', 'stamp'].forEach(function (name) {
+      const file = document.getElementById(name).files[0];
+      if (file) {
+        data.append(name, file);
+      }
+    });
+
     // Server limit: 2 MB per photo — fail now, not after the upload.
     const tooLarge = window.gcmFileGuard(form, { default: 2048 });
     if (tooLarge) {
@@ -63,7 +71,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const message =
           error.response && error.response.data && error.response.data.errors
             ? Object.values(error.response.data.errors).flat().join(' ')
-            : t.generic_error || 'Something went wrong. Please try again.';
+            : window.gcmErrorMessage(error);
 
         errorBox.textContent = message;
         errorBox.classList.remove('d-none');

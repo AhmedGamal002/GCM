@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToTenant;
+use App\Concerns\VisibleToContractorAccount;
+use App\Domain\Settings\Support\ExpiryWarning;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -21,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Driver extends Model
 {
-    use BelongsToTenant;
+    use BelongsToTenant, VisibleToContractorAccount;
 
     protected $fillable = [
         'user_id',
@@ -66,6 +68,12 @@ class Driver extends Model
         return $this->belongsTo(Vehicle::class, 'default_vehicle_id');
     }
 
+    /** The contractor that supplies this driver (null = GCM's own). */
+    public function contractor(): BelongsTo
+    {
+        return $this->belongsTo(Contractor::class);
+    }
+
     /** FRD: view/edit pages show "Last updated by X — <datetime>". */
     public function updatedBy(): BelongsTo
     {
@@ -81,5 +89,26 @@ class Driver extends Model
     public function qualifiedVehicleCategories(): BelongsToMany
     {
         return $this->belongsToMany(VehicleCategory::class, 'driver_vehicle_categories');
+    }
+
+    /**
+     * The single "Valid / Need review / Expired" status of the list row, from the four documents and every
+     * entry permit (see ExpiryWarning::overall()). List queries eager-load `entryPermits`.
+     *
+     * @return array{status: string, status_label: string}|null
+     */
+    public function documentsStatus(): ?array
+    {
+        return app(ExpiryWarning::class)->overall(
+            // Raw column values, not the Carbon casts: this runs once per row of a long list.
+            [
+                $this->getRawOriginal('residence_valid_to'),
+                $this->getRawOriginal('license_valid_to'),
+                $this->getRawOriginal('operational_license_valid_to'),
+                $this->getRawOriginal('insurance_valid_to'),
+                ...$this->entryPermits->map(fn ($permit) => $permit->getRawOriginal('valid_to'))->all(),
+            ],
+            ExpiryWarning::SCOPE_DRIVER,
+        );
     }
 }

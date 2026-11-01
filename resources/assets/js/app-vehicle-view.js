@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function showError(message) {
     loading.classList.add('d-none');
-    errorBox.textContent = message || t.generic_error;
+    errorBox.textContent = message || (window.gcmI18n && window.gcmI18n.unknown);
     errorBox.classList.remove('d-none');
   }
 
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('vv-embedded').textContent = v.has_embedded_container
       ? `${v.embedded_container_type}${v.embedded_capacity_category ? ' — ' + v.embedded_capacity_category.name : ''}`
       : '—';
-    document.getElementById('vv-affiliation').textContent = v.affiliation === 'gcm' ? t.gcm || 'GCM' : v.affiliation;
+    document.getElementById('vv-affiliation').textContent = v.affiliation === 'gcm' ? t.gcm || 'GCM' : v.entity_name || t.contractor || v.affiliation;
     document.getElementById('vv-entity').textContent = v.entity_name || '';
 
     if (v.updated_by_name && t.last_updated_by) {
@@ -103,14 +103,16 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('vv-edit-link').href = (t.edit_url_base || '/app/vehicle/edit') + '/' + v.id;
 
     // Documents and truck entry permits — two separate sections.
-    const attachmentCell = (d) =>
-      d.has_attachment
-        ? '<a href="' + d.download_url + '" class="btn btn-sm btn-text-primary"><i class="ti ti-download"></i></a>'
-        : '—';
+    const attachmentCell = (d) => (d.has_attachment ? window.gcmViewAttachment(d.download_url) : '—');
 
     const allDocs = v.documents || [];
     const documents = allDocs.filter((d) => d.type !== 'entry_permit');
     const permits = allDocs.filter((d) => d.type === 'entry_permit');
+
+    // Same DataTables look as the list pages (search + pagination) for both
+    // tables — data is already loaded with the vehicle, so no server
+    // round-trip, just the shared visual/behaviour shell.
+    const dtOptions = (emptyMessage) => window.gcmDocTableOptions(t, emptyMessage);
 
     if (documents.length) {
       document.getElementById('vv-docs-body').innerHTML = documents
@@ -120,34 +122,36 @@ document.addEventListener('DOMContentLoaded', function () {
             '<td>' + esc((t.doc_labels && t.doc_labels[d.type]) || d.type) + '</td>' +
             '<td>' + esc(d.document_number) + '</td>' +
             '<td>' + esc(d.valid_to) + '</td>' +
+            '<td>' + window.gcmExpiryBar(d.expiry) + '</td>' +
+            '<td>' + window.gcmExpiryTag(d.expiry) + '</td>' +
             '<td>' + attachmentCell(d) + '</td></tr>'
         )
         .join('');
+      $('#vv-docs-table').DataTable(dtOptions(t.no_documents || 'No documents recorded for this vehicle.'));
       document.getElementById('vehicle-docs-card').classList.remove('d-none');
     }
 
+    document.getElementById('vv-permits-body').innerHTML = permits
+      .map(
+        (d) =>
+          '<tr>' +
+          '<td>' + esc(d.area_name) + '</td>' +
+          '<td>' + esc(d.document_number) + '</td>' +
+          '<td>' + esc(d.valid_to) + '</td>' +
+          '<td>' + window.gcmExpiryBar(d.expiry) + '</td>' +
+          '<td>' + window.gcmExpiryTag(d.expiry) + '</td>' +
+          '<td>' + attachmentCell(d) + '</td></tr>'
+      )
+      .join('');
+    $('#vv-permits-table').DataTable(dtOptions(t.no_entry_permits_v || 'No entry permits recorded for this vehicle.'));
     document.getElementById('vehicle-permits-card').classList.remove('d-none');
-    if (permits.length) {
-      document.getElementById('vv-permits-body').innerHTML = permits
-        .map(
-          (d) =>
-            '<tr>' +
-            '<td>' + esc(d.area_name) + '</td>' +
-            '<td>' + esc(d.document_number) + '</td>' +
-            '<td>' + esc(d.valid_to) + '</td>' +
-            '<td>' + attachmentCell(d) + '</td></tr>'
-        )
-        .join('');
-      document.getElementById('vv-permits-table').classList.remove('d-none');
-    } else {
-      document.getElementById('vv-permits-empty').classList.remove('d-none');
-    }
 
     document.querySelector(`#vehicleStatusForm input[name="new_status"][value="${v.operational_status}"]`).checked = true;
 
     loading.classList.add('d-none');
     content.classList.remove('d-none');
-    document.getElementById('vehicle-status-card').classList.remove('d-none');
+    window.gcmRecalcDocTables();
+    if (window.gcmCanManage) document.getElementById('vehicle-status-card').classList.remove('d-none');
   }
 
   window.axios

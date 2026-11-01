@@ -13,6 +13,9 @@ document.addEventListener('DOMContentLoaded', function () {
   const defaultVehicleSelect = document.getElementById('default_vehicle_id');
   window.initGcmSelects(form);
 
+  // FRD §1.3: belongs to GCM or to a contractor (pick one from the list).
+  const affiliation = window.gcmAffiliation(form);
+
   cancelLink.href = t.view_url_base + '/' + id;
 
   const permitsList = document.getElementById('entry-permits-list');
@@ -34,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
       root.querySelector('.entry-valid-to').value = permit.valid_to || '';
       if (permit.has_attachment) {
         const hint = root.querySelector('.entry-current');
-        hint.innerHTML = '<a href="/api/v1/driver-entry-permits/' + permit.id + '/attachment" target="_blank"><i class="ti ti-download"></i></a>';
+        hint.innerHTML = window.gcmViewAttachment('/api/v1/driver-entry-permits/' + permit.id + '/attachment');
         hint.classList.remove('d-none');
       }
     }
@@ -57,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   function showError(message) {
-    errorBox.textContent = message || t.generic_error;
+    errorBox.textContent = message || (window.gcmI18n && window.gcmI18n.unknown);
     errorBox.classList.remove('d-none');
     window.scrollTo(0, 0);
   }
@@ -113,8 +116,8 @@ document.addEventListener('DOMContentLoaded', function () {
         defaultVehicleSelect.disabled = false;
         window.refreshGcmSelect(defaultVehicleSelect);
       })
-      .catch(function () {
-        defaultVehicleSelect.innerHTML = '<option value="">' + (t.generic_error || 'Something went wrong. Please try again.') + '</option>';
+      .catch(function (error) {
+        defaultVehicleSelect.innerHTML = '<option value="">' + window.gcmErrorMessage(error) + '</option>';
         window.refreshGcmSelect(defaultVehicleSelect);
       });
   }
@@ -150,6 +153,8 @@ document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('email').value = d.email;
       document.getElementById('phone').value = d.phone;
       quill.root.innerHTML = d.additional_data || '';
+      // Without this the edit would post the default "GCM" and move a contractor's driver.
+      affiliation.set(d.affiliation, d.contractor);
 
       if (d.updated_by_name && t.last_updated_by) {
         const at = d.updated_at ? new Date(d.updated_at).toLocaleString() : '';
@@ -188,7 +193,7 @@ document.addEventListener('DOMContentLoaded', function () {
       ].forEach(function (doc) {
         if (!doc[1] || !doc[1].has_attachment) return;
         const el = document.getElementById(doc[0] + '_current');
-        el.innerHTML = '<a href="/api/v1/drivers/' + id + '/documents/' + doc[2] + '" target="_blank"><i class="ti ti-download"></i></a>';
+        el.innerHTML = window.gcmViewAttachment('/api/v1/drivers/' + id + '/documents/' + doc[2]);
         el.classList.remove('d-none');
       });
 
@@ -220,6 +225,9 @@ document.addEventListener('DOMContentLoaded', function () {
     data.append('email', document.getElementById('email').value);
     data.append('phone', document.getElementById('phone').value);
     data.append('additional_data', quill.root.innerHTML);
+    const aff = affiliation.get();
+    data.append('affiliation', aff.affiliation);
+    if (aff.contractor_id) data.append('contractor_id', aff.contractor_id);
     data.append('_method', 'PATCH');
 
     const newPassword = document.getElementById('password').value;

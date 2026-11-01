@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Users;
 
+use App\Models\Company;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
@@ -84,6 +85,19 @@ class AdminEditsEveryAccountTest extends TestCase
         $this->actingAs($this->admin, 'web')->patchJson("/api/v1/users/{$user->id}", $this->payload($user))->assertOk();
 
         $this->assertSame('keep@gcm.test', $user->fresh()->email);
+    }
+
+    public function test_the_admin_changes_the_email_of_a_client_account(): void
+    {
+        $client = User::factory()->client(Company::factory()->create(['prefix' => 'ALN']))->create(['email' => 'c@alnoor.test', 'phone' => '+966500000801']);
+
+        $this->actingAs($this->admin, 'web')
+            ->patchJson("/api/v1/client-users/{$client->id}", [
+                'name' => $client->name, 'email' => 'c2@alnoor.test', 'phone' => $client->phone, 'role' => 'client_project_manager',
+                'company_id' => $client->company_id, 'projects_scope' => 'all',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.email', 'c2@alnoor.test');
     }
 
     public function test_the_admin_edits_their_own_account_but_the_role_never_changes(): void

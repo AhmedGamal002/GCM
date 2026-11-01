@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Casts\SanitizedRichText;
 use App\Concerns\BelongsToTenant;
+use App\Concerns\VisibleToContractorAccount;
+use App\Domain\Settings\Support\ExpiryWarning;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vehicle extends Model
 {
-    use BelongsToTenant, HasFactory;
+    use BelongsToTenant, HasFactory, VisibleToContractorAccount;
 
     /**
      * tenant_id is deliberately excluded — stamped by BelongsToTenant.
@@ -36,6 +39,7 @@ class Vehicle extends Model
     protected function casts(): array
     {
         return [
+        'additional_data' => SanitizedRichText::class,
             'has_embedded_container' => 'boolean',
         ];
     }
@@ -48,6 +52,12 @@ class Vehicle extends Model
     public function embeddedCapacityCategory(): BelongsTo
     {
         return $this->belongsTo(AssetCapacityCategory::class, 'embedded_asset_capacity_category_id');
+    }
+
+    /** The contractor that supplies this vehicle (null = GCM's own). */
+    public function contractor(): BelongsTo
+    {
+        return $this->belongsTo(Contractor::class);
     }
 
     /** FRD: view/edit pages show "Last updated by X — <datetime>". */
@@ -74,5 +84,20 @@ class Vehicle extends Model
     public function plate(): string
     {
         return trim(mb_strtoupper((string) $this->plate_letters).' '.$this->plate_numbers);
+    }
+
+    /**
+     * The single "Valid / Need review / Expired" status of the list row, from every dated document and
+     * entry permit (see ExpiryWarning::overall()). List queries eager-load `documents`.
+     *
+     * @return array{status: string, status_label: string}|null
+     */
+    public function documentsStatus(): ?array
+    {
+        // Raw column values, not the Carbon casts: this runs once per row of a list that can have 50,000 of them.
+        return app(ExpiryWarning::class)->overall(
+            $this->documents->map(fn ($document) => $document->getRawOriginal('valid_to')),
+            ExpiryWarning::SCOPE_VEHICLE,
+        );
     }
 }

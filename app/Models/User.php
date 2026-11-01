@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Casts\SanitizedRichText;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Concerns\BelongsToTenant;
+use App\Domain\Users\Actions\RevokeUserSessions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
@@ -16,6 +19,15 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
   use BelongsToTenant, HasApiTokens, HasFactory, HasRoles, Notifiable;
+
+  /** FRD §1.4 — the two roles that belong to a client company. */
+  public const CLIENT_ROLES = ['client_project_manager', 'client_project_auditor'];
+
+  /** FRD §1.4 — the role of a contractor company's account. */
+  public const CONTRACTOR_ROLE = 'contractor_user';
+
+  /** The accounts a contractor's own account may see (FRD §6.1.1): its drivers and its contractor users. */
+  public const CONTRACTOR_VISIBLE_ROLES = ['driver', 'contractor_user'];
 
   protected $guard_name = 'web';
 
@@ -58,8 +70,10 @@ class User extends Authenticatable
   protected function casts(): array
   {
     return [
+      'additional_data' => SanitizedRichText::class,
       'email_verified_at' => 'datetime',
       'password' => 'hashed',
+      'all_projects' => 'boolean',
     ];
   }
 
@@ -80,12 +94,61 @@ class User extends Authenticatable
         $user->code = $candidate;
       }
     });
+
+    // A new password (self-service change, admin edit, reset link) ends the account's other sessions, tokens and
+    // "remember me" cookies — one hook so no path that sets a password can forget to.
+    static::saved(function (User $user) {
+      if (! $user->wasRecentlyCreated && $user->wasChanged('password')) {
+        RevokeUserSessions::execute($user);
+      }
+    });
+  }
+
+  public function driver(): HasOne
+  {
+    return $this->hasOne(Driver::class);
+  }
+
+  /** The client company a client account belongs to (null for everyone else). */
+  public function company(): BelongsTo
+  {
+    return $this->belongsTo(Company::class);
+  }
+
+  /** The contractor a contractor-supplied driver belongs to (null for everyone else). */
+  public function contractor(): BelongsTo
+  {
+    return $this->belongsTo(Contractor::class);
+  }
+
+  /** The projects a client account was assigned to (only used when all_projects is false). */
+  public function projects(): BelongsToMany
+  {
+    return $this->belongsToMany(Project::class);
   }
 
   /**
-   * Accounts a data_entry user is not allowed to know about: the tenant's
-   * system_admin. Everyone else sees every account of the tenant (the
-   * auditor included — FRD V01.14: view/export on every page).
+   * The FRD list's "اسم الجهة التابع لها": the operating company (the
+   * tenant) for GCM staff and GCM's own drivers, the client company for a
+   * client account, the contractor for a contractor-supplied driver.
+   */
+  public function entityName(): ?string
+  {
+    return match ($this->affiliation) {
+      'gcm' => $this->tenant?->name,
+      'client' => $this->company?->name,
+      'contractor' => $this->contractor?->name,
+      default => null,
+    };
+  }
+
+  /**
+   * Accounts an actor is not allowed to know about:
+   *  - data_entry never sees the tenant's system_admin;
+   *  - a contractor's own account (FRD §6) sees only its contractor's drivers
+   *    and contractor users — never GCM staff, clients or another contractor.
+   * Everyone else sees every account of the tenant (the auditor included —
+   * FRD V01.14: view/export on every page).
    */
   public function scopeVisibleTo(Builder $query, User $actor): Builder
   {
@@ -93,12 +156,62 @@ class User extends Authenticatable
       $query->whereDoesntHave('roles', fn ($r) => $r->where('name', 'system_admin'));
     }
 
+    if ($actor->isContractorUser()) {
+      if ($actor->contractor_id === null) {
+        $query->whereRaw('0 = 1');
+      } else {
+        $query->where('users.contractor_id', $actor->contractor_id)
+          ->whereHas('roles', fn ($r) => $r->whereIn('name', self::CONTRACTOR_VISIBLE_ROLES));
+      }
+    }
+
     return $query;
   }
 
-  public function driver(): HasOne
+  /**
+   * Whether $actor (a contractor's own account) may open this account:
+   * a driver or contractor user of the same contractor.
+   */
+  public function isInContractorOf(User $actor): bool
   {
-    return $this->hasOne(Driver::class);
+    return $actor->contractor_id !== null
+      && $this->contractor_id !== null
+      && (int) $this->contractor_id === (int) $actor->contractor_id
+      && $this->hasAnyRole(self::CONTRACTOR_VISIBLE_ROLES);
+  }
+
+  public function isClient(): bool
+  {
+    return $this->hasAnyRole(self::CLIENT_ROLES);
+  }
+
+  /** A contractor company's own account (not a contractor-supplied driver — that one is a driver). */
+  public function isContractorUser(): bool
+  {
+    return $this->hasRole(self::CONTRACTOR_ROLE);
+  }
+
+  /**
+   * Accounts that carry a signature and an operational stamp (both optional):
+   * a client company's accounts (FRD §1.4) and — by the client's request, not
+   * the FRD — GCM's own staff (system admin / data entry / auditor). Drivers
+   * and contractor users have neither.
+   */
+  public function canHaveSignatureStamp(): bool
+  {
+    return $this->hasAnyRole([...self::CLIENT_ROLES, 'system_admin', 'data_entry', 'auditor']);
+  }
+
+  /**
+   * FRD §1.4 — a client account sees the projects of ITS company only:
+   * every one of them when it was given "all projects" (current and
+   * future), otherwise just the ones it was assigned. Anyone who isn't a
+   * client account gets an empty list here (GCM staff aren't limited to a
+   * company, so callers don't ask them this question).
+   */
+  public function accessibleProjects(): Builder
+  {
+    return Project::query()->visibleTo($this);
   }
 
   /** FRD: view/edit pages show "Last updated by X — <datetime>". */

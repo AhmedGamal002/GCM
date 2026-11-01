@@ -4,19 +4,20 @@ namespace App\Http\Requests\Vehicles;
 
 use App\Domain\Vehicles\Rules\EmbeddedCapacityFitsTypeRule;
 use App\Http\Requests\Concerns\NormalizesRichTextInput;
+use App\Http\Requests\Concerns\ValidatesAffiliation;
 use App\Models\Vehicle;
 use App\Models\VehicleDocument;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * FRD §1.5.3 "Create new vehicle" form. Contractor affiliation isn't
- * offered yet (no Contractor entity until Week 5) — `affiliation` is
- * forced to 'gcm' server-side, same as StoreUserRequest does for drivers.
+ * FRD §1.5.3 "Create new vehicle" form. The affiliation radio is GCM or a
+ * contractor; choosing a contractor requires picking one (see
+ * ValidatesAffiliation).
  */
 class StoreVehicleRequest extends FormRequest
 {
-    use NormalizesRichTextInput;
+    use NormalizesRichTextInput, ValidatesAffiliation;
 
     public function authorize(): bool
     {
@@ -35,7 +36,7 @@ class StoreVehicleRequest extends FormRequest
                     ->where(fn ($q) => $q->where('tenant_id', $tenantId)
                         ->where('plate_letters', $this->input('plate_letters'))),
             ],
-            'vehicle_category_id' => ['required', 'integer', 'exists:vehicle_categories,id'],
+            'vehicle_category_id' => ['required', 'integer', Rule::exists('vehicle_categories', 'id')->where('tenant_id', $tenantId)],
 
             'has_embedded_container' => ['required', 'boolean'],
             'embedded_container_type' => ['nullable', 'required_if:has_embedded_container,1,true', Rule::in(['container', 'tank'])],
@@ -49,9 +50,7 @@ class StoreVehicleRequest extends FormRequest
 
             'operational_status' => ['required', Rule::in(['active', 'on_maintenance', 'deactivated'])],
 
-            // Only 'gcm' is a valid choice today; a submitted 'contractor'
-            // is rejected until the Contractor module lands.
-            'affiliation' => ['required', Rule::in(['gcm'])],
+            ...$this->affiliationRules(),
 
             'photo_front' => ['nullable', 'image', 'max:4096'],
             'photo_back' => ['nullable', 'image', 'max:4096'],

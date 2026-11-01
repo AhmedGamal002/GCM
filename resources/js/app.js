@@ -1,7 +1,16 @@
 import './bootstrap';
 import './busy';
+import './gcm-errors';
 import './page-loader';
+import './vacation-readonly';
+import './required-marks';
 import './gcm-select2';
+import './gcm-fetch-all';
+import './gcm-map-embed';
+import './gcm-affiliation';
+import './gcm-prefix-check';
+import './expiry-bar';
+import './gcm-attachment';
 /*
   Add custom scripts here
 */

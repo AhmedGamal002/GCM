@@ -4,6 +4,7 @@ namespace App\Http\Requests\Vehicles;
 
 use App\Domain\Vehicles\Rules\EmbeddedCapacityFitsTypeRule;
 use App\Http\Requests\Concerns\NormalizesRichTextInput;
+use App\Http\Requests\Concerns\ValidatesAffiliation;
 use App\Models\Vehicle;
 use App\Models\VehicleDocument;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
  */
 class UpdateVehicleRequest extends FormRequest
 {
-    use NormalizesRichTextInput;
+    use NormalizesRichTextInput, ValidatesAffiliation;
 
     private ?Vehicle $targetVehicle = null;
 
@@ -43,7 +44,7 @@ class UpdateVehicleRequest extends FormRequest
                     ->where(fn ($q) => $q->where('tenant_id', $tenantId)
                         ->where('plate_letters', $this->input('plate_letters'))),
             ],
-            'vehicle_category_id' => ['required', 'integer', 'exists:vehicle_categories,id'],
+            'vehicle_category_id' => ['required', 'integer', Rule::exists('vehicle_categories', 'id')->where('tenant_id', $tenantId)],
 
             'has_embedded_container' => ['required', 'boolean'],
             'embedded_container_type' => ['nullable', 'required_if:has_embedded_container,1,true', Rule::in(['container', 'tank'])],
@@ -54,6 +55,8 @@ class UpdateVehicleRequest extends FormRequest
                     $this->boolean('has_embedded_container') ? $this->input('embedded_container_type') : null,
                 ),
             ],
+
+            ...$this->affiliationRules($this->targetVehicle()->contractor_id, optional: true),
 
             'photo_front' => ['nullable', 'image', 'max:4096'],
             'photo_back' => ['nullable', 'image', 'max:4096'],

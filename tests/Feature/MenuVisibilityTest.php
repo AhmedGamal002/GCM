@@ -168,8 +168,9 @@ class MenuVisibilityTest extends TestCase
     }
 
     /**
-     * The sidebar groups the built modules under two section titles:
-     * "Accounts" (Users, Drivers) and "Fleet & Assets" (Vehicles, Assets).
+     * The sidebar groups the built modules under four section titles:
+     * "Accounts" (Users, Drivers), "Fleet & Assets" (Vehicles, Assets),
+     * "Operations" (Facilities) and "Clients & Projects" (Client Companies).
      * A title only shows when something under it survives for the role.
      */
     private function headers(User $user): array
@@ -180,22 +181,211 @@ class MenuVisibilityTest extends TestCase
         return array_map('html_entity_decode', $m[1]);
     }
 
-    public function test_system_admin_and_data_entry_see_both_section_titles(): void
+    public function test_system_admin_and_data_entry_see_all_section_titles(): void
     {
         $dataEntry = User::factory()->create();
         $dataEntry->assignRole('data_entry');
 
-        $this->assertSame(['Accounts', 'Fleet & Assets'], $this->headers($this->tenantAdmin));
-        $this->assertSame(['Accounts', 'Fleet & Assets'], $this->headers($dataEntry));
+        // The "System" title (General Settings) is the system admin's alone.
+        $this->assertSame(['Accounts', 'Fleet & Assets', 'Operations', 'Clients & Projects', 'System'], $this->headers($this->tenantAdmin));
+        $this->assertSame(['Accounts', 'Fleet & Assets', 'Operations', 'Clients & Projects'], $this->headers($dataEntry));
+    }
+
+    public function test_only_the_system_admin_sees_the_general_settings_menu_item(): void
+    {
+        $this->actingAs($this->tenantAdmin, 'web')->get('/app/user/list')->assertSee('app/settings', false);
+
+        foreach (['data_entry', 'auditor', 'driver'] as $role) {
+            $user = User::factory()->create();
+            $user->assignRole($role);
+            $this->actingAs($user, 'web')->get('/app/user/list')->assertDontSee('app/settings', false);
+        }
     }
 
     /** FRD V01.14: auditor now sees Users/Drivers too, so it gets the "Accounts" header as well — same set as data_entry/system_admin. */
-    public function test_an_auditor_sees_both_section_titles_too(): void
+    public function test_an_auditor_sees_all_section_titles_too(): void
     {
         $auditor = User::factory()->create();
         $auditor->assignRole('auditor');
 
-        $this->assertSame(['Accounts', 'Fleet & Assets'], $this->headers($auditor));
+        $this->assertSame(['Accounts', 'Fleet & Assets', 'Operations', 'Clients & Projects'], $this->headers($auditor));
+    }
+
+    /** FRD V01.14 §1.8: facilities are (view / export) for the auditor, full for system_admin / data_entry, hidden from drivers. */
+    #[\PHPUnit\Framework\Attributes\DataProvider('facilityRolesProvider')]
+    public function test_the_facilities_menu_item_shows_for_the_backoffice_roles(string $role): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole($role);
+
+        $this->actingAs($user, 'web')->get('/dashboard')
+            ->assertOk()
+            ->assertSee('>Facilities<', false)
+            ->assertSee('app/facility/list', false);
+    }
+
+    public static function facilityRolesProvider(): array
+    {
+        return [['system_admin'], ['data_entry'], ['auditor']];
+    }
+
+    public function test_a_driver_does_not_see_the_facilities_menu_item(): void
+    {
+        $driver = User::factory()->create();
+        $driver->assignRole('driver');
+
+        $this->actingAs($driver, 'web')->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('>Facilities<', false)
+            ->assertDontSee('app/facility/list', false);
+    }
+
+    /**
+     * Services (FRD V01.14 §1.9) under Operations: everyone back-office sees
+     * the two lists; only system_admin / data_entry see the two "Add" items;
+     * a driver sees nothing. One actor per test (see CLAUDE.md).
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('servicesMenuProvider')]
+    public function test_services_menu_visibility_per_role(string $role, bool $sees, bool $canAdd): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole($role);
+
+        $page = $this->actingAs($user, 'web')->get('/dashboard')->assertOk();
+
+        foreach (['>Services<', 'app/main-service/list', 'app/sub-service/list'] as $needle) {
+            $sees ? $page->assertSee($needle, false) : $page->assertDontSee($needle, false);
+        }
+        foreach (['app/main-service/add', 'app/sub-service/add'] as $needle) {
+            $canAdd ? $page->assertSee($needle, false) : $page->assertDontSee($needle, false);
+        }
+    }
+
+    /**
+     * The sidebar is three levels deep: Services > Main Services > List, Add and
+     * Services > Sub Services > List, Add — in that order, each group before its own items.
+     */
+    public function test_the_services_menu_is_grouped_into_main_and_sub_services(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('system_admin');
+
+        $this->actingAs($user, 'web')->get('/dashboard')->assertOk()->assertSeeInOrder([
+            '>Services<',
+            '>Main Services<', 'app/main-service/list', 'app/main-service/add',
+            '>Sub Services<', 'app/sub-service/list', 'app/sub-service/add',
+        ], false);
+    }
+
+    public static function servicesMenuProvider(): array
+    {
+        return [
+            'system_admin' => ['system_admin', true, true],
+            'data_entry' => ['data_entry', true, true],
+            'auditor' => ['auditor', true, false],
+            'driver' => ['driver', false, false],
+        ];
+    }
+
+    /** The "Add" sub-item under Facilities/Vehicles/Assets matches each module's create ability: system_admin/data_entry only. */
+    public function test_only_managers_see_the_add_sub_item_under_facilities_vehicles_and_assets(): void
+    {
+        $dataEntry = User::factory()->create();
+        $dataEntry->assignRole('data_entry');
+        $auditor = User::factory()->create();
+        $auditor->assignRole('auditor');
+
+        foreach ([$this->tenantAdmin, $dataEntry] as $manager) {
+            $this->actingAs($manager, 'web')->get('/dashboard')->assertOk()
+                ->assertSee('app/facility/add', false)
+                ->assertSee('app/vehicle/add', false)
+                ->assertSee('app/asset/add', false);
+        }
+
+        $this->actingAs($auditor, 'web')->get('/dashboard')->assertOk()
+            ->assertDontSee('app/facility/add', false)
+            ->assertDontSee('app/vehicle/add', false)
+            ->assertDontSee('app/asset/add', false);
+    }
+
+    /** Client Companies (FRD V01.14 §1.11): admin/data_entry manage it, auditor views it, driver never sees it. */
+    public function test_client_companies_menu_visibility_per_role(): void
+    {
+        $dataEntry = User::factory()->create();
+        $dataEntry->assignRole('data_entry');
+        $auditor = User::factory()->create();
+        $auditor->assignRole('auditor');
+        $driver = User::factory()->create();
+        $driver->assignRole('driver');
+
+        foreach ([$this->tenantAdmin, $dataEntry] as $manager) {
+            $this->actingAs($manager, 'web')->get('/dashboard')->assertOk()
+                ->assertSee('>Client Companies<', false)
+                ->assertSee('app/company/list', false)
+                ->assertSee('app/company/add', false);
+        }
+
+        // the auditor sees the list but not the "Add" link
+        $this->actingAs($auditor, 'web')->get('/dashboard')->assertOk()
+            ->assertSee('app/company/list', false)
+            ->assertDontSee('app/company/add', false);
+
+        $this->actingAs($driver, 'web')->get('/dashboard')->assertOk()
+            ->assertDontSee('>Client Companies<', false)
+            ->assertDontSee('app/company/list', false);
+    }
+
+    /** Contractors (FRD V01.14 §1.10) under Operations: admin/data_entry manage, auditor views, driver never sees it. */
+    public function test_contractors_menu_visibility_per_role(): void
+    {
+        $dataEntry = User::factory()->create();
+        $dataEntry->assignRole('data_entry');
+        $auditor = User::factory()->create();
+        $auditor->assignRole('auditor');
+        $driver = User::factory()->create();
+        $driver->assignRole('driver');
+
+        foreach ([$this->tenantAdmin, $dataEntry] as $manager) {
+            $this->actingAs($manager, 'web')->get('/dashboard')->assertOk()
+                ->assertSee('>Contractors<', false)
+                ->assertSee('app/contractor/list', false)
+                ->assertSee('app/contractor/add', false);
+        }
+
+        // the auditor sees the list but not the "Add" link
+        $this->actingAs($auditor, 'web')->get('/dashboard')->assertOk()
+            ->assertSee('app/contractor/list', false)
+            ->assertDontSee('app/contractor/add', false);
+
+        $this->actingAs($driver, 'web')->get('/dashboard')->assertOk()
+            ->assertDontSee('>Contractors<', false)
+            ->assertDontSee('app/contractor/list', false);
+    }
+
+    /** Client Projects (FRD V01.14 §1.12): same visibility as Client Companies — admin/data_entry manage, auditor views, driver never sees it. */
+    public function test_client_projects_menu_visibility_per_role(): void
+    {
+        $dataEntry = User::factory()->create();
+        $dataEntry->assignRole('data_entry');
+        $auditor = User::factory()->create();
+        $auditor->assignRole('auditor');
+        $driver = User::factory()->create();
+        $driver->assignRole('driver');
+
+        foreach ([$this->tenantAdmin, $dataEntry] as $manager) {
+            $this->actingAs($manager, 'web')->get('/dashboard')->assertOk()
+                ->assertSee('>Client Projects<', false)
+                ->assertSee('app/project/list', false)
+                ->assertSee('app/project/add', false);
+        }
+
+        $this->actingAs($auditor, 'web')->get('/dashboard')->assertOk()
+            ->assertSee('app/project/list', false)
+            ->assertDontSee('app/project/add', false);
+
+        $this->actingAs($driver, 'web')->get('/dashboard')->assertOk()
+            ->assertDontSee('>Client Projects<', false)
+            ->assertDontSee('app/project/list', false);
     }
 
     public function test_a_driver_sees_no_section_titles_at_all(): void

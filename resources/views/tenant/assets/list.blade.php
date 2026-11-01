@@ -35,6 +35,9 @@
     view: @json(__('View')),
     actions: @json(__('Actions')),
     add_asset: @json(__('Add Asset')),
+    insert_asset: @json(__('Insert asset into project')),
+    can_insert_asset: @json(auth()->user()->can('insertIntoProject', \App\Models\Asset::class)),
+    insert_asset_url: @json(route('app-asset-insert-into-project')),
     search_asset: @json(__('Search Asset')),
     no_assets_found: @json(__('No assets found.')),
     generic_error: @json(__('Something went wrong. Please try again.')),
@@ -94,7 +97,7 @@
     <div class="d-flex justify-content-between align-items-center row pt-4 gap-4 gap-md-0">
       <div class="col-md-4 asset_type"></div>
       <div class="col-md-4 asset_status"></div>
-      <div class="col-md-4 asset_affiliation"></div>
+      <div class="col-md-4 asset_affiliation @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
     </div>
   </div>
   <div class="card-datatable table-responsive">

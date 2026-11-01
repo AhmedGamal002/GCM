@@ -13,6 +13,9 @@ document.addEventListener('DOMContentLoaded', function () {
   const defaultVehicleSelect = document.getElementById('default_vehicle_id');
   window.initGcmSelects(form);
 
+  // FRD §1.3: belongs to GCM or to a contractor (pick one from the list).
+  const affiliation = window.gcmAffiliation(form);
+
   const editorEl = document.getElementById('additional-data-editor');
   const quill = new Quill(editorEl, { theme: 'snow', placeholder: '' });
 
@@ -59,8 +62,8 @@ document.addEventListener('DOMContentLoaded', function () {
         defaultVehicleSelect.disabled = false;
         window.refreshGcmSelect(defaultVehicleSelect);
       })
-      .catch(function () {
-        defaultVehicleSelect.innerHTML = '<option value="">' + (t.generic_error || 'Something went wrong. Please try again.') + '</option>';
+      .catch(function (error) {
+        defaultVehicleSelect.innerHTML = '<option value="">' + window.gcmErrorMessage(error) + '</option>';
         window.refreshGcmSelect(defaultVehicleSelect);
       });
   }
@@ -78,8 +81,8 @@ document.addEventListener('DOMContentLoaded', function () {
       });
       categoryCheckboxes.querySelectorAll('input').forEach((cb) => cb.addEventListener('change', refreshVehicleOptions));
     })
-    .catch(function () {
-      categoryCheckboxes.textContent = t.generic_error || 'Something went wrong. Please try again.';
+    .catch(function (error) {
+      categoryCheckboxes.textContent = window.gcmErrorMessage(error);
     });
 
   addPermitBtn.addEventListener('click', function () {
@@ -113,6 +116,9 @@ document.addEventListener('DOMContentLoaded', function () {
     data.append('password_confirmation', document.getElementById('password_confirmation').value);
     data.append('status', form.querySelector('input[name="status"]:checked').value);
     data.append('additional_data', quill.root.innerHTML);
+    const aff = affiliation.get();
+    data.append('affiliation', aff.affiliation);
+    if (aff.contractor_id) data.append('contractor_id', aff.contractor_id);
 
     categoryCheckboxes.querySelectorAll('input:checked').forEach(function (cb, i) {
       data.append(`vehicle_category_ids[${i}]`, cb.dataset.categoryId);
@@ -152,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const message =
           error.response && error.response.data && error.response.data.errors
             ? Object.values(error.response.data.errors).flat().join(' ')
-            : t.generic_error || 'Something went wrong. Please try again.';
+            : window.gcmErrorMessage(error);
 
         errorBox.textContent = message;
         errorBox.classList.remove('d-none');

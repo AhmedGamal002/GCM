@@ -33,17 +33,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function showError(message) {
     loading.classList.add('d-none');
-    errorBox.textContent = message || t.generic_error;
+    errorBox.textContent = message || (window.gcmI18n && window.gcmI18n.unknown);
     errorBox.classList.remove('d-none');
-  }
-
-  function setDocLink(anchorId, doc, downloadType) {
-    const anchor = document.getElementById(anchorId);
-    if (doc && doc.has_attachment) {
-      anchor.href = `/api/v1/drivers/${id}/documents/${downloadType}`;
-      anchor.target = '_blank';
-      anchor.classList.remove('d-none');
-    }
   }
 
   function render(d) {
@@ -58,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('dv-code').textContent = d.code;
     document.getElementById('dv-email').textContent = d.email;
     document.getElementById('dv-phone').textContent = d.phone;
-    document.getElementById('dv-affiliation').textContent = d.affiliation === 'gcm' ? 'GCM' : d.affiliation;
+    document.getElementById('dv-affiliation').textContent = d.affiliation === 'gcm' ? 'GCM' : d.entity_name || d.affiliation;
     document.getElementById('dv-default-vehicle').textContent = d.default_vehicle
       ? d.default_vehicle.plate + (d.default_vehicle.category ? ' — ' + d.default_vehicle.category : '')
       : (t.not_set || '—');
@@ -87,44 +78,62 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.getElementById('dv-edit-link').href = t.edit_url_base + '/' + d.id;
 
-    document.getElementById('dv-residence-number').textContent = d.residence.number || '—';
-    document.getElementById('dv-residence-valid-to').textContent = d.residence.valid_to || '—';
-    setDocLink('dv-residence-download', d.residence, 'residence');
-
-    document.getElementById('dv-license-number').textContent = d.license.number || '—';
-    document.getElementById('dv-license-valid-to').textContent = d.license.valid_to || '—';
-    setDocLink('dv-license-download', d.license, 'license');
-
-    document.getElementById('dv-operational-license-number').textContent = d.operational_license.number || '—';
-    document.getElementById('dv-operational-license-valid-to').textContent = d.operational_license.valid_to || '—';
-    setDocLink('dv-operational-license-download', d.operational_license, 'operational-license');
-
-    document.getElementById('dv-insurance-number').textContent = d.insurance.number || '—';
-    document.getElementById('dv-insurance-valid-to').textContent = d.insurance.valid_to || '—';
-    setDocLink('dv-insurance-download', d.insurance, 'insurance');
+    // One table for the four dated documents, like the vehicle page: number, end date, the bar with the days
+    // left, the Valid / Need review / Expired tag and the attachment.
+    const attachmentCell = function (url) {
+      return url ? window.gcmViewAttachment(url) : '—';
+    };
+    const docRows = [
+      ['residence', d.residence, 'residence'],
+      ['license', d.license, 'license'],
+      ['operational_license', d.operational_license, 'operational-license'],
+      ['insurance', d.insurance, 'insurance']
+    ];
+    document.getElementById('dv-docs-body').innerHTML = docRows
+      .map(function (row) {
+        const doc = row[1];
+        return (
+          '<tr>' +
+          '<td>' + escapeHtml((t.doc_labels && t.doc_labels[row[0]]) || row[0]) + '</td>' +
+          '<td>' + escapeHtml(doc.number || '—') + '</td>' +
+          '<td>' + escapeHtml(doc.valid_to || '—') + '</td>' +
+          '<td>' + window.gcmExpiryBar(doc.expiry) + '</td>' +
+          '<td>' + window.gcmExpiryTag(doc.expiry) + '</td>' +
+          '<td>' + attachmentCell(doc.has_attachment ? '/api/v1/drivers/' + id + '/documents/' + row[2] : null) + '</td>' +
+          '</tr>'
+        );
+      })
+      .join('');
+    $('#dv-docs-table').DataTable(window.gcmDocTableOptions(t, t.no_documents || 'No documents recorded for this driver.'));
 
     const permitsBody = document.getElementById('dv-entry-permits-body');
-    if (d.entry_permits && d.entry_permits.length) {
-      permitsBody.innerHTML = d.entry_permits
-        .map(function (p) {
-          const attachment = p.has_attachment
-            ? '<a href="/api/v1/driver-entry-permits/' + p.id + '/attachment" target="_blank">' + (t.download || 'Download') + '</a>'
-            : t.no_attachment || 'No attachment';
-          return (
-            '<tr><td>' + escapeHtml(p.area_name) + '</td><td>' + escapeHtml(p.permit_number) + '</td><td>' + escapeHtml(p.valid_to) + '</td><td>' + attachment + '</td></tr>'
-          );
-        })
-        .join('');
-    } else {
-      permitsBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">—</td></tr>';
-    }
+    permitsBody.innerHTML = (d.entry_permits || [])
+      .map(function (p) {
+        return (
+          '<tr>' +
+          '<td>' + escapeHtml(p.area_name) + '</td>' +
+          '<td>' + escapeHtml(p.permit_number) + '</td>' +
+          '<td>' + escapeHtml(p.valid_to) + '</td>' +
+          '<td>' + window.gcmExpiryBar(p.expiry) + '</td>' +
+          '<td>' + window.gcmExpiryTag(p.expiry) + '</td>' +
+          '<td>' + attachmentCell(p.has_attachment ? '/api/v1/driver-entry-permits/' + p.id + '/attachment' : null) + '</td>' +
+          '</tr>'
+        );
+      })
+      .join('');
+
+    // Same DataTables look as the list pages (search + pagination), on data that's already loaded — no
+    // server round-trip for a handful of rows. Initialised once the rows are in the DOM.
+    $('#dv-entry-permits-table').DataTable(window.gcmDocTableOptions(t, t.no_entry_permits || 'No entry permits recorded for this driver.'));
+    document.getElementById('driver-permits-card').classList.remove('d-none');
 
     document.querySelector(`#driverStatusForm input[name="new_status"][value="${d.status}"]`).checked = true;
 
     loading.classList.add('d-none');
     content.classList.remove('d-none');
     document.getElementById('driver-documents-section').classList.remove('d-none');
-    document.getElementById('driver-status-card').classList.remove('d-none');
+    window.gcmRecalcDocTables();
+    if (window.gcmCanManage) document.getElementById('driver-status-card').classList.remove('d-none');
   }
 
   window.axios

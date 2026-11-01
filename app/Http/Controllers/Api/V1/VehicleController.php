@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Settings\Support\ExpiryWarning;
 use App\Domain\Vehicles\Actions\CreateVehicleAction;
 use App\Domain\Vehicles\Actions\UpdateVehicleAction;
 use App\Domain\Vehicles\Actions\UpdateVehicleStatusAction;
@@ -15,12 +16,14 @@ use App\Models\Driver;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Models\VehicleDocument;
+use App\Support\PdfExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Same "no implicit route-model binding" reasoning as UserController:
@@ -32,7 +35,7 @@ use Maatwebsite\Excel\Facades\Excel;
  */
 class VehicleController extends Controller
 {
-    private const LIST_WITH = ['tenant', 'category', 'embeddedCapacityCategory'];
+    private const LIST_WITH = ['tenant', 'category', 'embeddedCapacityCategory', 'contractor'];
 
     /**
      * Explicit allowlist for `sort_by` — never the raw request value
@@ -76,7 +79,7 @@ class VehicleController extends Controller
             })
             ->orderBy($sortBy, $sortDir)
             ->when($sortBy === 'plate_letters', fn ($q) => $q->orderBy('plate_numbers', $sortDir))
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return VehicleResource::collection($vehicles);
     }
@@ -122,7 +125,10 @@ class VehicleController extends Controller
     {
         Gate::authorize('viewAny', Vehicle::class);
 
+        $actor = request()->user();
+
         $countsByCategoryId = Vehicle::query()
+            ->visibleTo($actor)
             ->selectRaw('vehicle_category_id, count(*) as total')
             ->groupBy('vehicle_category_id')
             ->pluck('total', 'vehicle_category_id');
@@ -142,6 +148,7 @@ class VehicleController extends Controller
             ->values();
 
         $byStatus = Vehicle::query()
+            ->visibleTo($actor)
             ->selectRaw('operational_status, count(*) as total')
             ->groupBy('operational_status')
             ->pluck('total', 'operational_status');
@@ -162,22 +169,22 @@ class VehicleController extends Controller
     {
         Gate::authorize('export', Vehicle::class);
 
-        $vehicles = $this->filteredQuery($request)->get();
+        $query = $this->filteredQuery($request);
 
+        // A big list is streamed in chunks (see PdfExport::downloadQuery) instead of loaded whole.
         if ($request->query('format', 'xlsx') === 'pdf') {
-            // DomPDF is CPU-heavy on big lists; the default 30s cap on shared
-            // hosting turns a slow export into a 500. Excel is unaffected.
-            set_time_limit(180);
-
-            $pdf = app('dompdf.wrapper')->loadView('tenant.vehicles.export-pdf', ['vehicles' => $vehicles]);
-
-            return $pdf->download('vehicles.pdf');
+            return PdfExport::downloadQuery('tenant.vehicles.export-pdf', 'vehicles', $query, 'vehicles.pdf');
         }
 
-        return Excel::download(new VehiclesExport($vehicles), 'vehicles.xlsx');
+        return Excel::download(new VehiclesExport($query->get()), 'vehicles.xlsx');
     }
 
-    public function downloadDocument(int $vehicle, int $document)
+    /**
+     * A document's / entry permit's file, shown inline (same as the driver's documents): the pages open it
+     * in a new tab for the browser's viewer, which has its own download button. Only pdf/jpg/png can be
+     * uploaded, so inline is safe (and the nosniff header keeps it from being read as anything else).
+     */
+    public function downloadDocument(int $vehicle, int $document): StreamedResponse
     {
         $vehicle = Vehicle::findOrFail($vehicle);
 
@@ -186,9 +193,9 @@ class VehicleController extends Controller
         /** @var VehicleDocument $doc */
         $doc = $vehicle->documents()->findOrFail($document);
 
-        abort_if($doc->attachment_path === null, 404);
+        abort_if($doc->attachment_path === null || ! Storage::disk('local')->exists($doc->attachment_path), 404);
 
-        return Storage::disk('local')->download($doc->attachment_path);
+        return Storage::disk('local')->response($doc->attachment_path);
     }
 
     /**
@@ -230,10 +237,18 @@ class VehicleController extends Controller
     private function filteredQuery(Request $request): Builder
     {
         return Vehicle::query()
-            ->with(self::LIST_WITH)
+            // A contractor's own account only ever sees its contractor's vehicles.
+            ->visibleTo($request->user())
+            // `documents` (permits included) feed the list's documents-status column and its export.
+            ->with([...self::LIST_WITH, 'documents'])
             ->when($request->filled('category'), fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $request->string('category'))))
             ->when($request->filled('operational_status'), fn ($q) => $q->where('operational_status', $request->string('operational_status')))
             ->when($request->filled('affiliation'), fn ($q) => $q->where('affiliation', $request->string('affiliation')))
+            ->when($request->filled('contractor_id'), fn ($q) => $q->where('contractor_id', $request->integer('contractor_id')))
+            // "Documents Status" filter: ok | warning | expired — the SQL twin of the tag on each row.
+            ->when(in_array($request->string('documents_status')->toString(), ExpiryWarning::STATUSES, true), fn ($q) => app(ExpiryWarning::class)->filterByOverallStatus(
+                $q, $request->string('documents_status')->toString(), ExpiryWarning::SCOPE_VEHICLE, [], 'documents'
+            ))
             ->when($request->filled('search'), function ($q) use ($request) {
                 // The UI shows/exposes the plate as "AAA 1234" (Vehicle::plate(),
                 // letters + space + numbers), but it's stored as two separate

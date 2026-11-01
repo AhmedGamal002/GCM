@@ -14,6 +14,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Demo accounts (admin@gcm.test, driver@gcm.test, ...) all use the factory's public default password. On a live
+        // system the roles are seeded on their own: `php artisan db:seed --class=RoleSeeder --force` (DEPLOYMENT.md §7).
+        if (app()->isProduction()) {
+            throw new \RuntimeException('DatabaseSeeder creates demo accounts with a known password and must not run in production — seed RoleSeeder only.');
+        }
+
         $this->call([
             RoleSeeder::class,
             PermissionSeeder::class,
@@ -37,6 +43,11 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AssetCapacityCategorySeeder::class,
             AssetSeeder::class,
+            IntermediateFacilitySeeder::class,
+            ServiceSeeder::class,
+            ContractorSeeder::class,
+            CompanySeeder::class,
+            ProjectSeeder::class,
         ]);
 
         User::factory()->create(['name' => 'System Admin', 'email' => 'admin@gcm.test'])
@@ -47,6 +58,12 @@ class DatabaseSeeder extends Seeder
 
         User::factory()->create(['name' => 'Auditor', 'email' => 'auditor@gcm.test'])
             ->assignRole('auditor');
+
+        // Client-company accounts (FRD §1.4) — need the companies/projects seeded above.
+        $this->call(ClientUserSeeder::class);
+
+        // Contractor users (FRD §1.4) — need the contractors seeded above.
+        $this->call(ContractorUserSeeder::class);
 
         // A driver needs a matching `drivers` row (residence/license/
         // insurance), not just the role — assignRole() alone reproduced

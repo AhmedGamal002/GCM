@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Support\ArabicText;
+use App\Support\Brand;
 use App\Support\PdfLabels;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\VehicleCategorySeeder;
@@ -34,11 +35,35 @@ class ExportPdfLayoutTest extends TestCase
         ], fn ($v) => $v !== null))->render();
     }
 
+    /** The data tables only — the report header (logo / exported by) is a small table of its own. */
+    private function dataTables(string $html): int
+    {
+        return preg_match_all('/<table(?![^>]*report-head)/', $html);
+    }
+
+    public function test_every_pdf_opens_with_the_logo_and_who_exported_it_and_when(): void
+    {
+        $this->seed(RoleSeeder::class);
+        app()->instance('tenant', Tenant::create(['name' => 'GCM', 'slug' => 'gcm', 'status' => 'active']));
+        $admin = User::factory()->create(['name' => 'Sara Exporter']);
+        $admin->assignRole('system_admin');
+        $this->actingAs($admin, 'web');
+        $this->travelTo(now()->setDateTime(2026, 10, 6, 14, 5, 9));
+
+        $html = $this->render(3);
+
+        $this->assertStringContainsString('assets/img/branding/logo-light.png', $html);
+        $this->assertFileExists(Brand::logoPath());
+        $this->assertStringContainsString('Exported by: Sara Exporter', $html);
+        $this->assertStringContainsString('Date: 2026-10-06', $html);
+        $this->assertStringContainsString('Time: 14:05:09', $html);
+    }
+
     public function test_rows_are_split_into_tables_of_forty(): void
     {
         $html = $this->render(100);
 
-        $this->assertSame(3, substr_count($html, '<table'));            // 40 + 40 + 20
+        $this->assertSame(3, $this->dataTables($html));                     // 40 + 40 + 20
         $this->assertSame(3, substr_count($html, '<thead>'));           // header repeats per page
         $this->assertSame(200, substr_count($html, '<td>'));            // 100 rows x 2 cells, none lost in the split
     }
@@ -54,7 +79,7 @@ class ExportPdfLayoutTest extends TestCase
     {
         $html = $this->render(10);
 
-        $this->assertSame(1, substr_count($html, '<table'));
+        $this->assertSame(1, $this->dataTables($html));
         $this->assertSame(0, substr_count($html, 'page-break-after'));
     }
 
@@ -160,5 +185,46 @@ class ExportPdfLayoutTest extends TestCase
         // Without font subsetting the whole ~750KB DejaVu file is embedded in every PDF.
         $this->assertLessThan(200_000, strlen($pdf));
         $this->assertStringContainsString('DejaVu', $pdf);
+    }
+
+    private function renderColumns(int $columns, array $cells = null): string
+    {
+        $headers = array_map(fn ($i) => "H{$i}", range(1, $columns));
+
+        return view('exports.pdf-table', [
+            'title' => 'Wide',
+            'headers' => $headers,
+            'rows' => collect([$cells ?? array_map(fn ($i) => "v{$i}", range(1, $columns))]),
+        ])->render();
+    }
+
+    public function test_a_table_wider_than_five_columns_prints_on_landscape_so_the_last_columns_are_not_cut_off(): void
+    {
+        $this->assertStringContainsString('size: A4 landscape', $this->renderColumns(9));
+        $this->assertStringContainsString('size: A4 landscape', $this->renderColumns(6));
+        $this->assertStringNotContainsString('landscape', $this->renderColumns(5));
+        $this->assertStringNotContainsString('landscape', $this->renderColumns(2));
+
+        // Wider tables also get a smaller font so they fit.
+        $this->assertStringContainsString('font-size: 7px', $this->renderColumns(9));
+        $this->assertStringContainsString('font-size: 9px', $this->renderColumns(4));
+    }
+
+    public function test_a_list_cell_puts_each_item_on_its_own_line_and_escapes_it(): void
+    {
+        $html = $this->renderColumns(2, [['Standard skip', 'Roll-on/off', '<b>x</b>'], 'plain']);
+
+        $this->assertStringContainsString('Standard skip<br>Roll-on/off<br>&lt;b&gt;x&lt;/b&gt;', $html);
+        $this->assertStringNotContainsString('<b>x</b>', $html);
+        $this->assertSame(2, substr_count($html, '<td>'), 'a list is still one cell');
+    }
+
+    public function test_english_cells_wrap_while_arabic_ones_never_do(): void
+    {
+        $this->assertStringContainsString('white-space: normal', $this->renderColumns(3));
+
+        app()->setLocale('ar');
+        $this->assertStringContainsString('white-space: nowrap', $this->renderColumns(3));
+        $this->assertStringNotContainsString('white-space: normal', $this->renderColumns(3));
     }
 }

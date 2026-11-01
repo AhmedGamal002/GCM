@@ -19,15 +19,29 @@ final class PdfLabels
         // affiliation
         'gcm' => 'GCM',
         'contractor' => 'Contractor',
+        'client' => 'Client',
         // asset type / category scope
         'container' => 'Container',
         'tank' => 'Tank',
         'both' => 'Both',
+        // intermediate facility environmental service
+        'disposal' => 'Safe disposal',
+        'sewage_treatment' => 'Sewage treatment',
+        'recycle' => 'Recycling',
+        // main service type of service
+        'non_hazardous' => 'Non-Hazardous waste',
+        'hazardous' => 'Hazardous waste',
+        'supplying' => 'Supplying',
         // GCM roles
         'system_admin' => 'System Admin',
         'data_entry' => 'Data Entry',
         'auditor' => 'Auditor',
         'driver' => 'Driver',
+        // client-company roles
+        'client_project_manager' => 'Project Manager',
+        'client_project_auditor' => 'Project Auditor',
+        // contractor company
+        'contractor_user' => 'Contractor User',
     ];
 
     public static function of(?string $value): string

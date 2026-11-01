@@ -67,13 +67,15 @@ $(function () {
   let currentCategory = '';
   let currentStatus = '';
   let currentAffiliation = '';
+  let currentDocumentsStatus = '';
 
   // Filters currently applied to the list — the table's own requests AND the
   // Excel/PDF export read this, so an export always matches what is on screen.
   const listParams = () => ({
     category: currentCategory || undefined,
     operational_status: currentStatus || undefined,
-    affiliation: currentAffiliation || undefined
+    affiliation: currentAffiliation || undefined,
+    documents_status: currentDocumentsStatus || undefined
   });
 
   dt.DataTable({
@@ -92,6 +94,7 @@ $(function () {
       { data: 'trips_count' },
       { data: 'affiliation' },
       { data: 'operational_status' },
+      { data: 'documents_status', defaultContent: '' },
       { data: 'id' }
     ],
     columnDefs: [
@@ -130,7 +133,7 @@ $(function () {
       {
         targets: 5,
         orderable: false,
-        render: (data, type, full) => (full.affiliation === 'gcm' ? t.gcm || 'GCM' : t.contractor || full.affiliation)
+        render: (data, type, full) => (full.affiliation === 'gcm' ? t.gcm || 'GCM' : escapeHtml(full.entity_name || t.contractor || full.affiliation))
       },
       {
         targets: 6,
@@ -138,6 +141,13 @@ $(function () {
           const s = statusObj[full.operational_status] || { title: full.operational_status, class: 'bg-label-secondary' };
           return '<span class="badge ' + s.class + '">' + s.title + '</span>';
         }
+      },
+      {
+        // Valid / Need review / Expired across every document and entry permit of the vehicle.
+        targets: 7,
+        orderable: false,
+        searchable: false,
+        render: (data, type, full) => window.gcmExpiryTag(full.documents_status)
       },
       {
         targets: -1,
@@ -265,6 +275,21 @@ $(function () {
         });
       affiliationSelect.append('<option value="gcm">' + (t.gcm || 'GCM') + '</option>');
       affiliationSelect.append('<option value="contractor">' + (t.contractor || 'Contractor') + '</option>');
+
+      // Documents status filter — the same Valid / Need review / Expired as the column.
+      const documentsSelect = $(
+        '<select class="form-select"><option value="">' + (t.all_documents_statuses || 'All documents statuses') + '</option></select>'
+      )
+        .appendTo('.vehicle_documents')
+        .on('change', function () {
+          currentDocumentsStatus = $(this).val();
+          api.draw();
+        });
+      [
+        ['ok', t.valid || 'Valid'],
+        ['warning', t.need_review || 'Need review'],
+        ['expired', t.expired || 'Expired']
+      ].forEach((o) => documentsSelect.append('<option value="' + o[0] + '">' + o[1] + '</option>'));
     }
   });
 });

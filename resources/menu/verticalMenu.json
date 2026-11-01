@@ -5,7 +5,7 @@
       "name": "Dashboard",
       "icon": "menu-icon tf-icons ti ti-smart-home",
       "slug": "app-dashboard",
-      "roles": ["system_admin", "data_entry", "auditor", "driver"]
+      "roles": ["system_admin", "data_entry", "auditor", "driver", "contractor_user"]
     },
     {
       "menuHeader": "Accounts"
@@ -14,13 +14,13 @@
       "name": "Users",
       "icon": "menu-icon tf-icons ti ti-users",
       "slug": "app-user",
-      "roles": ["system_admin", "data_entry", "auditor"],
+      "roles": ["system_admin", "data_entry", "auditor", "contractor_user"],
       "submenu": [
         {
           "url": "app/user/list",
           "name": "List",
           "slug": "app-user-list",
-          "roles": ["system_admin", "data_entry", "auditor"]
+          "roles": ["system_admin", "data_entry", "auditor", "contractor_user"]
         },
         {
           "name": "View",
@@ -59,13 +59,13 @@
       "name": "Drivers",
       "icon": "menu-icon tf-icons ti ti-steering-wheel",
       "slug": "app-driver",
-      "roles": ["system_admin", "data_entry", "auditor"],
+      "roles": ["system_admin", "data_entry", "auditor", "contractor_user"],
       "submenu": [
         {
           "url": "app/driver/list",
           "name": "List",
           "slug": "app-driver-list",
-          "roles": ["system_admin", "data_entry", "auditor"]
+          "roles": ["system_admin", "data_entry", "auditor", "contractor_user"]
         },
         {
           "url": "app/driver/add",
@@ -82,13 +82,19 @@
       "name": "Vehicles",
       "icon": "menu-icon tf-icons ti ti-truck",
       "slug": "app-vehicle",
-      "roles": ["system_admin", "data_entry", "auditor"],
+      "roles": ["system_admin", "data_entry", "auditor", "contractor_user"],
       "submenu": [
         {
           "url": "app/vehicle/list",
           "name": "List",
           "slug": "app-vehicle-list",
-          "roles": ["system_admin", "data_entry", "auditor"]
+          "roles": ["system_admin", "data_entry", "auditor", "contractor_user"]
+        },
+        {
+          "url": "app/vehicle/add",
+          "name": "Add",
+          "slug": "app-vehicle-add",
+          "roles": ["system_admin", "data_entry"]
         },
         {
           "url": "app/vehicle-category/list",
@@ -102,19 +108,157 @@
       "name": "Assets",
       "icon": "menu-icon tf-icons ti ti-box",
       "slug": "app-asset",
-      "roles": ["system_admin", "data_entry", "auditor"],
+      "roles": ["system_admin", "data_entry", "auditor", "contractor_user"],
       "submenu": [
         {
           "url": "app/asset/list",
           "name": "List",
           "slug": "app-asset-list",
-          "roles": ["system_admin", "data_entry", "auditor"]
+          "roles": ["system_admin", "data_entry", "auditor", "contractor_user"]
+        },
+        {
+          "url": "app/asset/add",
+          "name": "Add",
+          "slug": "app-asset-add",
+          "roles": ["system_admin", "data_entry"]
         },
         {
           "url": "app/asset-category/list",
           "name": "Capacities",
           "slug": "app-asset-category-list",
           "roles": ["system_admin", "data_entry", "auditor"]
+        }
+      ]
+    },
+    {
+      "menuHeader": "Operations"
+    },
+    {
+      "name": "Facilities",
+      "icon": "menu-icon tf-icons ti ti-building-factory-2",
+      "slug": "app-facility",
+      "roles": ["system_admin", "data_entry", "auditor"],
+      "submenu": [
+        {
+          "url": "app/facility/list",
+          "name": "List",
+          "slug": "app-facility-list",
+          "roles": ["system_admin", "data_entry", "auditor"]
+        },
+        {
+          "url": "app/facility/add",
+          "name": "Add",
+          "slug": "app-facility-add",
+          "roles": ["system_admin", "data_entry"]
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "icon": "menu-icon tf-icons ti ti-list-details",
+      "slug": ["app-main-service", "app-sub-service"],
+      "roles": ["system_admin", "data_entry", "auditor"],
+      "submenu": [
+        {
+          "name": "Main Services",
+          "slug": "app-main-service",
+          "roles": ["system_admin", "data_entry", "auditor"],
+          "submenu": [
+            {
+              "url": "app/main-service/list",
+              "name": "List",
+              "slug": "app-main-service-list",
+              "roles": ["system_admin", "data_entry", "auditor"]
+            },
+            {
+              "url": "app/main-service/add",
+              "name": "Add",
+              "slug": "app-main-service-add",
+              "roles": ["system_admin", "data_entry"]
+            }
+          ]
+        },
+        {
+          "name": "Sub Services",
+          "slug": "app-sub-service",
+          "roles": ["system_admin", "data_entry", "auditor"],
+          "submenu": [
+            {
+              "url": "app/sub-service/list",
+              "name": "List",
+              "slug": "app-sub-service-list",
+              "roles": ["system_admin", "data_entry", "auditor"]
+            },
+            {
+              "url": "app/sub-service/add",
+              "name": "Add",
+              "slug": "app-sub-service-add",
+              "roles": ["system_admin", "data_entry"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contractors",
+      "icon": "menu-icon tf-icons ti ti-building-community",
+      "slug": "app-contractor",
+      "roles": ["system_admin", "data_entry", "auditor"],
+      "submenu": [
+        {
+          "url": "app/contractor/list",
+          "name": "List",
+          "slug": "app-contractor-list",
+          "roles": ["system_admin", "data_entry", "auditor"]
+        },
+        {
+          "url": "app/contractor/add",
+          "name": "Add",
+          "slug": "app-contractor-add",
+          "roles": ["system_admin", "data_entry"]
+        }
+      ]
+    },
+    {
+      "menuHeader": "Clients & Projects"
+    },
+    {
+      "name": "Client Companies",
+      "icon": "menu-icon tf-icons ti ti-building",
+      "slug": "app-company",
+      "roles": ["system_admin", "data_entry", "auditor"],
+      "submenu": [
+        {
+          "url": "app/company/list",
+          "name": "List",
+          "slug": "app-company-list",
+          "roles": ["system_admin", "data_entry", "auditor"]
+        },
+        {
+          "url": "app/company/add",
+          "name": "Add",
+          "slug": "app-company-add",
+          "roles": ["system_admin", "data_entry"]
+        }
+      ]
+    },
+    {
+      "name": "Client Projects",
+      "icon": "menu-icon tf-icons ti ti-briefcase",
+      "slug": "app-project",
+      "roles": ["system_admin", "data_entry", "auditor"],
+      "submenu": [
+        {
+          "url": "app/project/list",
+          "name": "List",
+          "slug": "app-project-list",
+          "roles": ["system_admin", "data_entry", "auditor"]
+        },
+        {
+          "url": "app/project/add",
+          "name": "Add",
+          "slug": "app-project-add",
+          "roles": ["system_admin", "data_entry"]
         }
       ]
     },
@@ -256,6 +400,16 @@
           "slug": "laravel-example-user-management"
         }
       ]
+    },
+    {
+      "menuHeader": "System"
+    },
+    {
+      "url": "app/settings",
+      "name": "General Settings",
+      "icon": "menu-icon tf-icons ti ti-settings",
+      "slug": "app-settings",
+      "roles": ["system_admin"]
     },
     {
       "menuHeader": "Apps & Pages"

@@ -6,6 +6,7 @@ use App\Domain\Drivers\Actions\AddDriverEntryPermitAction;
 use App\Domain\Drivers\Actions\CreateDriverAction;
 use App\Domain\Drivers\Actions\UpdateDriverAction;
 use App\Domain\Drivers\Exports\DriversExport;
+use App\Domain\Settings\Support\ExpiryWarning;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Drivers\AddDriverEntryPermitRequest;
 use App\Http\Requests\Drivers\StoreDriverRequest;
@@ -13,6 +14,7 @@ use App\Http\Requests\Drivers\UpdateDriverRequest;
 use App\Http\Resources\DriverResource;
 use App\Models\Driver;
 use App\Models\DriverEntryPermit;
+use App\Support\PdfExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -59,7 +61,7 @@ class DriverController extends Controller
                     ->orderBy("users.{$sortBy}", $sortDir),
                 fn ($q) => $q->orderBy("drivers.{$sortBy}", $sortDir)
             )
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return DriverResource::collection($drivers);
     }
@@ -78,6 +80,7 @@ class DriverController extends Controller
         Gate::authorize('viewAny', Driver::class);
 
         $byStatus = Driver::query()
+            ->visibleTo(request()->user())
             ->join('users', 'users.id', '=', 'drivers.user_id')
             ->selectRaw('users.status, count(*) as total')
             ->groupBy('users.status')
@@ -102,23 +105,17 @@ class DriverController extends Controller
     {
         Gate::authorize('viewAny', Driver::class);
 
-        $drivers = $this->filteredQuery($request)
+        $query = $this->filteredQuery($request)
             ->join('users', 'users.id', '=', 'drivers.user_id')
             ->select('drivers.*')
-            ->orderBy('users.name')
-            ->get();
+            ->orderBy('users.name');
 
+        // A big list is streamed in chunks (see PdfExport::downloadQuery) instead of loaded whole.
         if ($request->query('format', 'xlsx') === 'pdf') {
-            // DomPDF is CPU-heavy on big lists; the default 30s cap on shared
-            // hosting turns a slow export into a 500. Excel is unaffected.
-            set_time_limit(180);
-
-            $pdf = app('dompdf.wrapper')->loadView('tenant.drivers.export-pdf', ['drivers' => $drivers]);
-
-            return $pdf->download('drivers.pdf');
+            return PdfExport::downloadQuery('tenant.drivers.export-pdf', 'drivers', $query, 'drivers.pdf');
         }
 
-        return Excel::download(new DriversExport($drivers), 'drivers.xlsx');
+        return Excel::download(new DriversExport($query->get()), 'drivers.xlsx');
     }
 
     public function store(StoreDriverRequest $request, CreateDriverAction $action)
@@ -147,7 +144,7 @@ class DriverController extends Controller
 
     public function show(int $driver)
     {
-        $driver = Driver::with(['user.tenant', 'user.roles', 'entryPermits', 'defaultVehicle.category', 'qualifiedVehicleCategories', 'updatedBy'])->findOrFail($driver);
+        $driver = Driver::with(['user.tenant', 'user.roles', 'user.contractor', 'entryPermits', 'defaultVehicle.category', 'qualifiedVehicleCategories', 'updatedBy'])->findOrFail($driver);
 
         Gate::authorize('view', $driver);
 
@@ -229,7 +226,10 @@ class DriverController extends Controller
     private function filteredQuery(Request $request): Builder
     {
         return Driver::query()
-            ->with(['user' => fn ($q) => $q->with(['tenant', 'roles'])])
+            // A contractor's own account only ever sees its own drivers.
+            ->visibleTo($request->user())
+            // `entryPermits` feed the list's documents-status column and its export.
+            ->with(['entryPermits', 'user' => fn ($q) => $q->with(['tenant', 'roles', 'contractor'])])
             ->when($request->filled('status'), fn ($q) => $q->whereHas(
                 'user',
                 fn ($q2) => $q2->where('status', $request->string('status'))
@@ -240,6 +240,15 @@ class DriverController extends Controller
             ->when($request->filled('affiliation'), fn ($q) => $q->whereHas(
                 'user',
                 fn ($q2) => $q2->where('affiliation', $request->string('affiliation'))
+            ))
+            ->when($request->filled('contractor_id'), fn ($q) => $q->where('drivers.contractor_id', $request->integer('contractor_id')))
+            // "Documents Status" filter: ok | warning | expired — the SQL twin of the tag on each row.
+            ->when(in_array($request->string('documents_status')->toString(), ExpiryWarning::STATUSES, true), fn ($q) => app(ExpiryWarning::class)->filterByOverallStatus(
+                $q,
+                $request->string('documents_status')->toString(),
+                ExpiryWarning::SCOPE_DRIVER,
+                ['drivers.residence_valid_to', 'drivers.license_valid_to', 'drivers.operational_license_valid_to', 'drivers.insurance_valid_to'],
+                'entryPermits',
             ))
             ->when($request->filled('search'), function ($q) use ($request) {
                 // Same reasoning as UserController's search fix — `code`

@@ -101,7 +101,7 @@ class NobodyChangesTheirOwnStatusTest extends TestCase
         $admin = $this->user('system_admin');
 
         $this->actingAs($admin, 'web')->get("/app/user/edit/{$admin->id}")->assertOk()->assertSee('userEditIsSelf = true', false);
-        $this->actingAs($admin, 'web')->get("/app/user/view/{$admin->id}")->assertOk()->assertSee('userViewIsSelf = true', false);
+        $this->actingAs($admin, 'web')->get("/app/user/view/{$admin->id}")->assertOk()->assertSee('gcmCanManage = false', false);
     }
 
     public function test_someone_elses_pages_keep_the_status_controls(): void
@@ -111,6 +111,6 @@ class NobodyChangesTheirOwnStatusTest extends TestCase
         $other = $this->user('auditor');
 
         $this->actingAs($admin, 'web')->get("/app/user/edit/{$other->id}")->assertOk()->assertSee('userEditIsSelf = false', false);
-        $this->actingAs($admin, 'web')->get("/app/user/view/{$other->id}")->assertOk()->assertSee('userViewIsSelf = false', false);
+        $this->actingAs($admin, 'web')->get("/app/user/view/{$other->id}")->assertOk()->assertSee('gcmCanManage = true', false);
     }
 }

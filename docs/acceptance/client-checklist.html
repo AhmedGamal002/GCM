@@ -28,6 +28,10 @@
   .setup table { width:100%; border-collapse:collapse; margin-top:4px; font-size:.95rem; }
   .setup th, .setup td { text-align:start; padding:6px 8px; border-bottom:1px solid var(--line); }
   .setup a { color:var(--accent); font-weight:600; }
+  .setup p { margin:6px 0; }
+  .setup ul { margin:6px 0; padding-inline-start:22px; }
+  .setup h2 + p, .setup table + h2, .setup ul + h2, .setup p + h2 { margin-top:14px; }
+  .doc-note { color:var(--muted); margin:2px 0 8px; font-size:.92rem; }
 
   .bar { background:var(--bg); padding:12px 0 10px; border-bottom:1px solid var(--line); }
   @media (min-width:720px) { .bar { position:sticky; top:0; z-index:5; } }
@@ -96,7 +100,7 @@
       <span>تم: <b id="s-pass">0</b></span>
       <span>فشل: <b id="s-fail" style="color:var(--bad)">0</b></span>
       <span>متبقي: <b id="s-left">0</b></span>
-      <span>من <b>54</b> بند</span>
+      <span>من <b>144</b> بند</span>
     </div>
     <div class="prog"><i class="p" id="b-pass"></i><i class="f" id="b-fail"></i></div>
     <div class="tools">
@@ -112,6 +116,7 @@
   </div>
 
   <section class="doc" data-doc="client">
+    
     
     
     <details open class="group">
@@ -137,10 +142,20 @@
       <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (تعديل حساب مستخدم تابع لـGCM)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح تعديل أي مستخدم غير مدير النظام.</li><li>غيّر الاسم ورقم الموبايل.</li><li>احفظ.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>التعديل بينجح، والبيانات الجديدة تظهر في صفحة التفاصيل، وسطر &quot;آخر تحديث&quot; بيتحدّث بالاسم والتاريخ والوقت الحاليين.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
-    <article class="item" data-id="week-1-2-auth-users-roles#21" data-title="تغيير حالة مستخدم عادي (في إجازة / تعطيل / إعادة تنشيط)">
+    <article class="item" data-id="week-1-2-auth-users-roles#22" data-title="توقيع وختم موظفي GCM (اختياري)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
           <span class="num">3</span></label>
+        <h3>توقيع وختم موظفي GCM (اختياري)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>طلب العميل — نفس صورتي التوقيع والختم التشغيلي لحسابات العملاء</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام / مدخل البيانات / المراقب</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>من القائمة الجانبية افتح Users ← &quot;Add User&quot; ← GCM Staff.</li><li>املأ البيانات وارفع صورة توقيع وصورة ختم (PNG أو JPG حتى 2 ميجا) ودوس حفظ.</li><li>افتح تفاصيل الحساب الجديد، ثم دوس Edit وارفع صورة توقيع جديدة فقط (من غير ما تلمس الختم) واحفظ.</li><li>أنشئ حساب GCM تاني من غير ما ترفع أي صورة.</li><li>افتح My Profile بتاعك (من قائمة الحساب أعلى الصفحة) وشوف كارت &quot;Signature &amp; Stamp&quot;.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الصورتين اختياريتين — الحساب بيتنشئ من غيرهم. بيظهروا في صفحة التفاصيل، وفي التعديل بيظهر رابط &quot;Current file&quot; جنب كل واحدة، ورفع التوقيع لوحده بيسيب الختم زي ما هو. الملف اللي مش صورة أو الأكبر من 2 ميجا بيترفض. في My Profile بتاعك فيه كارت &quot;Signature &amp; Stamp&quot; تقدر تغيّر منه صورتك بنفسك.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-1-2-auth-users-roles#21" data-title="تغيير حالة مستخدم عادي (في إجازة / تعطيل / إعادة تنشيط)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">4</span></label>
         <h3>تغيير حالة مستخدم عادي (في إجازة / تعطيل / إعادة تنشيط)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -150,7 +165,7 @@
     <article class="item" data-id="week-1-2-auth-users-roles#10" data-title="تعطيل مدير النظام ممنوع دايمًا">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">4</span></label>
+          <span class="num">5</span></label>
         <h3>تعطيل مدير النظام ممنوع دايمًا</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -160,7 +175,7 @@
     <article class="item" data-id="week-1-2-auth-users-roles#11" data-title="البحث بيلاقي بالرقم التعريفي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">5</span></label>
+          <span class="num">6</span></label>
         <h3>البحث بيلاقي بالرقم التعريفي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -170,11 +185,155 @@
     <article class="item" data-id="week-1-2-auth-users-roles#12" data-title="التصدير">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">6</span></label>
+          <span class="num">7</span></label>
         <h3>التصدير</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
       <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (زر تصدير)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>بمدير النظام افتح Users.</li><li>دوس زرار Export واختار Excel.</li><li>كرّر ودوس Export واختار Pdf.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>ملف ينزل بالأعمدة المعروضة (الرقم/الاسم/التبعية/الجهة/الدور/الحالة) — <strong>مش</strong> الـ id الخام ولا أعمدة زيادة.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>حسابات العملاء <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-5-client-accounts#1" data-title="حسابات العملاء في قائمة المستخدمين">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">8</span></label>
+        <h3>حسابات العملاء في قائمة المستخدمين</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (جدول مستخدمي النظام: التبعية، الجهة التابع لها، الدور، الحالة)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح Users ← List.</li><li>بص على الحسابين التجريبيين (<code>Client Project Manager</code> و<code>Client Project Auditor</code>).</li><li>جرّب فلتر &quot;All affiliations&quot; ← Client، وفلتر &quot;All companies&quot; ← Al Noor Construction، وفلتر الدور.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الحسابين ظاهرين بتبعية <strong>Client</strong> واسم الشركة في عمود &quot;Entity&quot; (<code>Al Noor Construction</code>) والدور. الفلاتر بتقصر القائمة على حسابات العملاء / على حسابات الشركة المختارة / على الدور المختار.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#2" data-title="زر &quot;Add User&quot; فيه &quot;حساب عميل&quot;">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">9</span></label>
+        <h3>زر &quot;Add User&quot; فيه &quot;حساب عميل&quot;</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (زر إنشاء مستخدم جديد بقائمة اختيارات: مستخدم GCM / مستخدم عميل / مستخدم متعهد / سائق)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>في Users ← List دوس &quot;Add User&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>القائمة فيها <strong>GCM Staff</strong> و<strong>Client Account</strong> و<strong>Contractor User</strong> و<strong>Driver</strong>. اختيار &quot;Client Account&quot; بيفتح صفحة &quot;إنشاء حساب عميل&quot;.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#3" data-title="إنشاء حساب عميل بصلاحية على جميع المشروعات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">10</span></label>
+        <h3>إنشاء حساب عميل بصلاحية على جميع المشروعات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (إنشاء مستخدم جديد تابع لأحد العملاء)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>من &quot;Add User&quot; اختار حساب عميل.</li><li>املأ الاسم والبريد والموبايل وكلمة السر وتأكيدها.</li><li>اختار الشركة <code>Al Noor Construction</code>، والدور &quot;مدير مشروعات&quot;، وسيب &quot;جميع المشروعات&quot; مختارة، والحالة &quot;نشط&quot;.</li><li>دوس Submit.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بترجع لقائمة المستخدمين برسالة نجاح والحساب ظاهر بتبعية Client واسم الشركة. صفحة تفاصيله بتعرض &quot;Projects: All projects&quot;.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#4" data-title="إنشاء حساب بمشروعات محددة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">11</span></label>
+        <h3>إنشاء حساب بمشروعات محددة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (&quot;مشروعات محددة&quot; ← تظهر مشروعات الشركة للاختيار)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح صفحة إنشاء حساب عميل، واختار الشركة <code>Gulf Petrochemicals</code>.</li><li>اختار &quot;Specific projects&quot; وبص على القائمة اللي ظهرت.</li><li>دوس Submit من غير ما تختار مشروع.</li><li>اختار المشروع وأنشئ الحساب بدور &quot;مراقب مشروعات&quot;.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>القائمة فيها <strong>مشروعات الشركة دي النشطة بس</strong> (<code>Gulf Petro Plant Expansion</code>؛ الـWarehouse المعطّل مش موجود). من غير اختيار مشروع بتظهر رسالة &quot;This field is required&quot; تحت القائمة. بعد الإنشاء التفاصيل بتعرض اسم المشروع كرابط. تغيير الشركة بيفرّغ الاختيارات ويعرض مشروعات الشركة الجديدة.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#5" data-title="الشركة المعطّلة مش متاحة، والتحقق من البيانات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">12</span></label>
+        <h3>الشركة المعطّلة مش متاحة، والتحقق من البيانات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11 (الشركة المعطّلة &quot;مش متاحة للاختيار في العمليات الجديدة&quot;)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح صفحة إنشاء حساب عميل وافتح قائمة &quot;Company&quot;.</li><li>جرّب تنشئ حساب بنفس البريد (أو نفس الموبايل) لحساب موجود.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الشركة المعطّلة (<code>Riyadh Real Estate Group</code>) مش موجودة في القائمة، والقائمة بتدعم البحث الحي. البريد/الموبايل المكرر بيترفض برسالة تحت الخانة، وعدم كتابة حقل لازم بيظهر &quot;This field is required&quot;.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#6" data-title="صورة التوقيع وصورة الختم التشغيلي">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">13</span></label>
+        <h3>صورة التوقيع وصورة الختم التشغيلي</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (صورة التوقيع، صورة الختم التشغيلي — اختياري)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>أنشئ حساب عميل وارفع صورة توقيع وصورة ختم صغيرتين (PNG).</li><li>افتح صفحة تفاصيل الحساب.</li><li>جرّب ترفع ملف PDF بدل صورة، أو صورة أكبر من 2 ميجا.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الصورتين بتظهر في تفاصيل الحساب. الملف اللي مش صورة، أو الأكبر من 2MB، بيترفض برسالة قبل الرفع. <strong>الصورتين مش على رابط عام</strong> — بيتحمّلوا من رابط محمي بصلاحية (مش لينك مباشر من مجلد التخزين).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#7" data-title="صفحة تفاصيل حساب عميل">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">14</span></label>
+        <h3>صفحة تفاصيل حساب عميل</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (تفاصيل الحساب: الاسم، الحالة، الدور، الشركة، المشروعات، البريد، الموبايل، الصورة، بيانات إضافية)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>من قائمة المستخدمين افتح تفاصيل <code>Client Project Auditor</code> ثم <code>Client Project Manager</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بتعرض الاسم والحالة والرقم التعريفي والبريد والموبايل والتبعية (Client) والشركة <strong>كرابط لصفحة الشركة</strong> والدور. المشروعات: للمراقب <code>Al Noor Tower</code> كرابط لصفحة المشروع، وللمدير &quot;All projects&quot;. لو الحساب فيه توقيع/ختم بيظهروا. &quot;آخر تحديث: تم بواسطة ...&quot;. زر Edit بيودّي لفورم حساب العميل.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#8" data-title="تعديل حساب عميل">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">15</span></label>
+        <h3>تعديل حساب عميل</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (كل البيانات قابلة للتعديل من مدير النظام / مدخل البيانات)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح تعديل حساب عميل.</li><li>غيّر الاسم والموبايل والدور، وبدّل من &quot;مشروعات محددة&quot; لـ&quot;جميع المشروعات&quot; (أو العكس)، وغيّر الشركة.</li><li>سيب كلمة السر فاضية، ولاحظ خانة البريد.</li><li>احفظ.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>البريد <strong>قابل للتعديل</strong> (لازم غير مكرر). كلمة السر الفاضية بتسيب كلمة السر الحالية. التعديلات كلها بتتحفظ وبترجع لصفحة التفاصيل برسالة نجاح. الصور الموجودة بتفضل ولو مرفعتش جديدة (فيه رابط &quot;Current file&quot;)، ورفع صورة جديدة بيبدّل القديمة.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#9" data-title="تعديل حساب عميل من فورم المستخدمين العام بيتحوّل">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">16</span></label>
+        <h3>تعديل حساب عميل من فورم المستخدمين العام بيتحوّل</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح مباشرة <code>/app/user/edit/{id}</code> لحساب عميل (بدل زر Edit).</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بتظهر رسالة إن ده حساب عميل وتعديله من &quot;client account form&quot; (رابط) — مفيش فورم تعديل مستخدمي GCM بيظهر (كان هيغيّر دوره لمدخل بيانات/مراقب بالغلط). ومحاولة حفظ حساب عميل من الفورم العام بتترفض من السيرفر برضو.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#10" data-title="تغيير حالة الحساب وتسجيل الدخول">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">17</span></label>
+        <h3>تغيير حالة الحساب وتسجيل الدخول</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (تعطيل / تنشيط / في إجازة من مدير النظام / مدخل البيانات)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>من تفاصيل حساب عميل، من كارت &quot;Account Status&quot; اختار &quot;Deactivated&quot;، أكّد، ودوس Update Status.</li><li>حاول تسجّل دخول بالحساب ده في نافذة تانية.</li><li>رجّعه &quot;Active&quot;.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الحالة بتتغيّر. الحساب المعطّل بتظهر له رسالة &quot;حسابك معطل من قبل مدير النظام...&quot; عند الدخول، وبعد التنشيط بيدخل عادي.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#11" data-title="ممثل الشركة + عدد المستخدمين">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">18</span></label>
+        <h3>ممثل الشركة + عدد المستخدمين</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11 (حساب ممثل العميل — اختياري؛ عمود ممثل الشركة وعدد المستخدمين في القائمة)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح Client Companies ← List وبص على <code>Al Noor Construction</code>.</li><li>افتح تعديلها، وافتح خانة &quot;Client representative account&quot;.</li><li>جرّب تشيل الممثل (سيب الخانة فاضية) واحفظ، وبعدين اختاره تاني.</li><li>افتح صفحة إنشاء شركة جديدة وبص على خانة &quot;Client representative account&quot;.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>في القائمة: ممثل الشركة <code>Client Project Manager</code> وعدد المستخدمين <code>2</code>. الخانة في التعديل بتعرض <strong>مديري المشروعات النشطين التابعين للشركة دي بس</strong> (المراقب وحسابات الشركات التانية مش موجودين). صفحة <strong>إنشاء</strong> شركة فيها الخانة <strong>ظاهرة ومقفولة</strong> مع شرح إنها بتتاح بعد إنشاء الشركة وإضافة مديري مشروعاتها (شركة جديدة مفيهاش حسابات لسه — الـFRD نفسه بيقول تتحدد بعد إنشاء الحسابات).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#12" data-title="ممثل المشروع + عدد المستخدمين">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">19</span></label>
+        <h3>ممثل المشروع + عدد المستخدمين</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.12 (حساب ممثل المشروع — اختياري؛ عدد المستخدمين التابعين للمشروع)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح Client Projects ← List وبص على <code>Al Noor Tower</code> و<code>Al Noor Residential Complex</code>.</li><li>افتح تعديل <code>Al Noor Tower</code> وبص على خانة &quot;Project representative account&quot;.</li><li>افتح &quot;Add Project&quot;، واختار شركة <code>Al Noor Construction</code> وبص على الخانة، وبعدين بدّل لشركة <code>Gulf Petrochemicals</code>.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عدد المستخدمين: Tower = <code>2</code> (المدير بصلاحية الكل + المراقب المسند له)، والـResidential = <code>1</code> (المدير بس). خانة التعديل بتعرض <strong>كل حسابات العميل اللي تقدر تشوف المشروع</strong> (المدير والمراقب) والمختار ظاهر (<code>Client Project Auditor</code>). في صفحة الإنشاء الخانة بتعرض حسابات &quot;جميع المشروعات&quot; للشركة المختارة بس، وبتفضى لما تختار شركة مفيهاش حسابات كده.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#13" data-title="الممثل بيتشال لما الحساب يفقد صفته">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">20</span></label>
+        <h3>الممثل بيتشال لما الحساب يفقد صفته</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11 / §1.12</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>عدّل <code>Client Project Manager</code> (ممثل الشركة) وغيّر دوره لـ&quot;مراقب مشروعات&quot;، واحفظ.</li><li>افتح تعديل الشركة.</li><li>عدّل <code>Client Project Auditor</code> (ممثل Al Noor Tower) وخليه &quot;مشروعات محددة&quot; على Residential Complex بس، واحفظ، وافتح تعديل Al Noor Tower.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>ممثل الشركة بقى فاضي (المراقب ما ينفعش يمثل الشركة)، وممثل المشروع Al Noor Tower بقى فاضي (الحساب مابقاش يشوف المشروع ده). مفيش حساب بيفضل مكتوب ممثل لحاجة مش تابعة له.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-client-accounts#17" data-title="التصدير بيعرض الشركة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">21</span></label>
+        <h3>التصدير بيعرض الشركة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (زر تصدير Excel / PDF لقائمة المستخدمين)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>في Users ← List فلتر بـ&quot;Client&quot; ودوس Export ← Excel ثم Pdf.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الملفين فيهم حسابات العملاء بس، وعمود &quot;Entity&quot; فيه اسم الشركة، والتبعية &quot;Client&quot; (وبالعربي &quot;عميل&quot;).</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>
@@ -184,7 +343,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#10" data-title="الوصول لقائمة السائقين">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">7</span></label>
+          <span class="num">22</span></label>
         <h3>الوصول لقائمة السائقين</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -194,7 +353,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#11" data-title="إنشاء سائق — صفحة واحدة تنشئ كل حاجة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">8</span></label>
+          <span class="num">23</span></label>
         <h3>إنشاء سائق — صفحة واحدة تنشئ كل حاجة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -204,7 +363,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#23" data-title="تعديل بيانات سائق">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">9</span></label>
+          <span class="num">24</span></label>
         <h3>تعديل بيانات سائق</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -214,7 +373,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#24" data-title="تغيير حالة سائق (في إجازة / تعطيل / إعادة تنشيط)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">10</span></label>
+          <span class="num">25</span></label>
         <h3>تغيير حالة سائق (في إجازة / تعطيل / إعادة تنشيط)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -224,7 +383,7 @@
     <article class="item" data-id="week-3-frd-gap-review#9" data-title="اسم السائق حقل واحد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">11</span></label>
+          <span class="num">26</span></label>
         <h3>اسم السائق حقل واحد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -234,7 +393,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#12" data-title="المركبة الافتراضية لازم تتبع نوع مختار">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">12</span></label>
+          <span class="num">27</span></label>
         <h3>المركبة الافتراضية لازم تتبع نوع مختار</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -244,7 +403,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#13" data-title="المركبة الافتراضية لسائق واحد فقط">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">13</span></label>
+          <span class="num">28</span></label>
         <h3>المركبة الافتراضية لسائق واحد فقط</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -254,21 +413,31 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#14" data-title="مستندات السائق خاصة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">14</span></label>
+          <span class="num">29</span></label>
         <h3>مستندات السائق خاصة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§3.10 (مستندات رسمية حساسة، رابط محمي)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>بعد إنشاء سائق بمرفقات، من صفحة تفاصيله نزّل مستند (رخصة مثلًا).</li><li>جرّب تخمّن رابط عام مباشر للملف.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>التحميل يشتغل بس من الرابط المحمي (بيتحقق من الصلاحية)؛ مفيش رابط عام يشتغل.</dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§3.10 (مستندات رسمية حساسة، رابط محمي)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>بعد إنشاء سائق بمرفقات، من صفحة تفاصيله افتح مستند (رخصة مثلًا) بأيقونة العين.</li><li>جرّب تخمّن رابط عام مباشر للملف.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>فتح الملف يشتغل بس من الرابط المحمي (بيتحقق من الصلاحية)؛ مفيش رابط عام يشتغل.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-3-vehicles-drivers-assets#15" data-title="جدول السائقين — 5 أعمدة + 4 كروت">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">15</span></label>
+          <span class="num">30</span></label>
         <h3>جدول السائقين — 5 أعمدة + 4 كروت</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
       <dl><div class="row"><dt>مرجع الـFRD</dt><dd>صفحة إدارة السائقين</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح القائمة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>4 كروت (المتاحين / في رحلات=0 / في إجازة / المعطّلين) + جدول 5 أعمدة (الرقم / الاسم / التبعية / التوفر / تفاصيل) — <strong>بدون</strong> عمود جهة أو دور. فلاتر التبعية + التوفر. زر تصدير.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-3-vehicles-drivers-assets#28" data-title="تعديل السائق — الملفات الحالية وتصاريح الدخول">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">31</span></label>
+        <h3>تعديل السائق — الملفات الحالية وتصاريح الدخول</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.3 (تعديل حساب سائق — كل البيانات قابلة للتعديل، وتصاريح الدخول من بياناته)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح تعديل سائق عنده مرفقات وتصريح دخول (من بيانات التجربة أو بعد إنشاء واحد).</li><li>بص على الصورة وكل مرفق (إقامة / رخصة / رخصة تشغيلية / تأمين) وكارت &quot;Truck Entry Permits&quot;.</li><li>عدّل منطقة تصريح موجود واضغط &quot;Add Permit&quot; وأضف تصريح جديد، واحفظ.</li><li>ارجع للتعديل وشيل كل التصاريح واحفظ.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>جنب كل مرفق موجود أيقونة عين &quot;View&quot; بتفتحه في تبويب جديد (والصورة باسم الملف)، ومفيهاش حاجة للمرفق الفاضي. كارت التصاريح بيعرض كل تصريح بمرفقه الحالي. التعديل بيحفظ في نفس التصريح (مش بيعمل نسخة)، والتصريح الجديد بيتضاف، وبعد الحذف الكامل التفاصيل بتقول إن مفيش تصاريح. ترك خانة الملف فاضية بيحافظ على المرفق، ورفع جديد بيبدّله.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>
@@ -278,7 +447,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#1" data-title="عرض قائمة المركبات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">16</span></label>
+          <span class="num">32</span></label>
         <h3>عرض قائمة المركبات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -288,7 +457,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#2" data-title="إنشاء مركبة جديدة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">17</span></label>
+          <span class="num">33</span></label>
         <h3>إنشاء مركبة جديدة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -298,7 +467,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#25" data-title="تعديل مركبة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">18</span></label>
+          <span class="num">34</span></label>
         <h3>تعديل مركبة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -308,7 +477,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#6" data-title="تغيير حالة مركبة (الصيانة / تعطيل / إعادة تنشيط)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">19</span></label>
+          <span class="num">35</span></label>
         <h3>تغيير حالة مركبة (الصيانة / تعطيل / إعادة تنشيط)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -318,7 +487,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#3" data-title="الأرقام أرقام فقط">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">20</span></label>
+          <span class="num">36</span></label>
         <h3>الأرقام أرقام فقط</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -328,7 +497,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#4" data-title="اللوحة فريدة داخل الشركة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">21</span></label>
+          <span class="num">37</span></label>
         <h3>اللوحة فريدة داخل الشركة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -338,21 +507,21 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#5" data-title="البحث بلوحة معروضة بالمسافة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">22</span></label>
+          <span class="num">38</span></label>
         <h3>البحث بلوحة معروضة بالمسافة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
       <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.5 (البحث في جدول المركبات)</dd></div><div class="row"><dt>الخطوات</dt><dd>في القائمة، اكتب اللوحة كاملة زي ما هي معروضة (<code>ABC 1234</code>) في خانة البحث.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>المركبة تظهر (وكمان تظهر لو كتبت <code>ABC1234</code> من غير مسافة، أو الحروف بس، أو الأرقام بس).</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
-    <article class="item" data-id="week-3-vehicles-drivers-assets#8" data-title="الحاوية المدمجة — فلترة السعة من مجمع الأصول">
+    <article class="item" data-id="week-3-vehicles-drivers-assets#8" data-title="الحاوية المدمجة — قائمة السعة حسب النوع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">23</span></label>
-        <h3>الحاوية المدمجة — فلترة السعة من مجمع الأصول</h3>
+          <span class="num">39</span></label>
+        <h3>الحاوية المدمجة — قائمة السعة حسب النوع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.5.3 (لو المركبة تشمل حاوية مدمجة: قائمة السعة تتفلتر)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>في فورم المركبة فعّل &quot;تشمل حاوية مدمجة&quot;.</li><li>اختر النوع (حاوية/صهريج) وفئة المركبة.</li><li>لاحظ قائمة السعة.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>تظهر فقط تصنيفات السعة اللي عندها أصل من النوع المختار متوافق مع فئة المركبة. لو مفيش، بيظهر <strong>خطأ inline، بدون fallback لكل السعات</strong>.</dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.5.3 (لو المركبة تشمل حاوية مدمجة: يتم اختيار نوعها ثم سعتها من قائمة سعات الأصول التي تم إنشاؤها)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>في فورم المركبة فعّل &quot;تشمل حاوية مدمجة&quot;.</li><li>اختر النوع &quot;حاوية&quot; ولاحظ قائمة السعة، وبعدين بدّل لـ&quot;صهريج&quot;.</li><li>غيّر فئة المركبة ولاحظ إن القائمة مابتتغيرش.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>مع &quot;حاوية&quot; تظهر السعات المعرّفة للحاويات، ومع &quot;صهريج&quot; السعات المعرّفة للصهاريج، والسعة المعرّفة لـ&quot;الجميع&quot; تظهر في الحالتين. القائمة <strong>مش مرتبطة</strong> بفئة المركبة ولا بوجود أصول في المجمع. لو مفيش ولا سعة معرّفة للنوع المختار بيظهر خطأ inline. السيرفر بيرفض سعة مش من نفس النوع.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>
@@ -362,7 +531,7 @@
     <article class="item" data-id="week-3-frd-gap-review#10" data-title="القائمة الجانبية: Vehicles فيها List و Categories">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">24</span></label>
+          <span class="num">40</span></label>
         <h3>القائمة الجانبية: Vehicles فيها List و Categories</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -372,7 +541,7 @@
     <article class="item" data-id="week-3-frd-gap-review#11" data-title="إضافة تصنيف جديد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">25</span></label>
+          <span class="num">41</span></label>
         <h3>إضافة تصنيف جديد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -382,7 +551,7 @@
     <article class="item" data-id="week-3-frd-gap-review#13" data-title="تعديل تصنيف">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">26</span></label>
+          <span class="num">42</span></label>
         <h3>تعديل تصنيف</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -392,7 +561,7 @@
     <article class="item" data-id="week-3-frd-gap-review#14" data-title="الحذف — مسموح لتصنيف مضاف يدويًا وغير مستخدم فقط">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">27</span></label>
+          <span class="num">43</span></label>
         <h3>الحذف — مسموح لتصنيف مضاف يدويًا وغير مستخدم فقط</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -402,17 +571,17 @@
     <article class="item" data-id="week-3-frd-gap-review#12" data-title="عدد كروت &quot;Vehicles by category&quot; = عدد التصنيفات الفعلي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">28</span></label>
+          <span class="num">44</span></label>
         <h3>عدد كروت &quot;Vehicles by category&quot; = عدد التصنيفات الفعلي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح Vehicles، وبعدين List، وعدّ الكروت في &quot;Vehicles by category&quot;.</li><li>أضف تصنيف جديد زي البند اللي فات، وارجع لصفحة المركبات.</li><li>جرّب فلتر &quot;All categories&quot;، وفورم إضافة مركبة، وفورم إضافة سائق، وفورم إضافة أصل.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عدد الكروت = عدد التصنيفات بالظبط (5 في الأول، 6 بعد الإضافة) وكل كارت عليه عدد مركباته الصح. التصنيف الجديد بيظهر كمان في الفلتر، وفي قايمة الفئة بفورم المركبة، وفي &quot;أنواع المركبات المؤهل لقيادتها&quot; بفورم السائق، وفي &quot;تصنيف المركبات المتناسب&quot; بفورم الأصل.</dd></div></dl>
+      <dl><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح Vehicles، وبعدين List، وعدّ الكروت في &quot;Vehicles by category&quot;.</li><li>أضف تصنيف جديد زي البند اللي فات، وارجع لصفحة المركبات.</li><li>جرّب فلتر &quot;All categories&quot;، وفورم إضافة مركبة، وفورم إضافة سائق، وفورم إضافة أصل.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عدد الكروت = عدد التصنيفات بالظبط (6 في الأول، 7 بعد الإضافة) وكل كارت عليه عدد مركباته الصح. التصنيف الجديد بيظهر كمان في الفلتر، وفي قايمة الفئة بفورم المركبة، وفي &quot;أنواع المركبات المؤهل لقيادتها&quot; بفورم السائق، وفي &quot;تصنيف المركبات المتناسب&quot; بفورم الأصل.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-3-frd-gap-review#17" data-title="الواجهة بالعربي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">29</span></label>
+          <span class="num">45</span></label>
         <h3>الواجهة بالعربي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -422,11 +591,11 @@
     <article class="item" data-id="week-3-frd-gap-review#19" data-title="زر &quot;Add category&quot; مش لازق في خانة البحث + زر Export">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">30</span></label>
+          <span class="num">46</span></label>
         <h3>زر &quot;Add category&quot; مش لازق في خانة البحث + زر Export</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح Vehicles، وبعدين Categories.</li><li>قارن المسافة بين خانة البحث وأزرار <strong>Export</strong> و<strong>Add category</strong> بنفس الصفحة.</li><li>كرّر المقارنة مع صفحة Assets، وبعدين Categories.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نفس الترتيب والمسافات بالظبط في الصفحتين (بحث، بعده Export، بعده Add). زر Export بيفتح قايمة Excel / Pdf.</dd></div></dl>
+      <dl><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح Vehicles، وبعدين Categories.</li><li>قارن المسافة بين خانة البحث وأزرار <strong>Export</strong> و<strong>Add category</strong> بنفس الصفحة.</li><li>كرّر المقارنة مع صفحة Assets، وبعدين Capacities (الزر هناك اسمه <strong>Add Capacity</strong>).</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نفس الترتيب والمسافات بالظبط في الصفحتين (بحث، بعده Export، بعده Add). زر Export بيفتح قايمة Excel / Pdf.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>
@@ -436,37 +605,37 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#16" data-title="عرض قائمة الأصول">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">31</span></label>
+          <span class="num">47</span></label>
         <h3>عرض قائمة الأصول</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.3 (الإنشاء والتعديل مسؤولية مدير النظام أو مدخل البيانات؛ المراقب عرض فقط)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح قائمة الأصول.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>تشوف &quot;Assets&quot; (List + Categories).</dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.3 (الإنشاء والتعديل مسؤولية مدير النظام أو مدخل البيانات؛ المراقب عرض فقط)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح قائمة الأصول.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>تشوف &quot;Assets&quot; (List + Capacities).</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-3-vehicles-drivers-assets#26" data-title="إنشاء أصل جديد">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">32</span></label>
+          <span class="num">48</span></label>
         <h3>إنشاء أصل جديد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
       <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.3</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح إنشاء أصل جديد.</li><li>املأ الاسم والنوع وتصنيف السعة وتصنيفات المركبات المتوافقة.</li><li>احفظ.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الأصل يتنشئ بنجاح ويظهر فورًا في القائمة.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
-    <article class="item" data-id="week-3-vehicles-drivers-assets#18" data-title="تعديل الأصل — الاسم فقط">
+    <article class="item" data-id="week-3-vehicles-drivers-assets#18" data-title="تعديل الأصل — الاسم والبيانات الإضافية فقط">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">33</span></label>
-        <h3>تعديل الأصل — الاسم فقط</h3>
+          <span class="num">49</span></label>
+        <h3>تعديل الأصل — الاسم والبيانات الإضافية فقط</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.3 (&quot;اما السعة والتصنيف وما سواها&quot; مقفول — تؤثر على التعاقدات والرحلات)</dd></div><div class="row"><dt>الخطوات</dt><dd>بـ<code>admin</code> افتح تعديل أصل موجود.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>خانة الاسم فقط قابلة للتعديل؛ السعة والتصنيف معروضين للعرض فقط (أو غير موجودين في فورم التعديل).</dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.3 (&quot;اسم الأصل فقط المسموح بتعديله، أما السعة والتصنيف وما سواها&quot; مقفول — تؤثر على التعاقدات والرحلات). <strong>توسيع بطلب العميل:</strong> &quot;البيانات الإضافية&quot; كمان قابلة للتعديل (ملاحظات حرة مالهاش أثر على التعاقدات والرحلات).</dd></div><div class="row"><dt>الخطوات</dt><dd>بـ<code>admin</code> افتح تعديل أصل موجود. غيّر الاسم واكتب/امسح البيانات الإضافية واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>خانة الاسم ومحرر &quot;البيانات الإضافية&quot; قابلين للتعديل؛ باقي الحقول (النوع، السعة، تصنيفات المركبات، التبعية...) معروضة ومقفولة. بعد الحفظ بترجع للتفاصيل والبيانات الجديدة ظاهرة؛ مسح المحرر بيخلي البيانات الإضافية فاضية (مفيش عنوان فاضي في التفاصيل).</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-3-vehicles-drivers-assets#27" data-title="تغيير حالة أصل (الصيانة / تعطيل / إعادة تنشيط)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">34</span></label>
+          <span class="num">50</span></label>
         <h3>تغيير حالة أصل (الصيانة / تعطيل / إعادة تنشيط)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -476,17 +645,17 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#17" data-title="الكروت منفصلة للحاويات والصهاريج">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">35</span></label>
+          <span class="num">51</span></label>
         <h3>الكروت منفصلة للحاويات والصهاريج</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7 (إحصائيات لكل من الحاويات والصهاريج بشكل منفصل)</dd></div><div class="row"><dt>الخطوات</dt><dd>أنشئ أصلين (حاوية + صهريج) وافتح القائمة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>مجموعتين كروت منفصلتين، كل مجموعة: متاح / في مشاريع=0 / في الصيانة / معطّل.</dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7 (إحصائيات لكل من الحاويات والصهاريج بشكل منفصل)</dd></div><div class="row"><dt>الخطوات</dt><dd>أنشئ أصلين (حاوية + صهريج) وافتح القائمة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>مجموعتين كروت منفصلتين، كل مجموعة: متاح / في مشاريع / في الصيانة / معطّل (في مشاريع = الأصول النشطة المدرجة في مشروع).</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-3-vehicles-drivers-assets#19" data-title="تصنيف السعة يتفلتر حسب نوع الأصل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">36</span></label>
+          <span class="num">52</span></label>
         <h3>تصنيف السعة يتفلتر حسب نوع الأصل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -495,16 +664,784 @@
     </article>
     </details>
     <details open class="group">
-      <summary>تصنيفات سعة الأصول <span class="count"></span></summary>
+      <summary>سعات الأصول <span class="count"></span></summary>
       
-    <article class="item" data-id="week-3-vehicles-drivers-assets#20" data-title="تصنيفات سعة الأصول — الاسم فقط للتعديل">
+    <article class="item" data-id="week-3-vehicles-drivers-assets#20" data-title="سعات الأصول — الاسم والبيانات الإضافية فقط للتعديل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">37</span></label>
-        <h3>تصنيفات سعة الأصول — الاسم فقط للتعديل</h3>
+          <span class="num">53</span></label>
+        <h3>سعات الأصول — الاسم والبيانات الإضافية فقط للتعديل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.2 (تعديل التصنيف الاسم فقط، السعة والنوعية مقفولين، لا حذف ولا تعطيل)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح <code>/app/asset-category/list</code>.</li><li>أنشئ تصنيف.</li><li>عدّله.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>التعديل الاسم فقط؛ مفيش زر حذف ولا تعطيل.</dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.2 (تعديل الاسم فقط — حجم السعة والنوعية مقفولين، لا حذف ولا تعطيل). <strong>توسيع بطلب العميل:</strong> &quot;البيانات الإضافية&quot; كمان قابلة للتعديل.</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح <code>/app/asset-category/list</code>.</li><li>أنشئ سعة (زر &quot;Add Capacity&quot;).</li><li>عدّلها.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>في التعديل الاسم والبيانات الإضافية بس قابلين للتغيير (النوع وحجم السعة مقفولين)؛ مفيش زر حذف ولا تعطيل. &quot;البيانات الإضافية&quot; محرر نص غني (زي باقي الموديولات) في الإنشاء والتعديل. بعد حفظ التعديل بترجع لصفحة التفاصيل برسالة &quot;تم حفظ التعديلات بنجاح&quot;، وسطر &quot;آخر تحديث: تم بواسطة ...&quot; تحت العنوان، وجدول الأصول التابعة للسعة DataTable بحث + ترقيم.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>المنشآت الوسيطة <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-5-facilities#2" data-title="صفحة القائمة (كروت + جدول + بحث + فلاتر)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">54</span></label>
+        <h3>صفحة القائمة (كروت + جدول + بحث + فلاتر)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.8 (إحصائية بأعداد المنشآت + جدول المنشآت)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Facilities ← List بـ<code>admin</code>. بص على الكروت، وجرّب البحث بجزء من الاسم ثم بالاختصار (3 حروف)، وفلتر &quot;نوع الخدمة&quot; وفلتر &quot;الحالة&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>3 كروت (الدفن الآمن / معالجة مياه الصرف / إعادة التدوير) على كل كارت <strong>عدد المنشآت</strong> وتحته &quot;N نشطة&quot;. الجدول أعمدته: اسم المنشأة (والاختصار تحته) / الخدمة (ونسبة الكفاءة بجانب &quot;إعادة التدوير&quot;) / الحالة / التفاصيل (عين + قلم). البحث والفلاتر بيشتغلوا على السيرفر، وترقيم الصفحات وترتيب الأعمدة شغالين.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-facilities#4" data-title="إنشاء منشأة لكل نوع خدمة (admin + data entry)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">55</span></label>
+        <h3>إنشاء منشأة لكل نوع خدمة (admin + data entry)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.8 (إنشاء منشأة جديدة — البيانات الأساسية)</dd></div><div class="row"><dt>الخطوات</dt><dd>بـ<code>dataentry</code> افتح &quot;إنشاء منشأة جديدة&quot;. أنشئ ثلاث منشآت: واحدة &quot;الدفن الآمن&quot; وواحدة &quot;معالجة مياه الصرف&quot; وواحدة &quot;إعادة التدوير&quot;. املأ الاسم والاختصار والعنوان وارفع لوجو.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كل واحدة بتتحفظ وترجعك للقائمة برسالة نجاح، وتظهر بخدمتها الصحيحة وحالة &quot;نشطة&quot;. الحالة الافتراضية في الفورم &quot;نشطة&quot;. صفحة الفورم عنوانها &quot;إنشاء منشأة جديدة&quot; وتحتها مسار التنقل.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-facilities#5" data-title="كفاءة إعادة التدوير">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">56</span></label>
+        <h3>كفاءة إعادة التدوير</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.8 (حقل &quot;كفاءة إعادة التدوير&quot; يظهر عند اختيار إعادة التدوير)</dd></div><div class="row"><dt>الخطوات</dt><dd>في فورم الإنشاء اختار &quot;الدفن الآمن&quot; ثم بدّل لـ&quot;إعادة التدوير&quot;. اترك الكفاءة فاضية واضغط حفظ، بعدين جرّب <code>150</code> و<code>-5</code>، بعدين <code>72.5</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>حقل الكفاءة <strong>ظاهر فقط</strong> مع &quot;إعادة التدوير&quot; (ويختفي ويتفضّى لو رجعت لخدمة تانية). فاضي → &quot;This field is required&quot;، وأي قيمة خارج 0–100 تترفض. <code>72.5</code> بتتحفظ وتظهر في القائمة &quot;(72.5%)&quot; جنب الخدمة وفي التفاصيل.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-facilities#6" data-title="الاسم المختصر (Prefix) والرقم التعريفي (ID)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">57</span></label>
+        <h3>الاسم المختصر (Prefix) والرقم التعريفي (ID)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.8 (3 حروف إنجليزية مميزة وغير متكررة)</dd></div><div class="row"><dt>الخطوات</dt><dd>جرّب تكتب <code>ab</code>، <code>abcd</code>، <code>a1c</code>، أرقام، وحروف عربية في خانة الاسم المختصر. بعدين اكتب <code>abc</code> واحفظ. أنشئ منشأة تانية بنفس الاختصار <code>ABC</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الخانة بتقبل حروف إنجليزية فقط وبتحوّلها كابيتال لوحدها ومحدودة بـ3. أقل من 3 يترفض. <code>abc</code> بيتحفظ <code>ABC</code>. تكراره داخل نفس الشركة يترفض برسالة &quot;This prefix is already in use.&quot; (وشركة تانية تقدر تستخدمه). <strong>الرسالة بتظهر لحظيًا</strong> أول ما تكمّل 3 حروف مستخدمة (ومع الخروج من الخانة) من غير ما تدوس Submit، والزرار بيرفض برضو لو اتجاهلتها. <strong>نفس نمط شركات العملاء:</strong> بعد الحفظ بيتولّد رقم تعريفي (<code>ID</code>) = الاسم المختصر + رقم تسلسلي لكل شركة (<code>ABC-0001</code>، وبعده <code>ABC-0002</code>...) — ظاهر في عمود &quot;ID&quot; بالقائمة وفي صفحة التفاصيل، ومفيش أي فورم بيقدر يغيّره.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-facilities#7" data-title="العقد والمرفقات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">58</span></label>
+        <h3>العقد والمرفقات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.8 (رقم العقد، تاريخ البداية/النهاية، مرفق العقد، رابط الموقع)</dd></div><div class="row"><dt>الخطوات</dt><dd>املأ رقم عقد (جرّب <code>00123</code>) وتاريخ نهاية <strong>قبل</strong> تاريخ البداية، ورابط موقع مش صحيح (<code>abc</code>). صحّحهم واحفظ. بعدين جرّب ترفع لوجو أكبر من <strong>2 ميجا</strong> أو عقد أكبر من <strong>4 ميجا</strong>، أو ملف نوعه <code>.exe</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>تاريخ النهاية قبل البداية يترفض، والرابط الغلط يترفض. <code>00123</code> بيتحفظ بالأصفار. الملف الكبير يترفض <strong>فورًا</strong> برسالة &quot;الملف ... حجمه ... الحد الأقصى ...&quot; من غير رفع. بعد الحفظ، مرفق العقد بيتحمّل من صفحة التفاصيل (ملف خاص — مش رابط عام).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-facilities#8" data-title="صفحة تفاصيل المنشأة الوسيطة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">59</span></label>
+        <h3>صفحة تفاصيل المنشأة الوسيطة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.8 (صفحة عرض تفاصيل المنشأة الوسيطة)</dd></div><div class="row"><dt>الخطوات</dt><dd>من القائمة افتح تفاصيل منشأة إعادة تدوير كاملة البيانات.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عنوان الصفحة &quot;تفاصيل المنشأة الوسيطة&quot;. بتعرض: اللوجو، الاسم والحالة، الاسم المختصر، الخدمة البيئية ونسبة الكفاءة، العنوان، رابط الخريطة، بيانات العقد وزر تحميل المرفق، البيانات الإضافية، &quot;آخر تحديث: تم بواسطة ... – التاريخ&quot;. قسم &quot;الخدمات الفرعية المدعومة&quot; فيه الخدمات الفرعية اللي مختارة المنشأة دي (كل واحدة رابط لتفاصيلها)، أو رسالة إن مفيش لو مفيش.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-facilities#9" data-title="التعديل — الاسم والبيانات الاختيارية، والاختصار مقفول">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">60</span></label>
+        <h3>التعديل — الاسم والبيانات الاختيارية، والاختصار مقفول</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.8 (صفحة تعديل بيانات منشأة وسيطة)</dd></div><div class="row"><dt>الخطوات</dt><dd>من التفاصيل اضغط Edit. غيّر الاسم والعنوان ورقم العقد وارفع لوجو جديد واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الفورم متعبّي بالبيانات الحالية، والاسم المختصر <strong>والخدمة البيئية وكفاءة التدوير للقراءة فقط</strong> (ومعاهم تنبيه إن التعديل للاسم والبيانات الاختيارية بس). رقم العقد بيقبل أرقام بس. بعد الحفظ بترجع لصفحة التفاصيل برسالة نجاح، والبيانات الجديدة ظاهرة، واللوجو الجديد مكان القديم. زر &quot;Cancel&quot; يرجّعك للتفاصيل بدون حفظ. حالة المنشأة <strong>مش</strong> موجودة في فورم التعديل (بتتغيّر من التفاصيل).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-facilities#11" data-title="تعطيل المنشأة وإعادة تنشيطها">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">61</span></label>
+        <h3>تعطيل المنشأة وإعادة تنشيطها</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.8 (تعطيل/تنشيط من صفحة التفاصيل — مدير النظام / مدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>بـ<code>dataentry</code> افتح تفاصيل منشأة نشطة ← كارت &quot;حالة المنشأة&quot; ← اختار &quot;Deactivated&quot; ← علّم &quot;I confirm&quot; ← &quot;Update Status&quot;. بعدها أعد تنشيطها بنفس الطريقة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الزر مقفول لحد ما تعلّم التأكيد. بعد التحديث الحالة تتغيّر (شارة &quot;Deactivated&quot; ثم &quot;Active&quot;) والفلتر بالحالة في القائمة يعكسها. الكارتات تعدّ المعطّلة ضمن الإجمالي ومش ضمن &quot;نشطة&quot;. مفيش زر حذف في أي مكان — المنشآت بتتعطّل ومابتتمسحش.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-facilities#12" data-title="التصدير (Excel/PDF) مطابق للفلاتر والبحث">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">62</span></label>
+        <h3>التصدير (Excel/PDF) مطابق للفلاتر والبحث</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.8 (زر تصدير Excel – PDF)</dd></div><div class="row"><dt>الخطوات</dt><dd>في القائمة اختار فلتر &quot;إعادة التدوير&quot; واكتب حاجة في البحث بحيث تظهر منشأة واحدة، وبعدين Export ← Excel و Export ← Pdf. امسح الفلاتر وصدّر تاني.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الملف فيه <strong>نفس الصفوف اللي على الشاشة بالظبط</strong>، وبعد مسح الفلاتر فيه كل المنشآت. أعمدة الملف: الرقم، الاسم، الاختصار، الخدمة البيئية، الكفاءة %، الحالة، تاريخ الإنشاء. القيم مترجمة (مش <code>sewage_treatment</code>). المراقب يقدر يصدّر.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>الخدمات <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-5-services#2" data-title="قائمة الخدمات الأساسية (جدول + بحث + فلاتر)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">63</span></label>
+        <h3>قائمة الخدمات الأساسية (جدول + بحث + فلاتر)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.1 (جدول الخدمات: اسم الخدمة الأساسية كرابط + الخدمات الفرعية التابعة لها كروابط)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Services ← Main Services بـ<code>admin</code>. دوس على اسم خدمة أساسية، وارجع ودوس على اسم خدمة فرعية في نفس الصف. جرّب البحث بـ<code>sludge</code> (اسم خدمة فرعية)، وفلتر &quot;نوعية الخدمة&quot; وفلتر &quot;الحالة&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>أعمدة الجدول: اسم الخدمة الأساسية (رابط لتفاصيلها) / نوعية الخدمة / الخدمات الفرعية (كل واحدة رابط لتفاصيلها) / الحالة / التفاصيل (عين + قلم). البحث بـ<code>sludge</code> يطلّع &quot;Hazardous Waste Transport&quot; لأن البحث بيشمل أسماء الخدمات الفرعية الظاهرة في الجدول. فلترا النوعية والحالة وترقيم الصفحات وترتيب الأعمدة شغالين.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#4" data-title="إنشاء خدمة أساسية جديدة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">64</span></label>
+        <h3>إنشاء خدمة أساسية جديدة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.1 (انشاء خدمة أساسية جديدة)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>من القائمة الجانبية افتح Services ← Main Services ← Add.</li><li>دوس Submit والفورم فاضي.</li><li>اكتب اسم، اختار &quot;نفايات خطرة&quot;، وعلّم تصنيفين مركبات.</li><li>دوس Submit.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عنوان الصفحة &quot;إنشاء خدمة أساسية جديدة&quot;. الفورم كروت: البيانات الأساسية (الاسم، نوعية الخدمة radio: غير خطرة/خطرة/توريد، حالة الخدمة وافتراضيها &quot;نشط&quot;) ثم <strong>تصنيف المركبات الداعم</strong> (checkboxes بتصنيفات الشركة الحالية — الستة الافتراضيين + أي تصنيف متضاف) ثم البيانات الإضافية. الفورم الفاضي بيطلّع &quot;This field is required&quot; تحت الاسم والنوعية و&quot;اختر تصنيف مركبات واحدًا على الأقل&quot;. بعد الحفظ بتروح لصفحة التفاصيل برسالة نجاح. تكرار نفس الاسم يترفض.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#5" data-title="تفاصيل خدمة أساسية">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">65</span></label>
+        <h3>تفاصيل خدمة أساسية</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.1 (صفحة عرض تفاصيل خدمة أساسية)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل &quot;Solid Waste Transport&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عنوان الصفحة &quot;تفاصيل خدمة أساسية&quot; وتحته &quot;آخر تحديث: تم بواسطة ... – التاريخ&quot;. الكارت الشمال: الاسم، الحالة، نوعية الخدمة، عدد الخدمات الفرعية، التصنيفات الداعمة، البيانات الإضافية، وزرا Edit وBack. اليمين: <strong>الإحصائيات</strong> (إجمالي الرحلات، المشاريع التي طلبت الخدمة، السائقين، الكميات بالطن والمتر المكعب، الموارد: مركبات/حاويات/صهاريج)، وتحتها جدول <strong>&quot;الخدمات الفرعية التابعة لها&quot;</strong> (بحث + ترقيم + فلتر نوع الأصل وفلتر الحالة + زر <strong>Export</strong> Excel/PDF بيصدّر نفس الصفوف المعروضة، كل اسم رابط) وزر &quot;Create New Sub-service&quot; بيفتح الفورم والخدمة الأساسية مختارة.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#6" data-title="تعديل خدمة أساسية — النوعية مقفولة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">66</span></label>
+        <h3>تعديل خدمة أساسية — النوعية مقفولة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.1 (صفحة تعديل خدمة أساسية: الاسم والبيانات الاختيارية)</dd></div><div class="row"><dt>الخطوات</dt><dd>من التفاصيل اضغط Edit. غيّر الاسم، شيل/ضيف تصنيف مركبات، واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عنوان الصفحة &quot;تعديل تفاصيل خدمة أساسية&quot;. نوعية الخدمة وتصنيفات المركبات الداعمة ظاهرين ومقفولين مع توضيح إن الاسم والبيانات الإضافية بس قابلين للتعديل. الاسم والبيانات الإضافية بيتحفظوا وترجع للتفاصيل برسالة نجاح. زر &quot;Cancel&quot; بيرجّع للتفاصيل من غير حفظ.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#7" data-title="تعطيل الخدمة الأساسية يعطّل خدماتها الفرعية">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">67</span></label>
+        <h3>تعطيل الخدمة الأساسية يعطّل خدماتها الفرعية</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.1 (تعطيل الخدمة يعني تلقائيًا تعطيل كل الخدمات الفرعية تحتها)</dd></div><div class="row"><dt>الخطوات</dt><dd>في صفحة تعديل &quot;Hazardous Waste Transport&quot; انزل لكارت &quot;حالة الخدمة&quot; ← Deactivated ← علّم &quot;I confirm&quot; ← Update Status. بعدين افتح Sub Services. بعدها رجّع الخدمة الأساسية &quot;Active&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الكارت بينبّه إن التعطيل بيعطّل كل الخدمات الفرعية. بعد التعطيل: الخدمة الأساسية معطّلة والخدمتين الفرعيتين تحتها معطّلين كمان. إعادة تنشيط الأساسية مابترجّعش الفرعيات تلقائيًا — كل واحدة بتتنشّط لوحدها. الخدمة الأساسية المعطّلة مابتظهرش في قائمة الاختيار عند إنشاء خدمة فرعية.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#8" data-title="تصدير الخدمات الأساسية (Excel/PDF)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">68</span></label>
+        <h3>تصدير الخدمات الأساسية (Excel/PDF)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.1 (زر تصدير Excel – PDF)</dd></div><div class="row"><dt>الخطوات</dt><dd>في القائمة اختار فلتر &quot;نفايات خطرة&quot; وصدّر Excel وPDF. امسح الفلتر، بدّل للعربي، وصدّر PDF تاني.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الملف فيه <strong>نفس الصفوف اللي على الشاشة بالظبط</strong>. الأعمدة: اسم الخدمة الأساسية، النوعية، التصنيفات الداعمة، الخدمات الفرعية، الحالة، تاريخ الإنشاء. في الـPDF العربي النصوص متوصّلة والنوعية مترجمة (&quot;نفايات خطرة&quot;).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#9" data-title="صفحة الخدمات الفرعية (Accordion)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">69</span></label>
+        <h3>صفحة الخدمات الفرعية (Accordion)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.2 (تبويبات Accordion With Icon مفتوحة تلقائيًا وقابلة للضم — تبويب لكل خدمة رئيسية)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Services ← Sub Services. اضغط على عنوان تبويب عشان تضمّه وتفتحه تاني. اكتب <code>debris</code> في البحث. جرّب قايمة <strong>&quot;Search in&quot;</strong> جنب خانة البحث (الكل / الخدمات الأساسية / الخدمات الفرعية) مع كلمة موجودة في اسم خدمة أساسية وفي اسم خدمة فرعية تحت خدمة تانية، وجرّب فلتر النوعية وفلتر الحالة، وغيّر عدد البنود في الصفحة (10/25/50/100) ونقّل بين الصفحات لو عندك أكتر من 10 خدمات أساسية.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>تبويب لكل خدمة أساسية (أيقونة حسب النوعية + الاسم + بادج النوعية + عدد الخدمات الفرعية)، <strong>كلهم مفتوحين</strong> من الأول وبيتضمّوا بالضغط. جوه كل تبويب الخدمات الفرعية التابعة له (أول 3 وبعدها زرار <strong>&quot;Show more&quot;</strong> بيفتح 10 كمان في كل ضغطة ويكتب &quot;13 من 134&quot;، وزرار &quot;Show less&quot; بيرجّعها لـ3؛ ولو الخدمة الأساسية فيها أكتر من 20 فرعية بيظهر كمان رابط <strong>&quot;View all N&quot;</strong> لصفحة تفاصيلها)، جنب كل واحدة: نوع الأصل، &quot;تتطلب إيصال تدوير&quot; لو مفعّل، الحالة، الكود اللوني كدايرة ملونة، و<strong>أيقونة عرض وأيقونة تعديل</strong>. الصفحة <strong>مرقّمة من السيرفر على مستوى الخدمات الأساسية</strong> (10 في الصفحة افتراضيًا): تحت التبويبات سطر &quot;Showing 1 to 10 of N entries&quot; وأزرار الصفحات. البحث بيدوّر (افتراضيًا &quot;الكل&quot;) في اسم الخدمة الأساسية واسم أي خدمة فرعية على <strong>كل</strong> الصفحات (مش الصفحة الحالية بس)؛ &quot;الخدمات الأساسية&quot; بيدوّر في اسم الخدمة الأساسية بس وبيسيب فرعياتها زي ما هي، و&quot;الخدمات الفرعية&quot; بيدوّر في أسماء الفرعيات بس ويعرض في كل تبويب الفرعيات المطابقة؛ وبيتغيّر نص الخانة حسب الاختيار، وفلتر النوعية (غير خطرة / خطرة / توريد) وفلتر الحالة بيشتغلوا على الخدمة الأساسية؛ وأي تغيير في فلتر بيرجّعك للصفحة الأولى. زر &quot;Create New Sub-service&quot; فوق.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#10" data-title="إنشاء خدمة فرعية جديدة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">70</span></label>
+        <h3>إنشاء خدمة فرعية جديدة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.2 (انشاء خدمة فرعية جديدة)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Services ← Sub Services ← Add. اختار الخدمة الأساسية &quot;Hazardous Waste Transport&quot; من القائمة (بحث حي). اختار النوع &quot;حاوية&quot; ثم &quot;صهريج&quot; وبص على السعات. علّم سعة ومنشأة، فعّل &quot;هل تتطلب إيصال تدوير&quot;، اختار كود لوني، واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عنوان الصفحة &quot;إنشاء خدمة فرعية جديدة&quot;. الخدمة الأساسية select2 بالبحث (النشطة بس). أول ما تختارها <strong>التصنيفات الداعمة بتظهر تلقائيًا</strong> (للعرض). السعات بتتغيّر حسب النوع (حاوية ← سعات الحاويات، صهريج ← سعات الصهاريج، والسعة &quot;الاتنين&quot; بتظهر مع الاتنين). لو فيه مركبات بحاوية مدمجة في التصنيفات الداعمة، بتظهر <strong>كمعلومة فقط</strong> تحت السعات. المنشآت الوسيطة = النشطة بس. &quot;إيصال التدوير&quot; افتراضيه off. الكود اللوني اختياري (11 لون + &quot;لا يوجد&quot;). بعد الحفظ بتروح للتفاصيل برسالة نجاح.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#11" data-title="المنشأة الوسيطة إلزامية — إلا للتوريد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">71</span></label>
+        <h3>المنشأة الوسيطة إلزامية — إلا للتوريد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.2 (ملحوظة: في حال كون الخدمة الأساسية من نوعية توريد يكون اختيار المنشأة الوسيطة اختياري)</dd></div><div class="row"><dt>الخطوات</dt><dd>في فورم الإنشاء اختار &quot;Solid Waste Transport&quot; وماتعلّمش أي منشأة واضغط حفظ. بعدين بدّل لـ&quot;Water Supply&quot; واحفظ من غير منشأة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>مع الخدمة غير الخطرة: رسالة &quot;اختر منشأة وسيطة واحدة على الأقل&quot;. مع &quot;Water Supply&quot; بيظهر تنويه &quot;اختياري — الخدمة الأساسية من نوعية توريد&quot; والحفظ بينجح من غير منشأة.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#12" data-title="تفاصيل خدمة فرعية">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">72</span></label>
+        <h3>تفاصيل خدمة فرعية</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.2 (صفحة عرض تفاصيل خدمة)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل &quot;Construction debris&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عنوان الصفحة &quot;تفاصيل خدمة&quot; + &quot;آخر تحديث&quot;. الكارت الشمال: الاسم، الحالة، الخدمة الأساسية (رابط)، النوعية، نوع الأصل، <strong>هل تتطلب إيصال تدوير؟</strong>، الكود اللوني، التصنيفات الداعمة. اليمين: الإحصائيات (أصفار)، جدول <strong>سعات الحاويات المتناسبة</strong>، وجدول <strong>منشآت إعادة التدوير/التخلص</strong> (كل منشأة رابط لتفاصيلها) — الجدولين فيهم بحث وترقيم.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#13" data-title="تعديل خدمة فرعية — الاسم والكود اللوني والبيانات الإضافية بس">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">73</span></label>
+        <h3>تعديل خدمة فرعية — الاسم والكود اللوني والبيانات الإضافية بس</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.2 (صفحة تعديل خدمة: الاسم والبيانات الاختيارية)</dd></div><div class="row"><dt>الخطوات</dt><dd>من التفاصيل اضغط Edit. غيّر الاسم والكود اللوني والبيانات الإضافية، وبص على باقي الحقول، واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عنوان الصفحة &quot;تعديل تفاصيل خدمة&quot;. الفورم متعبّي بالبيانات الحالية، والخدمة الأساسية والنوع والسعات والمنشآت وإيصال التدوير ظاهرين ومقفولين (الاسم والكود اللوني والبيانات الإضافية بس قابلين للتعديل). بعد الحفظ بترجع للتفاصيل برسالة نجاح.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#14" data-title="تعطيل خدمة فرعية وإعادة تنشيطها">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">74</span></label>
+        <h3>تعطيل خدمة فرعية وإعادة تنشيطها</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.9.2 (تعطيل / تنشيط — مدير النظام / مدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>في صفحة تعديل خدمة فرعية نشطة ← كارت &quot;حالة الخدمة&quot; ← Deactivated ← علّم &quot;I confirm&quot; ← Update Status، وبعدين رجّعها Active. بعدها عطّل خدمتها <strong>الأساسية</strong> وجرّب تنشّط الفرعية.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>التعطيل وإعادة التنشيط شغالين (الزر مقفول لحد التأكيد). لما الخدمة الأساسية معطّلة، تنشيط الفرعية <strong>بيترفض</strong> برسالة &quot;الخدمة الأساسية معطّلة — نشّطها أولًا قبل تنشيط هذه الخدمة الفرعية&quot;. مفيش حذف في أي مكان.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#15" data-title="المنشأة الوسيطة: &quot;الخدمات الفرعية المدعومة&quot; + قفل الخدمة البيئية">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">75</span></label>
+        <h3>المنشأة الوسيطة: &quot;الخدمات الفرعية المدعومة&quot; + قفل الخدمة البيئية</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.8 (الخدمات الفرعية المدعومة تُحدَّد من مدخلات الخدمات الفرعية)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل المنشأة &quot;North Sewage Treatment Works&quot;. بعدين افتح صفحة تعديلها.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>قسم &quot;الخدمات الفرعية المدعومة&quot; فيه &quot;Oily sludge (Hazardous Waste Transport)&quot; كرابط لتفاصيلها. في صفحة التعديل الخدمة البيئية والكفاءة مقفولين برسالة إن المنشأة مستخدمة، والاسم وباقي البيانات قابلين للتعديل.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-services#16" data-title="تصنيف مركبات مستخدم في خدمة أساسية مايتمسحش">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">76</span></label>
+        <h3>تصنيف مركبات مستخدم في خدمة أساسية مايتمسحش</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>قاعدة إدارة تصنيفات المركبات (طلب العميل) + §1.9.1</dd></div><div class="row"><dt>الخطوات</dt><dd>من Vehicles ← Categories أضف تصنيف جديد، واربطه بخدمة أساسية (من تعديلها)، وبعدين جرّب تمسح التصنيف.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>المسح بيترفض برسالة إن التصنيف مستخدم في &quot;1 خدمة أساسية&quot;، والخدمة بتفضل مربوطة بيه.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>المتعهدين <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-5-contractors#2" data-title="قائمة المتعهدين + كروت الإحصائيات + البحث والفلتر">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">77</span></label>
+        <h3>قائمة المتعهدين + كروت الإحصائيات + البحث والفلتر</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10 (إحصائية أعداد المتعهدين + مركبات/أصول/سائقين المتعهدين، جدول data table، شريط بحث، فلتر الحالة، تصدير)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Operations ← Contractors ← List بـ<code>admin</code>. بص على الكروت الأربعة فوق. جرّب البحث بـ<code>Desert</code> وبـ<code>DSH</code> وبـ<code>DSH-C0001</code> وبـ<code>Desert Trucks</code>، وفلتر الحالة &quot;Deactivated&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>أربع كروت: المتعهدين (الإجمالي + عدد النشطين)، المركبات، الأصول (حاويات وصهاريج)، السائقين — والثلاثة الأخيرة بتعدّ اللي بيوفّره المتعهدون بس. الجدول: الرقم التعريفي / المتعهد (والاسم التجاري تحته) / السائقين / المركبات / الحاويات / الصهاريج / الحالة / عين + قلم. البحث بيشمل الاسم والاسم التجاري والاسم المختصر والرقم التعريفي. الفلتر والترقيم والترتيب شغالين.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#4" data-title="إنشاء متعهد جديد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">78</span></label>
+        <h3>إنشاء متعهد جديد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.2 (انشاء شركة متعهد جديدة)</dd></div><div class="row"><dt>الخطوات</dt><dd>بـ<code>dataentry</code> افتح Contractors ← Add. جرّب &quot;Submit&quot; والفورم فاضي. بعدين اكتب اسم &quot;Test Hauler&quot; واسم مختصر <code>tst</code> واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عنوان الصفحة &quot;إنشاء شركة متعهد جديدة&quot; والفورم كروت: البيانات الأساسية (الاسم*، الاسم المختصر*، الاسم التجاري، الشعار، الهاتف، العنوان، رابط الخريطة، الحالة التشغيلية* وافتراضيها &quot;نشط&quot;) ثم الخدمات المعتمدة ثم العقد ثم السجل التجاري والضريبي ثم البيانات الإضافية. الفورم الفاضي بيطلّع &quot;This field is required&quot; تحت الاسم والاسم المختصر. بعد الحفظ بترجع للقايمة برسالة نجاح، والمتعهد الجديد رقمه التعريفي <code>TST-C0004</code> (الحروف بتتحوّل لكبيرة تلقائي).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#5" data-title="الاسم المختصر: 3 حروف مميزة + الرقم التعريفي بحرف C + القفل بعد الإنشاء">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">79</span></label>
+        <h3>الاسم المختصر: 3 حروف مميزة + الرقم التعريفي بحرف C + القفل بعد الإنشاء</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.2 / §1.10.4 (الاسم المختصر — 3 حروف إنجليزية مميزة وغير متكررة)</dd></div><div class="row"><dt>الخطوات</dt><dd>حاول تنشئ متعهد باسم مختصر <code>AB</code> ثم <code>A1B</code> ثم <code>DSH</code> (مستخدم). بعدين افتح تعديل أي متعهد.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الحالات الثلاثة بتترفض برسالة واضحة. <strong>الرسالة بتظهر لحظيًا</strong> أول ما تكمّل 3 حروف مستخدمة (ومع الخروج من الخانة) من غير ما تدوس Submit، والزرار بيرفض برضو لو اتجاهلتها. الرقم التعريفي بالشكل <code>ABC-C0001</code> — فمستحيل يتطابق مع رقم شركة عميل (<code>ABC-0001</code>) حتى لو الحروف نفسها (الاسم المختصر لازم يبقى مميز بين المتعهدين بس). في صفحة التعديل حقل الاسم المختصر معطّل، وأي قيمة تتبعت له بالـAPI بتتجاهل.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#6" data-title="الخدمات المعتمدة (ولا واحدة = الكل)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">80</span></label>
+        <h3>الخدمات المعتمدة (ولا واحدة = الكل)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.2 (الخدمات المعتمدة — وفي حال عدم التحديد يعتبر الكل)</dd></div><div class="row"><dt>الخطوات</dt><dd>في فورم الإنشاء بص على كارت &quot;الخدمات المعتمدة&quot;. علّم خدمة واحدة واحفظ، وافتح التفاصيل. بعدين افتح التعديل وشيل التعليم من كل الخدمات واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الكارت فيه checkbox لكل خدمة أساسية نشطة. بعد تعليم خدمة بتظهر في التفاصيل تحت &quot;الخدمات المعتمدة&quot;. بعد شيل كل التعليمات بتظهر &quot;كل الخدمات&quot;. خدمة من شركة تانية مستحيل تتحدد.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#7" data-title="بيانات العقد والمرفقات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">81</span></label>
+        <h3>بيانات العقد والمرفقات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.2 (رقم العقد، تاريخ البداية والنهاية، صورة العقد، السجل التجاري والضريبي)</dd></div><div class="row"><dt>الخطوات</dt><dd>ارفع صورة عقد PDF وسجل تجاري وسجل ضريبي، واكتب أرقام العقد والسجلات (جرّب حروف في خانة رقم)، وتاريخ نهاية قبل تاريخ البداية، وملف أكبر من 4MB، ورابط خريطة <code>javascript:alert(1)</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الأرقام أرقام بس، وتاريخ النهاية مايبقاش قبل البداية، والملف PDF/JPG/PNG حتى 4MB، ورابط الخريطة http/https بس — كلهم بيترفضوا برسالة تحت الحقل. المرفقات خاصة: بتتحمّل من زر &quot;Download&quot; في التفاصيل (والمراقب يقدر)، لكن السائق بيتلقى 403.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#8" data-title="صفحة تفاصيل المتعهد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">82</span></label>
+        <h3>صفحة تفاصيل المتعهد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.3 (عنوان الصفحة: تفاصيل شركة متعهد)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل <code>Desert Haulage Co.</code> ثم <code>Gulf Logistics</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>&quot;آخر تحديث: تم بواسطة … — التاريخ والوقت&quot; في الأعلى. اللوجو (أو أيقونة بديلة)، الاسم، الاسم التجاري، الحالة، الرقم التعريفي، الاسم المختصر، الهاتف، العنوان، الموقع، <strong>الخدمات المعتمدة</strong> (Desert: &quot;Solid Waste Transport&quot;، Gulf: &quot;All services&quot;)، بيانات العقد وروابط تحميل المرفقات. على اليمين أربع كروت: السائقين، المركبات، الحاويات (2 لـDesert)، الصهاريج. زر Edit (للأدمن ومدخل البيانات بس) وزر Back to list.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#9" data-title="تعديل المتعهد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">83</span></label>
+        <h3>تعديل المتعهد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.4 (تعديل تفاصيل متعهد — مدير النظام / مدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تعديل متعهد. غيّر الاسم والهاتف وبدّل الخدمات المعتمدة، وارفع عقد جديد، واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الفورم متعبّى بالبيانات الحالية، والملفات الحالية ليها رابط &quot;Current file&quot;، وترك خانة الملف فاضية بيحافظ على الملف القديم، ورفع جديد بيبدّله (القديم بيتمسح من التخزين). بعد الحفظ بترجع للتفاصيل برسالة نجاح و&quot;آخر تحديث&quot; بيتغيّر لاسمك. الرقم التعريفي والحالة ماينفعش يتغيّروا من هنا.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#10" data-title="التعطيل والتنشيط (من غير تأثير متسلسل)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">84</span></label>
+        <h3>التعطيل والتنشيط (من غير تأثير متسلسل)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.1 / §1.10.4 (التعديل أو التعطيل مسؤولية مدير النظام / مدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>من كارت &quot;حالة المتعهد&quot; في صفحة تعديل <code>Desert Haulage Co.</code> اختار &quot;Deactivated&quot;، علّم &quot;I confirm&quot;، واضغط Update Status. بعدين افتح قايمة المركبات/الأصول وبص على حاويات Desert، وافتح فورم إضافة سائق واختار &quot;تابع لمتعهد&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الزر مقفول لحد ما تعلّم التأكيد. بعد التعطيل المتعهد بيظهر &quot;Deactivated&quot; في القايمة، <strong>لكن حاوياته وسائقيه ومركباته حالتها زي ما هي</strong> (مفيش تأثير متسلسل). المتعهد المعطّل مابيظهرش في قائمة اختيار المتعهد في الفورمات الجديدة. التنشيط يرجّعه للقائمة. مفيش حذف نهائي.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#11" data-title="تبعية المركبة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">85</span></label>
+        <h3>تبعية المركبة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.5.3 (التبعية: تابع لشركة GCM / تابع لمتعهد — وفي حال اختيار متعهد تظهر قائمة بأسماء المتعهدين)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Vehicles ← Add. في &quot;Affiliation&quot; اختار &quot;Belongs to a Contractor&quot;. اكتب في قايمة المتعهدين &quot;Gul&quot; واختار. كمّل بيانات المركبة واحفظ. بعدين افتح تعديلها.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>اختيار &quot;متعهد&quot; بيظهر حقل &quot;Contractor*&quot; (Select2 ببحث حي) فيه المتعهدين <strong>النشطين بس</strong> (Desert و Gulf — مش Al Safa المعطّل). اختيار &quot;GCM&quot; بيخفي الحقل. من غير اختيار متعهد الحفظ بيترفض. في القايمة والتفاصيل عمود/سطر التبعية بيعرض <strong>اسم المتعهد</strong> (مش كلمة &quot;Contractor&quot;). صفحة التعديل بتفتح والتبعية والمتعهد متعلّمين صح — ويمكن تغييرهم (FRD: كل البيانات قابلة للتعديل). المتعهد اللي اتعطّل بعد كده يفضل ظاهر على مركباته القديمة من غير ما يكسر التعديل.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#12" data-title="تبعية السائق">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">86</span></label>
+        <h3>تبعية السائق</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.3 (إنشاء حساب سائق — التبعية الوظيفية)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Drivers ← Add. اختار &quot;Belongs to a Contractor&quot; واختار متعهد، واحفظ. افتح Users وDrivers وفلتر بـ&quot;Contractor&quot;. افتح تعديل السائق وارجعه لـGCM.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>السائق بيتحفظ تابع للمتعهد، ويظهر اسم المتعهد في عمود التبعية في Drivers وفي &quot;اسم الجهة&quot; في Users، ويتحسب في عداد &quot;السائقين&quot; في صفحة المتعهد. بعد تعديله لـGCM بيرجع عادي وعدّاد المتعهد بينقص.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#13" data-title="تبعية الأصل (مقفولة بعد الإنشاء)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">87</span></label>
+        <h3>تبعية الأصل (مقفولة بعد الإنشاء)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.3 / §1.7.4 (الأصل: التبعية — وتعديل الأصل مقصور على الاسم)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Assets ← Add، اختار &quot;Belongs to a Contractor&quot; واختار متعهد وكمّل واحفظ. افتح تعديل أي أصل تابع لمتعهد (مثلًا <code>Container D-01</code>).</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الأصل بيتحفظ بتبعيته. في التعديل الاسم بس قابل للتغيير، والتبعية والمتعهد ظاهرين ومقفولين. ظهوره في جدول Assets وفي تفاصيل متعهده (عدّاد الحاويات/الصهاريج).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractors#14" data-title="التصدير يطابق اللي على الشاشة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">88</span></label>
+        <h3>التصدير يطابق اللي على الشاشة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10 (زر تصدير Excel – PDF)</dd></div><div class="row"><dt>الخطوات</dt><dd>في قايمة المتعهدين فلتر &quot;Deactivated&quot; واكتب بحث، وصدّر Excel ثم PDF. بدّل اللغة للعربي وصدّر PDF.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الملف فيه نفس الصفوف المعروضة بس. الـPDF العربي بيطلع حروفه متصلة وأسماء المتعهدين العربية سليمة. تصدير المركبات/الأصول/السائقين بيعرض اسم المتعهد في عمود التبعية.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>مستخدمو المتعهدين <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-5-contractor-users#1" data-title="إضافة مستخدم متعهد من قايمة المستخدمين">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">89</span></label>
+        <h3>إضافة مستخدم متعهد من قايمة المستخدمين</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (إنشاء مستخدم جديد تابع لأحد المتعهدين)</dd></div><div class="row"><dt>الخطوات</dt><dd>بـ<code>admin</code> افتح Users ← زر &quot;Add User&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>القايمة المنسدلة فيها أربع اختيارات: GCM Staff / Client Account / <strong>Contractor User</strong> / Driver. اختيار &quot;Contractor User&quot; بيفتح صفحة &quot;إنشاء مستخدم متعهد&quot;.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractor-users#2" data-title="فورم الإنشاء والتحقق">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">90</span></label>
+        <h3>فورم الإنشاء والتحقق</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (الاسم، البريد، الموبايل، كلمة المرور، الصورة، المتعهد التابع له، حالة الحساب، بيانات إضافية)</dd></div><div class="row"><dt>الخطوات</dt><dd>في صفحة الإنشاء دوس &quot;Submit&quot; والفورم فاضي. بعدين اكتب بيانات صحيحة، واختار متعهد، وسيب الحالة &quot;Active&quot;، واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الفورم الفاضي بيطلّع &quot;This field is required&quot; تحت الاسم والبريد والموبايل وكلمة المرور والمتعهد. حقول الدور مش موجودة (الدور ثابت &quot;مستخدم متعهد&quot;). قايمة المتعهد فيها <strong>النشطين بس</strong> (Desert و Gulf — مش Al Safa). بعد الحفظ بترجع لقايمة المستخدمين برسالة نجاح، والمستخدم ظاهر فيها بتبعية &quot;Contractor&quot; واسم المتعهد في &quot;اسم الجهة&quot;.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractor-users#3" data-title="البريد غير مكرر + الصلاحيات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">91</span></label>
+        <h3>البريد غير مكرر + الصلاحيات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 / أدوار النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>حاول تنشئ مستخدم متعهد ببريد مستخدم بالفعل (مثلًا <code>admin@gcm.test</code>).</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>البريد المكرر بيترفض برسالة واضحة تحت الحقل ومفيش حساب بيتنشأ.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractor-users#4" data-title="صفحة تفاصيل مستخدم المتعهد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">92</span></label>
+        <h3>صفحة تفاصيل مستخدم المتعهد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (تفاصيل الحساب: الاسم، الحالة، الدور &quot;مستخدم متعهد&quot;، شركة المتعهد، البريد، الموبايل، الصورة، بيانات إضافية)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل <code>Desert Haulage User</code> من قايمة المستخدمين.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الدور &quot;Contractor User&quot; والتبعية &quot;Contractor&quot; واسم المتعهد <strong>رابط</strong> لصفحة تفاصيل المتعهد. مفيش سطر &quot;Projects&quot; ولا صور توقيع/ختم (دي للعميل بس). زر Edit بيفتح فورم المتعهد (مش الفورم العام).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractor-users#5" data-title="تعديل كل البيانات (البريد والمتعهد كمان)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">93</span></label>
+        <h3>تعديل كل البيانات (البريد والمتعهد كمان)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (جميع البيانات قابلة للتعديل من خلال مدير النظام أو مدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تعديل المستخدم. غيّر الاسم والبريد والموبايل والمتعهد، وحط كلمة سر جديدة، واحفظ. سجّل دخول بالبريد الجديد.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الفورم متعبّى بالبيانات الحالية، وترك كلمة السر فاضية بيحافظ على القديمة. بعد الحفظ بترجع للتفاصيل برسالة نجاح و&quot;آخر تحديث&quot; بيتغيّر. الدخول بالبريد الجديد ينفع وبالقديم لأ. المتعهد اللي اتعطّل بعد كده يفضل ظاهر على مستخدميه القدام، لكن مينفعش تنقل مستخدم لمتعهد معطّل.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractor-users#6" data-title="الفورم العام مايعدّلش مستخدم متعهد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">94</span></label>
+        <h3>الفورم العام مايعدّلش مستخدم متعهد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (إنشاء/تعديل حساب المتعهد صفحة منفصلة)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح <code>/app/user/edit/{id}</code> لمستخدم متعهد.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بتظهر رسالة بتوجّهك لـ&quot;contractor user form&quot; بدل الفورم العام. عن طريق الـAPI الطلب على <code>/users/{id}</code> بيرجّع 403 والدور مايتغيّرش.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractor-users#7" data-title="تعطيل المستخدم أو وضعه &quot;في إجازة&quot;">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">95</span></label>
+        <h3>تعطيل المستخدم أو وضعه &quot;في إجازة&quot;</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.4 (تعطيل / تنشيط الحساب — مدير النظام / مدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>من صفحة تفاصيل المستخدم غيّر حالته لـ&quot;On Vacation&quot; ثم &quot;Deactivated&quot; بزر &quot;Update Status&quot;.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الحالة بتتغيّر في الصفحة وفي القايمة، وبتتطلب تأكيد قبل زر &quot;Update Status&quot;.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractor-users#8" data-title="اختيار ممثل المتعهد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">96</span></label>
+        <h3>اختيار ممثل المتعهد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.2 (حساب ممثل المتعهد — اختياري، من ضمن حسابات المتعهد)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Contractors ← Add وبص على حقل &quot;Contractor representative account&quot;. بعدين افتح تعديل <code>Desert Haulage Co.</code> واختار مستخدم من القايمة، واحفظ، وافتح التفاصيل.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>في الإنشاء الحقل ظاهر <strong>ومقفول</strong> مع تلميح إنه بيتحدد من صفحة التعديل (المتعهد الجديد معندوش مستخدمين). في التعديل القايمة فيها <strong>المستخدمين النشطين لنفس المتعهد بس</strong> (مش مستخدمي متعهد تاني ولا سائقين ولا موظفي GCM). بعد الحفظ الاسم بيظهر في تفاصيل المتعهد تحت &quot;Contractor representative&quot;. ينفع تفضّيه.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-contractor-users#9" data-title="الممثل يفضل سليم بعد التعديلات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">97</span></label>
+        <h3>الممثل يفضل سليم بعد التعديلات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.2</dd></div><div class="row"><dt>الخطوات</dt><dd>حط مستخدم ممثل لمتعهده، بعدين انقله لمتعهد تاني من فورم المستخدم. وفي حالة تانية خلّي الممثل &quot;On Vacation&quot; وعدّل أي بيانات في المتعهد واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نقل المستخدم لمتعهد تاني بيشيله من خانة الممثل في المتعهد الأول (مايفضلش اسمه ظاهر على متعهد مابقاش تابع له). وضع الممثل &quot;في إجازة&quot; مابيمنعش حفظ بيانات المتعهد، والممثل بيفضل مكانه.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>شركات العملاء <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-4-client-companies#1" data-title="عرض قائمة شركات العملاء">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">98</span></label>
+        <h3>عرض قائمة شركات العملاء</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11 إدارة شركات العملاء</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>من القائمة الجانبية افتح <strong>Client Companies</strong> (تحت عنوان &quot;Clients &amp; Projects&quot;) ثم List.</li><li>جرّب البحث باسم شركة، وبالاسم المختصر، وبالرقم التعريفي (زي <code>ALN-0001</code>).</li><li>جرّب فلتر الحالة (نشطة / معطلة).</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>جدول فيه الأعمدة (الرقم التعريفي بصيغة حروف + رقم زي <code>ALN-0001</code>، الشركة، ممثل الشركة، المشروعات، المستخدمين، الحالة، الإجراءات)، والبحث والفلتر شغالين. ممثل الشركة بيظهر اسم ممثلها لو اتحدد وإلا <code>—</code>، والمستخدمين والمشروعات بيعرضوا <strong>العدد الحقيقي</strong> (Al Noor: ممثلها <code>Client Project Manager</code> وعدد المستخدمين <code>2</code>).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#2" data-title="إنشاء شركة عميل بالحد الأدنى">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">99</span></label>
+        <h3>إنشاء شركة عميل بالحد الأدنى</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11.2 إنشاء شركة عميل جديدة</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>من القائمة دوس &quot;Add Client Company&quot;.</li><li>اكتب اسم الشركة واسم مختصر من 3 حروف إنجليزية (مثلًا <code>abc</code>) واترك الباقي فاضي، والحالة &quot;نشطة&quot;.</li><li>دوس Submit.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بترجع للقائمة برسالة نجاح والشركة ظاهرة، ورقمها التعريفي اتولّد تلقائي من <strong>الاسم المختصر + رقم تسلسلي</strong> (<code>ABC-0001</code> للشركة الأولى، و<code>XYZ-0002</code> للتانية وهكذا)، والاسم المختصر اتحوّل لحروف كبيرة (<code>ABC</code>).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#3" data-title="إنشاء شركة عميل بكل البيانات والمرفقات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">100</span></label>
+        <h3>إنشاء شركة عميل بكل البيانات والمرفقات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11.2</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح &quot;Add Client Company&quot;.</li><li>املأ كل الخانات: نشاط العميل، الهاتف، البريد، العنوان، رابط الخريطة، رقم العقد + تاريخ البداية والنهاية، السجل التجاري، السجل الضريبي.</li><li>ارفع شعار (صورة) وصورة العقد وصورة السجل التجاري وصورة السجل الضريبي (PDF أو صورة).</li><li>اكتب ملاحظات في &quot;Additional Data&quot; واحفظ.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الشركة بتتحفظ وكل البيانات والمرفقات ظاهرة في صفحة التفاصيل.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#4" data-title="الاسم المختصر: 3 حروف إنجليزية وغير متكرر، ومنه بيتكوّن الرقم التعريفي">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">101</span></label>
+        <h3>الاسم المختصر: 3 حروف إنجليزية وغير متكرر، ومنه بيتكوّن الرقم التعريفي</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11.2 (&quot;الاسم المختصر — 3 حروف انجليزية مميزة وغير متكررة وتستخدم عند الحاجة كخليط مع الأرقام للتعبير عن رقم غير متكرر يخص الشركة&quot;)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>في فورم الإضافة، اكتب في الاسم المختصر حروف عربي أو أرقام أو أكتر من 3 حروف أو أقل من 3 — لاحظ إن الخانة بتقبل حروف إنجليزية بس وبتحوّلها لحروف كبيرة.</li><li>اكتب اسم مختصر مستخدم لشركة تانية (زي <code>ALN</code>) واحفظ.</li><li>افتح تعديل أي شركة وبصّ على خانة الاسم المختصر.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>رسالة خطأ تحت الخانة (&quot;الاسم المختصر لازم يكون 3 حروف إنجليزية&quot; أو &quot;This short name is already in use.&quot;)، والشركة ماتتحفظش. <strong>الرسالة بتظهر لحظيًا</strong> أول ما تكمّل 3 حروف مستخدمة (ومع الخروج من الخانة) من غير ما تدوس Submit، والزرار بيرفض برضو لو اتجاهلتها. في صفحة التعديل الخانة <strong>مقفولة</strong> والرقم التعريفي ظاهر فوق الفورم — لأن الرقم مبني على الاسم المختصر فمينفعش يتغيّر بعد الإنشاء.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#5" data-title="التحقق من باقي الحقول">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">102</span></label>
+        <h3>التحقق من باقي الحقول</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11.2</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>في فورم الإضافة اكتب حروف في رقم العقد أو السجل التجاري أو الضريبي.</li><li>خلّي تاريخ النهاية قبل تاريخ البداية.</li><li>اكتب بريد غلط، ورابط خريطة مش بيبدأ بـ <code>http</code>.</li><li>ارفع ملف أكبر من 4 ميجا أو نوعه مش PDF/صورة، وشعار أكبر من 2 ميجا.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كل حقل بيرفض برسالة واضحة تحته (أو رسالة حجم الملف قبل الرفع)، ومفيش حاجة بتتحفظ.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#6" data-title="صفحة تفاصيل الشركة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">103</span></label>
+        <h3>صفحة تفاصيل الشركة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11.3 صفحة عرض تفاصيل شركة عميل</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>من القائمة دوس أيقونة العين على شركة فيها مرفقات (لو مفيش شركة فيها مرفقات، أنشئ واحدة بكل البيانات والمرفقات الأول).</li><li>دوس &quot;Download&quot; جنب العقد وجنب السجلين.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الاسم واللوجو والحالة والنشاط وبيانات التواصل والعقد (الرقم والمدة) والسجلات وآخر تحديث بواسطة مين. المرفقات بتتنزّل. الإحصائيات: المشروعات (العدد الحقيقي) والتعاقدات والرحلات والنفايات المنقولة (<code>0</code>). قسم المشروعات جدول حقيقي بمشروعات الشركة، وقسم التعاقدات فيه رسالة &quot;هتظهر هنا لما الموديول يبقى متاح&quot;.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#7" data-title="تعديل بيانات الشركة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">104</span></label>
+        <h3>تعديل بيانات الشركة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11.4 صفحة تعديل شركة عميل</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح صفحة تعديل شركة. لاحظ إن كل الخانات معبّية والمرفقات الحالية ظاهرة كروابط.</li><li>غيّر الاسم وباقي البيانات (الاسم المختصر مقفول)، ومن غير ما تختار ملفات جديدة دوس Submit.</li><li>افتح التعديل تاني وارفع صورة عقد جديدة واحفظ.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>التعديلات بتتحفظ وتظهر في التفاصيل. المرفقات القديمة بتفضل لو ماغيرتهاش، ولو رفعت جديد بتحل محل القديم. الاسم المختصر والرقم التعريفي بيفضلوا زي ما هما.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#8" data-title="تعطيل الشركة وإعادة تنشيطها">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">105</span></label>
+        <h3>تعطيل الشركة وإعادة تنشيطها</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11.4 (تعطيل / تنشيط)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>في صفحة تعديل شركة نشطة انزل لكارت &quot;Company Status&quot;.</li><li>اختار &quot;Deactivated&quot;، علّم &quot;I confirm this status change&quot; وادوس &quot;Update Status&quot;.</li><li>ارجع للقائمة وافلتر بـ &quot;Deactivated&quot;، وبعدها رجّع الشركة لـ &quot;Active&quot; بنفس الطريقة.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الحالة بتتغير وتظهر في القائمة والتفاصيل، وزر التأكيد مايشتغلش إلا بعد التعليم. مفيش زر حذف في أي مكان.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-4-client-companies#9" data-title="تصدير القائمة بنفس الفلاتر والبحث">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">106</span></label>
+        <h3>تصدير القائمة بنفس الفلاتر والبحث</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11 (زر تصدير Excel / PDF)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>في قائمة شركات العملاء اكتب في البحث جزء من اسم شركة، أو اختار فلتر &quot;Deactivated&quot;.</li><li>دوس Export واختار Excel، وبعدها Pdf.</li><li>غيّر اللغة للعربي وصدّر PDF تاني.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الملفين فيهم نفس الصفوف اللي ظاهرة على الشاشة بس (مش الجدول كله). الـPDF بالعربي بيطلع بحروف متصلة وترتيب صحيح.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>المشروعات <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-5-projects#2" data-title="صفحة القائمة (جدول + بحث + فلاتر)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">107</span></label>
+        <h3>صفحة القائمة (جدول + بحث + فلاتر)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.12 (جدول المشروعات: الرقم التعريفي، الشركة، المشروع، التعاقدات، المستخدمين، الحالة، التفاصيل)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Client Projects ← List بـ<code>admin</code>. جرّب البحث باسم مشروع، وبالرقم التعريفي (زي <code>ALN-P</code>)، وباسم الشركة. جرّب فلتر &quot;الشركة&quot; وفلتر &quot;الحالة&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>جدول فيه الأعمدة دي والصفوف الأربعة. البحث بيلاقي بكل واحدة من الثلاثة، وفلتر الشركة بيعرض شركات العميل كلها (حتى المعطّلة)، وفلتر الحالة بيعمل نشط/معطّل. عمود التعاقدات <code>0</code>، وعمود المستخدمين بيعرض العدد الحقيقي (Al Noor Tower: <code>2</code>).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#3" data-title="إنشاء مشروع بالحد الأدنى + الرقم التعريفي">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">108</span></label>
+        <h3>إنشاء مشروع بالحد الأدنى + الرقم التعريفي</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.12.2 (إنشاء مشروع جديد)</dd></div><div class="row"><dt>الخطوات</dt><dd>دوس &quot;Add Project&quot;. اكتب اسم مشروع، واختار شركة (<code>Al Noor Construction</code>)، واترك الباقي، والحالة &quot;نشطة&quot;. دوس Submit.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بترجع للقائمة برسالة نجاح والمشروع ظاهر. رقمه التعريفي <strong>من الاسم المختصر للشركة + <code>P</code> + رقم تسلسلي للشركة</strong>: <code>ALN-P0003</code> (بعد مشروعين للشركة دي).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#4" data-title="الترقيم بيعدّ لكل شركة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">109</span></label>
+        <h3>الترقيم بيعدّ لكل شركة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11.2 (الاسم المختصر &quot;يستخدم كخليط مع الأرقام للتعبير عن رقم غير متكرر يخص الشركة&quot;)</dd></div><div class="row"><dt>الخطوات</dt><dd>أنشئ مشروع تاني لـ<code>Gulf Petrochemicals</code>، وبعده مشروع تالت لـ<code>Al Noor Construction</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>مشروع Gulf ياخد <code>GPC-P0003</code>، والتاني لـAl Noor ياخد <code>ALN-P0004</code> — كل شركة بتعدّ لوحدها.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#5" data-title="إنشاء مشروع بكل البيانات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">110</span></label>
+        <h3>إنشاء مشروع بكل البيانات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.12.2</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح &quot;Add Project&quot;. املأ: المنطقة التشغيلية، الهاتف، البريد، العنوان، رابط الخريطة (<code>https://maps.google.com/...</code>)، وبيانات إضافية. جرّب رابط <code>javascript:alert(1)</code> في خانة الخريطة أولًا.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>رابط <code>javascript:</code> بيترفض برسالة تحت الخانة، ورابط <code>https</code> عادي بيتقبل. كل البيانات بتظهر في صفحة التفاصيل والرابط قابل للضغط.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#6" data-title="الشركة المعطّلة مش بتظهر في اختيارات المشروع الجديد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">111</span></label>
+        <h3>الشركة المعطّلة مش بتظهر في اختيارات المشروع الجديد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11 (شركة العميل المعطّلة &quot;مش متاحة للاختيار في العمليات الجديدة&quot;)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح &quot;Add Project&quot; وافتح قائمة &quot;شركة العميل&quot; واكتب <code>Riyadh</code> في البحث.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الشركة المعطّلة (<code>Riyadh Real Estate Group</code>) مش موجودة؛ الشركتان النشطتان بس. القائمة بتدعم البحث الحي.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#7" data-title="صفحة تفاصيل مشروع">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">112</span></label>
+        <h3>صفحة تفاصيل مشروع</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.12.3 (صفحة عرض تفاصيل مشروع)</dd></div><div class="row"><dt>الخطوات</dt><dd>من القائمة دوس أيقونة العين على <code>Al Noor Tower</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نفس شكل تفاصيل شركة العميل: كارت شمال (أيقونة + الاسم + الحالة + الرقم التعريفي + الشركة كرابط + المنطقة + الهاتف + البريد + العنوان + رابط الخريطة + بيانات إضافية + زرّي Edit وBack)، ويمين: ثلاث إحصائيات (التعاقدات / الرحلات / النفايات — <code>0</code>)، قسم التعاقدات (رسالة &quot;هتظهر هنا لما الموديول يبقى متاح&quot;)، وجدول <strong>&quot;الأصول الموجودة في هذا المشروع&quot;</strong> فيه <code>Container A-01</code>. آخر تحديث بواسطة ظاهر تحت العنوان.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#9" data-title="تعديل مشروع (الشركة والرقم التعريفي مقفولين)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">113</span></label>
+        <h3>تعديل مشروع (الشركة والرقم التعريفي مقفولين)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.12.4 (تعديل تفاصيل مشروع)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تعديل <code>Al Noor Tower</code>. غيّر الاسم والعنوان واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الرقم التعريفي ظاهر فوق الفورم، وخانة الشركة <strong>مقفولة</strong> (الرقم مبني عليها). بعد الحفظ بترجع لصفحة التفاصيل برسالة &quot;Changes saved successfully&quot; وبيانات محدّثة، والرقم التعريفي زي ما هو <code>ALN-P0001</code>، و&quot;آخر تحديث بواسطة&quot; اتغيّر.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#10" data-title="تعطيل / إعادة تنشيط مشروع">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">114</span></label>
+        <h3>تعطيل / إعادة تنشيط مشروع</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.12.4 (تعطيل / تنشيط — مدير النظام / مدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>في صفحة تعديل <code>Al Noor Residential Complex</code> نزل لكارت &quot;Project Status&quot;، اختار &quot;Deactivated&quot;، علّم &quot;I confirm&quot;، ودوس Update Status. بعدها افتح شركة <code>Al Noor Construction</code> وشوف حالتها.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>رسالة نجاح والمشروع بقى معطّل في القائمة. الشركة <strong>لسه نشطة</strong> — تعطيل المشروع مابيمسّش الشركة (وتعطيل الشركة مابيعطّل مشروعاتها). إعادة التنشيط بنفس الطريقة.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#11" data-title="صفحة الإدراج">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">115</span></label>
+        <h3>صفحة الإدراج</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.3 (صفحة ادراج أصل في مشروع)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح Assets ← List ودوس &quot;Insert asset into project&quot;. اختار الشركة ثم المشروع، ثم النوع (حاوية/صهريج)، ثم الأصل. جرّب كمان تفتحها من زر &quot;Insert asset into project&quot; في صفحة تفاصيل مشروع.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>اختيار الشركة بيملّا قائمة المشروعات <strong>النشطة</strong> بس بتاعتها. تغيير النوع بيغيّر قائمة الأصول لأصول <strong>متاحة</strong> بس (نشطة وغير مدرجة في مشروع — مفيش أصل في الصيانة أو معطّل أو مدرج بالفعل). كل القوائم بحث حي. من صفحة المشروع الشركة والمشروع بيتعبّوا لوحدهم. الضغط على Submit من غير اختيار بيطلّع &quot;This field is required&quot; تحت الخانات الفاضية.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#12" data-title="بعد الإدراج: الأصل بقى &quot;في مشروع&quot;">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">116</span></label>
+        <h3>بعد الإدراج: الأصل بقى &quot;في مشروع&quot;</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.3 (حالة توفر الأصل: &quot;في مشروع + اسم المشروع&quot;)</dd></div><div class="row"><dt>الخطوات</dt><dd>أدرج <code>Container A-02</code> في مشروع (مثلًا <code>Al Noor Residential Complex</code>). بعدها افتح Assets ← List، ثم تفاصيل الأصل، ثم تفاصيل المشروع.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بيرجعك لصفحة المشروع برسالة نجاح والأصل ظاهر في جدول أصوله. في قائمة الأصول عمود التوفر بيقول <strong>&quot;In a project&quot;</strong> + اسم المشروع، وفلتر الحالة فيه خيار &quot;In a project&quot;، وكارت &quot;In projects&quot; زاد وكارت &quot;Available&quot; نقص. تفاصيل الأصل فيها بادج &quot;In a project&quot; وكارت &quot;Current project&quot; برابط للمشروع. لو بعدها الأصل اتحوّل &quot;في الصيانة&quot; بيظهر بحالة الصيانة (ولسه مرتبط بمشروعه).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#13" data-title="قواعد إدراج أصل في مشروع">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">117</span></label>
+        <h3>قواعد إدراج أصل في مشروع</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.7.3 (&quot;يخرج من أرصدة الأصول المتاحة&quot;)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح صفحة &quot;Insert asset into project&quot; واختار شركة ومشروع.</li><li>بص على قائمة الأصول: لاحظ إن الأصل المدرج بالفعل في مشروع، والأصل &quot;في الصيانة&quot; (Container A-03) مش موجودين فيها.</li><li>اختار الشركة Gulf Petrochemicals وبص على قائمة مشروعاتها.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>قائمة الأصول فيها الأصول <strong>المتاحة</strong> بس (نشطة وغير مدرجة في مشروع)، وقائمة المشروعات فيها المشروعات <strong>النشطة</strong> بس (Gulf Petro Warehouse المعطّل مش موجود). أي أصل بيتدرج بيختفي من القائمة بعدها ومايتدرجش في مشروعين.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#15" data-title="تصدير قائمة المشروعات بنفس الفلاتر">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">118</span></label>
+        <h3>تصدير قائمة المشروعات بنفس الفلاتر</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.12 (زر تصدير Excel – PDF)</dd></div><div class="row"><dt>الخطوات</dt><dd>في قائمة المشروعات اختار فلتر شركة (أو اكتب في البحث) وبعدها Export ← Excel ثم Pdf.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الملف بيحتوي <strong>نفس الصفوف اللي على الشاشة</strong> بس (مش الجدول كله). الأعمدة: الرقم التعريفي، الشركة، المشروع، المنطقة، التعاقدات، المستخدمين، الحالة، تاريخ الإنشاء. الـPDF بالعربي بيطلع مقروء.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#16" data-title="تصدير الأصول الموجودة في مشروع">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">119</span></label>
+        <h3>تصدير الأصول الموجودة في مشروع</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.12.3 (قسم الأصول المتواجدة بهذا المشروع — زر تصدير)</dd></div><div class="row"><dt>الخطوات</dt><dd>في تفاصيل مشروع فيه أصل اختار نوع الأصل من الفلتر وبعدها Export.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الملف فيه أصول المشروع ده بس (بعد فلتر النوع) وعمود &quot;المشروع&quot; فيه اسمه.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#17" data-title="مشروعات الشركة في صفحة تفاصيلها">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">120</span></label>
+        <h3>مشروعات الشركة في صفحة تفاصيلها</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.11.3 (قسم المشاريع التابعة للعميل + إحصائية أعداد المشروعات)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل <code>Al Noor Construction</code> وقائمة الشركات.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>إحصائية &quot;Projects&quot; فيها العدد الحقيقي (2 في بيانات التجربة)، وجدول <strong>Projects</strong> فيه مشروعات الشركة دي بس (بحث + فلتر الحالة + تصدير + زر &quot;Add Project&quot; اللي بيفتح الفورم والشركة مختارة). عمود &quot;Projects&quot; في قائمة الشركات بيعرض العدد نفسه، وتصدير الشركات بيحمله.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-projects#21" data-title="خريطة جوجل في تفاصيل المشروع">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">121</span></label>
+        <h3>خريطة جوجل في تفاصيل المشروع</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.12.3 (تفاصيل المشروع: &quot;خريطة جوجل لموقع المشروع&quot;)</dd></div><div class="row"><dt>الخطوات</dt><dd>أنشئ/عدّل مشروع وحط في &quot;Location&quot; رابط مكان من خرائط جوجل (مثلًا رابط فيه إحداثيات <code>@24.7512,46.6293</code>)، واحفظ، وافتح تفاصيله. بعدين جرّب رابط مختصر (<code>maps.app.goo.gl/...</code>) مع عنوان مكتوب، وبعدين من غير رابط ولا عنوان.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كارت التفاصيل فيه <strong>خريطة مدمجة</strong> على نفس الموقع (تحت بيانات المشروع) ورابط الخريطة لسه ظاهر. الرابط المختصر بيتبني على <strong>العنوان المكتوب</strong>. من غير رابط ولا عنوان: مفيش خريطة (بس سطر الرابط).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>الإعدادات العامة وتنبيهات الوثائق <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-5-document-expiry#1" data-title="السائق: الإقامة والرخص والتأمين وتصاريح الدخول">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">122</span></label>
+        <h3>السائق: الإقامة والرخص والتأمين وتصاريح الدخول</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>حقول &quot;صالح حتى&quot; (Valid To) في فورم السائق وتصاريحه — الشريط إضافة بطلب العميل</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (وكل دور يشوف صفحة السائق)</dd></div><div class="row"><dt>الخطوات</dt><dd>عدّل تاريخ &quot;صالح حتى&quot; لوثائق سائق: واحدة بعد 200 يوم، وواحدة بعد 12 يوم، وواحدة بعد 30 يوم، وواحدة قبل 3 أيام. افتح صفحة عرض السائق.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الوثائق الأربعة في جدول واحد &quot;Documents&quot; (زي المركبات): الوثيقة / الرقم / Valid To / <strong>Time left</strong> (شريط والأيام المتبقية مكتوبة <strong>تحته</strong>) / <strong>Status</strong> (تاج) / المرفق. اللي بعد 200 يوم: شريط <strong>أخضر كامل</strong> وتاج <strong>Valid</strong>. اللي بعد 30 يوم أو أقل: شريط <strong>أصفر</strong> بيقصر كل ما الأيام تقل (12 يوم من 30 = حوالي 40%) وتاج <strong>Need review</strong>. المنتهية: شريط فاضي <strong>أحمر</strong> ومكتوب &quot;Expired 3 days ago&quot; وتاج <strong>Expired</strong> (الأحمر للمنتهي بس). جدول &quot;Truck Entry Permits&quot; فيه نفس الأعمدة. الجدولين فيهم بحث وترقيم، و&quot;Showing x to y of z entries&quot; والبحث مش لازقين في حافة الكارت.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-document-expiry#2" data-title="المركبة: الوثائق الأربعة وتصاريح الدخول">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">123</span></label>
+        <h3>المركبة: الوثائق الأربعة وتصاريح الدخول</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>نفس الخطوات على مركبة (رخصة السيارة، وثيقة الحالة، شهادة الفحص، التأمين، وتصريح دخول). افتح صفحة عرض المركبة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>جدولا &quot;Documents&quot; و&quot;Truck entry permits&quot; فيهم عمودَي &quot;Time left&quot; (شريط والأيام تحته) و&quot;Status&quot; (Valid / Need review / Expired) بنفس الألوان والعدّاد المستخدمين في صفحة السائق.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-document-expiry#3" data-title="العدّاد بالعربي">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">124</span></label>
+        <h3>العدّاد بالعربي</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>بدّل اللغة للعربي وافتح صفحة سائق فيه وثيقة بعد يومين، وبعد 5 أيام، وبعد 20 يوم، ومنتهية من 4 أيام.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>&quot;متبقٍّ يومان&quot; / &quot;متبقٍّ 5 أيام&quot; / &quot;متبقٍّ 20 يومًا&quot; / &quot;انتهت الصلاحية منذ 4 أيام&quot; (صياغة العدد صحيحة نحويًا لكل رقم).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-document-expiry#4" data-title="تغيير مدة التنبيه (الافتراضي 30 يوم) لكل من السائقين والمركبات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">125</span></label>
+        <h3>تغيير مدة التنبيه (الافتراضي 30 يوم) لكل من السائقين والمركبات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>من القائمة الجانبية افتح <strong>General Settings</strong>. غيّر &quot;Driver documents — warning period (days)&quot; إلى 60 واحفظ. ارجع لصفحة السائق اللي فيه وثيقة بعد 45 يوم.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>رسالة &quot;Settings saved successfully.&quot;، والوثيقة بعد 45 يوم بقت <strong>صفراء</strong> وتاجها &quot;Need review&quot; (كانت خضرا &quot;Valid&quot;)، ومدة السائقين مالهاش تأثير على وثائق المركبات (ليها إعداد لوحدها). القيمة لازم رقم صحيح من 1 لـ365، غير كده رسالة خطأ تحت الحقل.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-document-expiry#6" data-title="حالة الوثائق في صف السائق / المركبة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">126</span></label>
+        <h3>حالة الوثائق في صف السائق / المركبة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الدور</dt><dd>مدير النظام (وكل دور يشوف القايمتين)</dd></div><div class="row"><dt>الخطوات</dt><dd>جهّز 4 سائقين (أو 4 مركبات): (أ) كل وثائقه وتصاريحه بعد أكتر من 30 يوم. (ب) وثيقة واحدة بعد 10 أيام والباقي بعيد. (ج) كل وثائقه منتهية. (د) وثيقة منتهية والباقي بعيد، من غير أي واحدة في الأصفر. افتح <strong>Drivers</strong> ثم <strong>Vehicles</strong> وبص على عمود &quot;Documents Status&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>(أ) <strong>Valid</strong> أخضر. (ب) <strong>Need review</strong> أصفر. (ج) <strong>Expired</strong> أحمر. (د) <strong>Need review</strong> أصفر (وثيقة منتهية جنب وثائق سارية تحتاج مراجعة، مش &quot;Valid&quot;). الحساب بيشمل <strong>تصاريح الدخول كمان</strong> — سائق كل وثائقه بعيدة وتصريحه بعد 7 أيام يطلع <strong>Need review</strong>. العمود مش بيتفرز، وبيتغيّر مع مدة التنبيه في الإعدادات العامة. <strong>فلتر &quot;Documents Status&quot;</strong> في أعلى القايمتين (كل حالات الوثائق / Valid / Need review / Expired) بيرجّع نفس الصفوف اللي تاجها كده بالظبط (بما فيها حدود 30 يوم / 31 يوم / النهارده)، ونفس الفلتر بيطبّق على تصدير Excel/PDF. نفس العمود في التصدير بعنوان &quot;Documents Status&quot;.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-5-document-expiry#7" data-title="فتح مرفقات السائق والمركبة بأيقونة العين">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">127</span></label>
+        <h3>فتح مرفقات السائق والمركبة بأيقونة العين</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>الدور</dt><dd>مدير النظام (وكل دور يشوف صفحة السائق / المركبة)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح صفحة عرض سائق ومركبة ليهم مرفقات، ومرّر الماوس على أيقونة المرفق في جدولَي الوثائق والتصاريح، واضغط عليها.</li><li>افتح صفحة تعديل السائق والمركبة، واضغط على المرفق الحالي جنب أي وثيقة أو تصريح.</li><li>بدّل اللغة للعربي وكرّر.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>مفيش أي أيقونة تنزيل؛ مكانها <strong>أيقونة عين</strong> وتلميح &quot;View&quot; (بالعربي &quot;عرض&quot;)، والضغط عليها بيفتح الملف في <strong>تبويب جديد</strong> بعارض المتصفح من غير ما يتنزّل لوحده — في السائق والمركبة بنفس الشكل، وفي صفحتَي العرض والتعديل. لو عايز تحمّله، تحمّله من زر التنزيل في عارض المتصفح نفسه. الخانة اللي مالهاش مرفق مفيهاش أيقونة.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>
@@ -514,21 +1451,21 @@
     <article class="item" data-id="week-1-2-auth-users-roles#2" data-title="البريد ثابت بعد الإنشاء">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">38</span></label>
+          <span class="num">128</span></label>
         <h3>البريد ثابت بعد الإنشاء</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.3.1 إدارة الملف الشخصي / §1.4 المستخدمين</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح My Profile.</li><li>جرّب تعدّل خانة البريد أو الاسم.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>البريد والاسم للعرض فقط (disabled) — اللي بيتغيّر من الملف الشخصي هو الصورة الشخصية وكلمة السر (تاب Security).</dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.3.1 إدارة الملف الشخصي / §1.4 المستخدمين</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح My Profile.</li><li>جرّب تعدّل خانة البريد أو الاسم.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>البريد والاسم للعرض فقط (disabled) — اللي بيتغيّر من الملف الشخصي هو الصورة الشخصية وكلمة السر (كارت &quot;Change Password&quot; تحت كارت الصورة في نفس الصفحة).</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-3-frd-gap-review#4" data-title="الملف الشخصي = صورة + كلمة السر (الاسم والبريد للقراءة فقط)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">39</span></label>
+          <span class="num">129</span></label>
         <h3>الملف الشخصي = صورة + كلمة السر (الاسم والبريد للقراءة فقط)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.3.1 (&quot;المستخدم يستطيع تغيير البيانات التالية من صفحة الملف الشخصي: الصورة الشخصية&quot; + كلمة المرور)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح My Profile.</li><li>حاول تكتب في خانة الاسم.</li><li>دوس &quot;Upload new photo&quot; واختار صورة PNG/JPG صغيرة، ولاحظ المعاينة.</li><li>دوس &quot;Save photo&quot;.</li><li>جرّب ملف مش صورة، وجرّب &quot;Save photo&quot; من غير ما تختار صورة.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الاسم والبريد للقراءة فقط، وفيه تابين &quot;Account&quot; و&quot;Security&quot; (كلمة السر بتتغيّر من التاب التاني). الصورة بتتحفظ وتظهر في الصفحة <strong>وفي الشريط العلوي</strong>. لو اخترت ملف مش صورة، أو دُست حفظ من غير ما تختار حاجة، هتظهر رسالة خطأ واضحة.</dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.3.1 (&quot;المستخدم يستطيع تغيير البيانات التالية من صفحة الملف الشخصي: الصورة الشخصية&quot; + كلمة المرور)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح My Profile.</li><li>حاول تكتب في خانة الاسم.</li><li>دوس &quot;Upload new photo&quot; واختار صورة PNG/JPG صغيرة، ولاحظ المعاينة.</li><li>دوس &quot;Save photo&quot;.</li><li>جرّب ملف مش صورة، وجرّب &quot;Save photo&quot; من غير ما تختار صورة.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الاسم والبريد للقراءة فقط. الصفحة كارتين: كارت الصورة وتحته كارت &quot;Change Password&quot; (مفيش تابات)، ومعاهم كارت &quot;Signature &amp; Stamp&quot; لموظفي GCM. الصورة بتتحفظ وتظهر في الصفحة <strong>وفي الشريط العلوي</strong>. لو اخترت ملف مش صورة، أو دُست حفظ من غير ما تختار حاجة، هتظهر رسالة خطأ واضحة.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>
@@ -538,7 +1475,7 @@
     <article class="item" data-id="week-3-frd-gap-review#5" data-title="&quot;آخر تحديث: تم بواسطة X — التاريخ والوقت&quot;">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">40</span></label>
+          <span class="num">130</span></label>
         <h3>&quot;آخر تحديث: تم بواسطة X — التاريخ والوقت&quot;</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -548,7 +1485,7 @@
     <article class="item" data-id="week-3-frd-gap-review#6" data-title="تسمية &quot;رقم الموبايل (حساب واتساب)&quot;">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">41</span></label>
+          <span class="num">131</span></label>
         <h3>تسمية &quot;رقم الموبايل (حساب واتساب)&quot;</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -558,7 +1495,7 @@
     <article class="item" data-id="week-3-frd-gap-review#7" data-title="رقم الموبايل مايتكررش داخل نفس الشركة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">42</span></label>
+          <span class="num">132</span></label>
         <h3>رقم الموبايل مايتكررش داخل نفس الشركة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -572,7 +1509,7 @@
     <article class="item" data-id="week-1-2-auth-users-roles#1" data-title="دخول مستخدم شركة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">43</span></label>
+          <span class="num">133</span></label>
         <h3>دخول مستخدم شركة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -582,17 +1519,17 @@
     <article class="item" data-id="week-1-2-auth-users-roles#17" data-title="عناصر القائمة الجانبية لمدير النظام">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">44</span></label>
+          <span class="num">134</span></label>
         <h3>عناصر القائمة الجانبية لمدير النظام</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>جداول الصلاحيات لكل قسم</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>سجّل دخول بحسابك (مدير النظام) وبصّ على القائمة الجانبية.</li><li>بدّل اللغة لعربي.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>تشوف Dashboard، وتحت عنوان <strong>Accounts</strong>: Users وDrivers، وتحت عنوان <strong>Fleet &amp; Assets</strong>: Vehicles وAssets — من غير أي بنود تانية. بالعربي العنوانين بيبقوا &quot;الحسابات&quot; و&quot;الأسطول والأصول&quot;.</dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>جداول الصلاحيات لكل قسم</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>سجّل دخول بحسابك (مدير النظام) وبصّ على القائمة الجانبية.</li><li>بدّل اللغة لعربي.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>تشوف Dashboard، وتحت عنوان <strong>Accounts</strong>: Users وDrivers، وتحت <strong>Fleet &amp; Assets</strong>: Vehicles (List/Add/Categories) وAssets (List/Add/Capacities)، وتحت <strong>Operations</strong>: Facilities وServices (Main/Sub) وContractors، وتحت <strong>Clients &amp; Projects</strong>: Client Companies وClient Projects، وتحت <strong>System</strong>: General Settings — من غير أي بنود تانية. بالعربي العناوين بتبقى &quot;الحسابات&quot; و&quot;الأسطول والأصول&quot; و&quot;العمليات&quot; و&quot;العملاء والمشروعات&quot; و&quot;النظام&quot;.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-1-2-auth-users-roles#18" data-title="Breadcrumb + عنوان الصفحة مطابق للـ FRD على كل صفحة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">45</span></label>
+          <span class="num">135</span></label>
         <h3>Breadcrumb + عنوان الصفحة مطابق للـ FRD على كل صفحة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -602,7 +1539,7 @@
     <article class="item" data-id="week-3-frd-gap-review#1" data-title="التاريخ والوقت الحالي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">46</span></label>
+          <span class="num">136</span></label>
         <h3>التاريخ والوقت الحالي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -612,7 +1549,7 @@
     <article class="item" data-id="week-3-frd-gap-review#2" data-title="تبديل الوضع الداكن / المضيء">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">47</span></label>
+          <span class="num">137</span></label>
         <h3>تبديل الوضع الداكن / المضيء</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -622,7 +1559,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#22" data-title="تبديل اللغة يترجم كل الصفحات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">48</span></label>
+          <span class="num">138</span></label>
         <h3>تبديل اللغة يترجم كل الصفحات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -632,7 +1569,7 @@
     <article class="item" data-id="week-3-frd-gap-review#30" data-title="شاشة التحميل واللوجو والاسم">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">49</span></label>
+          <span class="num">139</span></label>
         <h3>شاشة التحميل واللوجو والاسم</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -646,7 +1583,7 @@
     <article class="item" data-id="week-3-frd-gap-review#22" data-title="ملف أكبر من الحد يترفض فورًا من غير رفع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">50</span></label>
+          <span class="num">140</span></label>
         <h3>ملف أكبر من الحد يترفض فورًا من غير رفع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -656,7 +1593,7 @@
     <article class="item" data-id="week-3-frd-gap-review#23" data-title="التصدير (خصوصًا PDF) بيوضّح إنه شغّال">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">51</span></label>
+          <span class="num">141</span></label>
         <h3>التصدير (خصوصًا PDF) بيوضّح إنه شغّال</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -666,7 +1603,7 @@
     <article class="item" data-id="week-3-frd-gap-review#24" data-title="تصدير PDF بالعربي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">52</span></label>
+          <span class="num">142</span></label>
         <h3>تصدير PDF بالعربي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -676,7 +1613,7 @@
     <article class="item" data-id="week-3-frd-gap-review#25" data-title="التصدير بيطابق الفلاتر والبحث اللي على الشاشة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">53</span></label>
+          <span class="num">143</span></label>
         <h3>التصدير بيطابق الفلاتر والبحث اللي على الشاشة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -686,11 +1623,11 @@
     <article class="item" data-id="week-3-frd-gap-review#29" data-title="نفس شاشة &quot;جاري الحفظ&quot; في كل صفحات الإنشاء والتعديل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">54</span></label>
+          <span class="num">144</span></label>
         <h3>نفس شاشة &quot;جاري الحفظ&quot; في كل صفحات الإنشاء والتعديل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>جرّب الحفظ في كل الفورمات دي: مستخدم (إضافة وتعديل)، سائق، مركبة، أصل، تصنيف مركبات، تصنيف سعة أصول، شركة عميل، وصورة My Profile.</li><li>جرّب كمان زراير تغيير الحالة (تعطيل / تنشيط / صيانة) في صفحات التفاصيل، وحذف تصنيف مركبات.</li><li>في الفورمات اللي فيها صورة أو مستند، اختار ملف كبير شوية.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>في كل الحالات تظهر <strong>نفس الشاشة الغامقة</strong> بدايرة التحميل ورسالة &quot;Working...&quot; أول ما تدوس حفظ (ومعاها شريط رفع بالنسبة المئوية لو فيه ملف)، والصفحة مابتقبلش ضغطة تانية لحد ما الطلب يخلص. لو حصل خطأ (بيانات غلط مثلًا) الشاشة بتختفي وتظهر رسالة الخطأ في مكانها.</dd></div></dl>
+      <dl><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>جرّب الحفظ في كل الفورمات دي: مستخدم (إضافة وتعديل)، سائق، مركبة، أصل، تصنيف مركبات، سعة أصول، شركة عميل، وصورة My Profile.</li><li>جرّب كمان زراير تغيير الحالة (تعطيل / تنشيط / صيانة) في صفحات التفاصيل، وحذف تصنيف مركبات.</li><li>في الفورمات اللي فيها صورة أو مستند، اختار ملف كبير شوية.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>في كل الحالات تظهر <strong>نفس الشاشة الغامقة</strong> بدايرة التحميل ورسالة &quot;Working...&quot; أول ما تدوس حفظ (ومعاها شريط رفع بالنسبة المئوية لو فيه ملف)، والصفحة مابتقبلش ضغطة تانية لحد ما الطلب يخلص. لو حصل خطأ (بيانات غلط مثلًا) الشاشة بتختفي وتظهر رسالة الخطأ في مكانها.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>
@@ -799,6 +1736,10 @@
       // "القسم" is the module name (Users, Vehicles, ...), not a leftover
       // count badge — grab the summary's own first text node only.
       var groupTitle = groupEl.querySelector('summary').childNodes[0].textContent.trim();
+      // Per-role UAT pages split the items into parts (phase 2 / phase 1 gaps / improvements) — keep
+      // the part in the sheet's first column too. The plain client page has no part heading.
+      var partEl = groupEl.closest('.doc').querySelector('.doc-title');
+      if (partEl) groupTitle = partEl.childNodes[0].textContent.trim() + ' — ' + groupTitle;
       [].forEach.call(groupEl.querySelectorAll('.item'), function (el) {
         var st = get(el.dataset.id);
         var num = el.querySelector('.num').textContent;
@@ -808,7 +1749,7 @@
     });
 
     var sheet = XLSX.utils.aoa_to_sheet(rows);
-    sheet['!cols'] = [{ wch: 30 }, { wch: 6 }, { wch: 50 }, { wch: 12 }, { wch: 40 }];
+    sheet['!cols'] = [{ wch: 45 }, { wch: 6 }, { wch: 50 }, { wch: 12 }, { wch: 40 }];
     rows.forEach(function (row, r) {
       var rowStyle = r === 0 ? HEADER_STYLE : ROW_STYLE[statuses[r]];
       if (!rowStyle) return;

@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function showError(message) {
     loading.classList.add('d-none');
-    errorBox.textContent = message || t.generic_error;
+    errorBox.textContent = message || (window.gcmI18n && window.gcmI18n.unknown);
     errorBox.classList.remove('d-none');
   }
 
