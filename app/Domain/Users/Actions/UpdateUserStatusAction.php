@@ -2,9 +2,12 @@
 
 namespace App\Domain\Users\Actions;
 
+use App\Domain\OwnerStatus\OwnerCascade;
+use App\Domain\OwnerStatus\OwnerGuard;
 use App\Domain\Users\Exceptions\CannotDeactivateSystemAdminException;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 
 /**
  * FRD V01.14 (changed from V01.09): "(انشاء / تعديل / تعطيل) الحسابات
@@ -16,6 +19,10 @@ use Illuminate\Auth\Access\AuthorizationException;
  * deactivate themselves. The Policy already gates the request to
  * (system_admin / data_entry); this is the second check that holds even
  * if the action is called directly.
+ *
+ * An account that is off stays off while its client company / contractor is
+ * off (OwnerGuard), and a status chosen here is the account's own from now
+ * on: reactivating its owner no longer changes it.
  */
 class UpdateUserStatusAction
 {
@@ -30,16 +37,22 @@ class UpdateUserStatusAction
             throw new CannotDeactivateSystemAdminException;
         }
 
-        $user->status = $status;
-        $user->updated_by = $actor->id;
-        $user->save();
+        return DB::transaction(function () use ($user, $status, $actor) {
+            OwnerGuard::assertMayReactivate($user, 'status', $status);
 
-        // Mobile (bearer) sessions end now; web sessions end on the account's next
-        // request (EnsureTenant).
-        if ($status === 'deactivated') {
-            $user->tokens()->delete();
-        }
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $user->status = $status;
+            $user->{OwnerCascade::COLUMN} = null;
+            $user->updated_by = $actor->id;
+            $user->save();
 
-        return $user;
+            // Mobile (bearer) sessions end now; web sessions end on the account's next
+            // request (EnsureTenant).
+            if ($status === 'deactivated') {
+                $user->tokens()->delete();
+            }
+
+            return $user;
+        });
     }
 }

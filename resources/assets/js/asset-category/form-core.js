@@ -1,9 +1,8 @@
 /**
  * Shared engine for the create & edit asset-capacity-category forms (both
  * render `tenant.asset-categories._form`). Small form — name, applies_to,
- * CBM, TON, notes (a Quill editor, like every other module). On edit only the name and the additional data can
- * change (FRD: name only; the client added the notes), so every other
- * field is rendered pre-filled but disabled.
+ * CBM, TON, notes (a Quill editor, like every other module). On edit everything can change until the capacity is
+ * used in a trip (`in_use`); from then on only the name and the notes can, and the other fields are shown disabled.
  *
  * Lives in a subdirectory so the `resources/assets/js/*.js` Vite glob
  * doesn't pick it up; the thin entry files import `initAssetCategoryForm`.
@@ -16,6 +15,7 @@ export function initAssetCategoryForm(opts) {
   const mode = opts.mode; // 'create' | 'edit'
   const id = opts.id || null;
   const t = window.assetCategoryFormTranslations || {};
+  let locked = false; // edit: the capacity was used in a trip
 
   const form = document.getElementById('assetCategoryForm');
   if (!form) return;
@@ -122,6 +122,11 @@ export function initAssetCategoryForm(opts) {
         name: form.querySelector('#name').value,
         additional_data: notes()
       };
+      if (!locked) {
+        payload.applies_to = form.querySelector('#applies_to').value;
+        payload.capacity_cbm = form.querySelector('#capacity_cbm').value;
+        payload.capacity_ton = form.querySelector('#capacity_ton').value;
+      }
     } else {
       payload = {
         name: form.querySelector('#name').value,
@@ -171,13 +176,15 @@ export function initAssetCategoryForm(opts) {
         form.querySelector('#capacity_ton').value = c.capacity_ton;
         quill.root.innerHTML = c.additional_data || '';
 
-        form.querySelectorAll('input, select, textarea').forEach((el) => {
-          if (el.id !== 'name') el.disabled = true;
-        });
+        locked = !!c.in_use;
+        if (locked) {
+          ['applies_to', 'capacity_cbm', 'capacity_ton'].forEach((field) => {
+            form.querySelector('#' + field).disabled = true;
+          });
+          document.getElementById('asset-category-locked').classList.remove('d-none');
+        }
 
-        // Select2 only reads the disabled state when it's (re-)wired — a
-        // plain .disabled = true on an already-wired select leaves its
-        // widget looking clickable, so re-wire it now that it's disabled.
+        // Select2 reads the value and the disabled state only when it's (re-)wired.
         window.refreshGcmSelect(form.querySelector('#applies_to'));
 
         const stamp = document.getElementById('asset-category-last-updated');

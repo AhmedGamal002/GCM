@@ -3,7 +3,7 @@
  * (FRD V01.14 §1.9.1: deactivate / re-activate from the edit page;
  * deactivating also deactivates every sub-service under it, so the card
  * warns about that). Confirm-checkbox-gates-the-button like the other
- * modules; hidden when the service is locked (in a PO).
+ * modules; hidden when the service is used (a PO or a trip).
  */
 'use strict';
 

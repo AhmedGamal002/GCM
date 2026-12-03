@@ -21,7 +21,6 @@
     edit_url_base: @json(url('/app/facility/edit')),
     contract_url_base: @json(url('/api/v1/facilities')),
     open_map: @json(__('Open on the map')),
-    download_contract: @json(__('Download contract')),
     no_sub_services: @json(__('No sub-services are linked to this facility yet.'))
   };
   window.facilityViewId = {{ $facilityId }};
@@ -63,15 +62,17 @@
           <li class="mb-2"><span class="h6">{{ __('Environmental service') }}:</span> <span id="fv-service"></span></li>
           <li class="mb-2 d-none" id="fv-efficiency-row"><span class="h6">{{ __('Recycling efficiency') }}:</span> <span id="fv-efficiency"></span></li>
           <li class="mb-2"><span class="h6">{{ __('Address') }}:</span> <span id="fv-address"></span></li>
-          <li class="mb-2 d-none" id="fv-map-row"><span class="h6">{{ __('Location') }}:</span> <a href="#" id="fv-map" target="_blank" rel="noopener"></a></li>
+          <li class="mb-2 d-none" id="fv-location-row"><span class="h6">{{ __('Location') }}:</span> <a href="#" id="fv-location-link" target="_blank" rel="noopener"></a></li>
         </ul>
+
+        @include('_partials.location-map', ['id' => 'fv', 'title' => __('Location map')])
 
         <h5 class="pb-4 border-bottom mb-4">{{ __('Contract') }}</h5>
         <ul class="list-unstyled mb-6">
           <li class="mb-2"><span class="h6">{{ __('Contract No.') }}:</span> <span id="fv-contract-number" dir="ltr"></span></li>
           <li class="mb-2"><span class="h6">{{ __('Start date') }}:</span> <span id="fv-contract-start"></span></li>
           <li class="mb-2"><span class="h6">{{ __('End date') }}:</span> <span id="fv-contract-end"></span></li>
-          <li class="mb-2 d-none" id="fv-contract-file-row"><a href="#" id="fv-contract-file" target="_blank" rel="noopener"><i class="ti ti-paperclip me-1"></i><span></span></a></li>
+          <li class="mb-2"><span class="h6">{{ __('Contract copy') }}:</span> <span id="fv-contract-file">—</span></li>
         </ul>
 
         <div id="fv-additional-wrapper" class="mb-6 d-none">

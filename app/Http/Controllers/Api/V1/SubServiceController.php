@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Trips\Support\TripStatistics;
 use App\Domain\Services\Actions\CreateSubServiceAction;
 use App\Domain\Services\Actions\UpdateSubServiceAction;
 use App\Domain\Services\Actions\UpdateSubServiceStatusAction;
@@ -85,19 +86,14 @@ class SubServiceController extends Controller
         $sub = SubService::with(['mainService.vehicleCategories', 'capacities', 'facilities', 'updatedBy'])->findOrFail($service);
 
         Gate::authorize('view', $sub);
+        $sub->setAttribute('trip_stats', TripStatistics::forSubService($sub->id));
 
         return SubServiceResource::make($sub);
     }
 
     public function update(UpdateSubServiceRequest $request, int $service, UpdateSubServiceAction $action)
     {
-        $sub = SubService::with('mainService')->findOrFail($service);
-
-        try {
-            $sub = $action->execute($sub, $request->validated(), $request->user());
-        } catch (SubServiceInUseException $e) {
-            abort(422, $e->getMessage());
-        }
+        $sub = $action->execute(SubService::findOrFail($service), $request->validated(), $request->user());
 
         return SubServiceResource::make($sub);
     }

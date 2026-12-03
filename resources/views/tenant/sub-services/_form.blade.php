@@ -7,9 +7,9 @@
     </div>
   </div>
 
-  {{-- FRD §1.9.2: nothing is editable while tied to an ongoing trip / its main service is in a PO. --}}
+  {{-- Once it is used, only part of it stays editable (client notes PH02, row 72). --}}
   <div class="alert alert-warning d-none" id="sub-service-locked">
-    {{ __('This sub-service is tied to an ongoing trip or its main service is in a purchase order, so it can\'t be edited or deactivated.') }}
+    {{ __('This sub-service is used in a trip or its main service is in a purchase order: its main service and type can no longer be changed, its capacities can be added to but not removed, and it can\'t be deactivated. Everything else stays editable.') }}
   </div>
 @endunless
 
@@ -18,12 +18,6 @@
   <div class="card mb-6">
     <h5 class="card-header">{{ __('Basic Data') }}</h5>
     <div class="card-body">
-      @unless($isCreate)
-        <div class="alert alert-info" role="alert">
-          {{ __('Only the name, the skip color code and the additional data can be edited. The main service, type, capacities, facilities and the recycle receipt setting are locked after creation.') }}
-        </div>
-      @endunless
-
       <div class="row g-6">
         <div class="col-md-6">
           <label class="form-label" for="name">{{ __('Service name') }}</label>
@@ -33,14 +27,9 @@
 
         <div class="col-md-6">
           <label class="form-label" for="main_service_id">{{ __('Main service') }}</label>
-          @if($isCreate)
-            <select id="main_service_id" name="main_service_id" class="select2 form-select" data-placeholder="{{ __('Select main service') }}" required>
-              <option value="">{{ __('Select main service') }}</option>
-            </select>
-          @else
-            <input type="text" id="main_service_name" class="form-control" disabled />
-            <div class="form-text">{{ __('The main service can\'t be changed after creation.') }}</div>
-          @endif
+          <select id="main_service_id" name="main_service_id" class="select2 form-select" data-placeholder="{{ __('Select main service') }}" required>
+            <option value="">{{ __('Select main service') }}</option>
+          </select>
           <div class="text-danger small mt-1 d-none" data-feedback></div>
         </div>
 

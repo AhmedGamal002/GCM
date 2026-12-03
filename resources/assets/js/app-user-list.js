@@ -49,6 +49,8 @@ $(function () {
   let currentStatus = '';
   let currentAffiliation = '';
   let currentCompany = '';
+  let currentContractor = '';
+  let currentProject = '';
 
   // Filters currently applied to the list — the table's own requests AND the
   // Excel/PDF export read this, so an export always matches what is on screen.
@@ -56,8 +58,29 @@ $(function () {
     role: currentRole || undefined,
     status: currentStatus || undefined,
     affiliation: currentAffiliation || undefined,
-    company_id: currentCompany || undefined
+    company_id: currentCompany || undefined,
+    contractor_id: currentContractor || undefined,
+    project_id: currentProject || undefined
   });
+
+  // Client accounts only: "all projects" or the listed ones (a long list is cut to the first few + a count).
+  function projectsCell(full) {
+    if (full.projects_scope === 'all') return escapeHtml(t.all_projects || 'All projects');
+    const projects = full.projects || [];
+    if (!projects.length) return '—';
+    const shown = projects.slice(0, 3).map((p) => escapeHtml(p.name)).join('<br>');
+    return projects.length > 3 ? shown + '<br><small class="text-muted">+' + (projects.length - 3) + '</small>' : shown;
+  }
+
+  // Edit opens the account's own form straight away (client notes: no page in between) —
+  // drivers, client accounts and contractor users each have their own.
+  function editUrlOf(full) {
+    const roles = full.roles || [];
+    if (roles.includes('driver') && full.driver_id) return t.driver_edit_url_base + '/' + full.driver_id;
+    if (roles.includes('client_project_manager') || roles.includes('client_project_auditor')) return t.client_edit_url_base + '/' + full.id;
+    if (roles.includes('contractor_user')) return t.contractor_user_edit_url_base + '/' + full.id;
+    return (t.edit_url_base || '/app/user/edit') + '/' + full.id;
+  }
 
   dtUserTable.DataTable({
     processing: true,
@@ -66,11 +89,11 @@ $(function () {
     ajax: window.gcmServerSideAjax('/api/v1/users', listParams, t.no_permission),
     columns: [
       { data: 'id' },
-      { data: 'id' },
       { data: 'code' },
       { data: 'name' },
       { data: 'affiliation' },
       { data: 'entity_name' },
+      { data: 'projects' },
       { data: 'roles' },
       { data: 'status' },
       { data: 'id' }
@@ -85,14 +108,7 @@ $(function () {
         render: () => ''
       },
       {
-        targets: 1,
-        orderable: false,
-        searchable: false,
-        checkboxes: { selectAllRender: '<input type="checkbox" class="form-check-input">' },
-        render: () => '<input type="checkbox" class="dt-checkboxes form-check-input">'
-      },
-      {
-        targets: 3,
+        targets: 2,
         // Name + email, same visual pattern as the template's other user tables
         responsivePriority: 4,
         render: function (data, type, full) {
@@ -112,20 +128,25 @@ $(function () {
         }
       },
       {
-        targets: 4,
+        targets: 3,
         orderable: false,
         render: (data, type, full) =>
           escapeHtml(full.affiliation === 'gcm' ? 'GCM' : full.affiliation === 'client' ? t.affiliation_client || 'Client' : full.affiliation === 'contractor' ? t.affiliation_contractor || 'Contractor' : full.affiliation)
       },
       {
-        targets: 5,
+        targets: 4,
         orderable: false,
         render: (data, type, full) => escapeHtml(full.entity_name || '')
       },
       {
+        targets: 5,
+        orderable: false,
+        render: (data, type, full) => projectsCell(full)
+      },
+      {
         targets: 6,
         orderable: false,
-        render: (data, type, full) => full.roles.join(', ')
+        render: (data, type, full) => escapeHtml((full.role_labels || full.roles).join(', '))
       },
       {
         targets: 7,
@@ -141,7 +162,7 @@ $(function () {
         orderable: false,
         render: function (data, type, full) {
           const viewUrl = (t.view_url_base || '/app/user/view') + '/' + full.id;
-          const editUrl = (t.edit_url_base || '/app/user/edit') + '/' + full.id;
+          const editUrl = editUrlOf(full);
           return (
             '<div class="d-flex align-items-center">' +
             '<a href="' + viewUrl + '" class="btn btn-icon btn-text-secondary waves-effect waves-light rounded-pill" title="' +
@@ -153,7 +174,7 @@ $(function () {
         }
       }
     ],
-    order: [[3, 'asc']],
+    order: [[2, 'asc']],
     language: {
       sLengthMenu: '_MENU_',
       search: '',
@@ -253,7 +274,7 @@ $(function () {
       // are now a fixed list of the actual possible values, and changing
       // either just asks the server for a fresh filtered page.
       const roleSelect = $(
-        '<select class="form-select text-capitalize"><option value="">' + (t.all_roles || 'All roles') + '</option></select>'
+        '<select class="form-select"><option value="">' + (t.all_roles || 'All roles') + '</option></select>'
       )
         .appendTo('.user_role')
         .on('change', function () {
@@ -265,7 +286,7 @@ $(function () {
         ? ['contractor_user', 'driver']
         : ['data_entry', 'auditor', 'client_project_manager', 'client_project_auditor', 'contractor_user', 'driver'];
       roleOptions.forEach((role) => {
-        roleSelect.append('<option value="' + role + '">' + role + '</option>');
+        roleSelect.append($('<option>').val(role).text((t.role_labels || {})[role] || role));
       });
 
       const affiliationSelect = $(
@@ -302,6 +323,37 @@ $(function () {
       if (!t.contractor_scoped) {
         if (window.gcmPageLoader) window.gcmPageLoader.whenReady(loadCompanies);
         else loadCompanies();
+      }
+
+      // Contractors and projects — the same reference-data pattern as the companies above.
+      const contractorSelect = $(
+        '<select class="form-select"><option value="">' + (t.all_contractors || 'All contractors') + '</option></select>'
+      )
+        .appendTo('.user_contractor')
+        .on('change', function () {
+          currentContractor = $(this).val();
+          api.draw();
+        });
+      const projectSelect = $(
+        '<select class="form-select"><option value="">' + (t.all_projects || 'All projects') + '</option></select>'
+      )
+        .appendTo('.user_project')
+        .on('change', function () {
+          currentProject = $(this).val();
+          api.draw();
+        });
+      const loadContractorsAndProjects = () => {
+        window.gcmFetchAll('/api/v1/contractors', { sort_by: 'name' }).then((rows) => {
+          rows.forEach((c) => contractorSelect.append($('<option>').val(c.id).text(c.name)));
+        });
+        window.gcmFetchAll('/api/v1/projects', { sort_by: 'name' }).then((rows) => {
+          rows.forEach((p) => projectSelect.append($('<option>').val(p.id).text(p.code + ' — ' + p.name)));
+        });
+      };
+      // A contractor's account lists its own people only, so neither filter is shown to it.
+      if (!t.contractor_scoped) {
+        if (window.gcmPageLoader) window.gcmPageLoader.whenReady(loadContractorsAndProjects);
+        else loadContractorsAndProjects();
       }
 
       const statusSelect = $(

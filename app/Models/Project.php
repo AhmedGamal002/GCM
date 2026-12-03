@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\SanitizedRichText;
 use App\Concerns\BelongsToTenant;
+use App\Concerns\TurnsOffWithOwner;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +29,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Project extends Model
 {
-    use BelongsToTenant, HasFactory;
+    use BelongsToTenant, HasFactory, TurnsOffWithOwner;
 
     protected $fillable = [
         'name',
@@ -71,6 +72,12 @@ class Project extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    /** The project's purchase orders (FRD §1.13) — a PO belongs to exactly one project. */
+    public function purchaseOrders(): HasMany
+    {
+        return $this->hasMany(PurchaseOrder::class);
     }
 
     public function assets(): HasMany

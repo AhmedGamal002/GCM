@@ -84,7 +84,7 @@
 <body>
 <div class="wrap">
   <h1>GCM Portal — اختبار القبول: مستخدم المتعهد</h1>
-  <p class="sub">مستخدم المتعهد <strong>عرض وتصدير فقط</strong> لموارد متعهده: سائقيه ومستخدمي المتعهد التابعين له ومركباته وأصوله (حاويات وصهاريج). الدور ده اتبنى في المرحلة التانية — فكل الملف تحتها.<br>لكل بند: جرّب الخطوات وقارن بالنتيجة المتوقعة. علّم ✔ لو نجح، ودوس "فشل" واكتب ملاحظة لو طلع غلط. تقدّمك بيتحفظ تلقائيًا في المتصفح ده، ولما تخلص صدّر النتيجة.</p>
+  <p class="sub">مستخدم المتعهد <strong>عرض وتصدير فقط</strong> لموارد متعهده: سائقيه ومستخدمي المتعهد التابعين له ومركباته وأصوله (حاويات وصهاريج). الدور ده اتبنى في المرحلة التانية، ورحلات متعهده اتضافت في المرحلة التالتة.<br>لكل بند: جرّب الخطوات وقارن بالنتيجة المتوقعة. علّم ✔ لو نجح، ودوس "فشل" واكتب ملاحظة لو طلع غلط. تقدّمك بيتحفظ تلقائيًا في المتصفح ده، ولما تخلص صدّر النتيجة.</p>
 
   <div class="setup">
     <h2>بيانات الدخول</h2>
@@ -111,7 +111,7 @@
       <span>تم: <b id="s-pass">0</b></span>
       <span>فشل: <b id="s-fail" style="color:var(--bad)">0</b></span>
       <span>متبقي: <b id="s-left">0</b></span>
-      <span>من <b>22</b> بند</span>
+      <span>من <b>37</b> بند</span>
     </div>
     <div class="prog"><i class="p" id="b-pass"></i><i class="f" id="b-fail"></i></div>
     <div class="tools">
@@ -273,6 +273,174 @@
   </section>
 
   <section class="doc" data-doc="contractor-user-part-2">
+    <h2 class="doc-title">المرحلة التالتة — الرحلات</h2>
+    <p class="doc-note">الرحلات (إنشاء ومتابعة وتعديل وإلغاء) وربطها بباقي صفحات النظام — الجزء اللي يخص دورك.</p>
+    
+    <details open class="group">
+      <summary>رحلات متعهدي <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-7-trips#21" data-title="القايمة ونطاقها">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">13</span></label>
+        <h3>القايمة ونطاقها</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (من منظور مستخدم المتعهد)</dd></div><div class="row"><dt>الخطوات</dt><dd>سجّل دخول بـ<code>contractor.desert</code>. افتح Trips ← List، وجرّب الفلاتر (المدى، الحالة، تبعية السائق والمركبة) والبحث. بعدين <code>contractor.gulf</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>5 كروت وجدول بالرحلات اللي <strong>سائقها أو مركبتها</strong> تابع لمتعهدك بس (الحاويات مابتحسبش)، من غير عمود التكلفة، والتعاقد &quot;مرتبط / غير مرتبط&quot; من غير رقم، ومفيش زر إضافة. <code>contractor.gulf</code> مايشوفش رحلات Desert.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-7-trips#22" data-title="تفاصيل الرحلة وسند التسليم">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">14</span></label>
+        <h3>تفاصيل الرحلة وسند التسليم</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (عرض البيانات ومستند DN فقط)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح رحلة من قايمتك (مكتملة وغير مكتملة). جرّب تفتح رابط رحلة متعهد تاني.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بيانات الرحلة كما هي (بما فيها العميل والمشروع والسائق التابع لجهة تانية) من غير تكلفة ولا رقم تعاقد ولا سجل ولا صور. كارت المستندات فيه <strong>سند التسليم بس</strong> بعد الاكتمال (مفيش بيان نفايات ولا ملف مجمّع). رحلة متعهد تاني 404.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-7-trips#23" data-title="التصدير">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">15</span></label>
+        <h3>التصدير</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (تصدير Excel / PDF)</dd></div><div class="row"><dt>الخطوات</dt><dd>بـ<code>contractor.desert</code> طبّق فلتر وصدّر Excel وPDF.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الملف فيه رحلات متعهدك اللي على الشاشة بس وبأعمدة تناسب دوره (من غير تكلفة ولا رقم تعاقد).</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-7-trips#28" data-title="جدول رحلات المركبة في صفحة تفاصيلها">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">16</span></label>
+        <h3>جدول رحلات المركبة في صفحة تفاصيلها</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.5 (جدول رحلات المركبة + الإحصائيات)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل مركبة عملت بيها رحلات (Vehicles ← عرض). في كارت &quot;Trips&quot; جرّب فلتر الحالة، والمدى الزمني، والعميل ثم المشروع، والسائق، والبحث، وزر الرابط في آخر الصف، وتصدير Excel وPDF.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>جدول بالأعمدة: رقم الرحلة، التاريخ، السائق، العميل، المشروع، الحالة، التفاصيل — رحلات المركبة دي بس، من الأحدث. كل فلتر بيضيّق الجدول، والتصدير فيه نفس الصفوف اللي على الشاشة، والرابط بيفتح تفاصيل الرحلة. لمستخدم المتعهد الجدول بيظهر من غير فلاتر العميل والمشروع والسائق.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>الإشعارات <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-8-notifications#1" data-title="الجرس والعدّاد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">17</span></label>
+        <h3>الجرس والعدّاد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;قائمة الاشعارات (آخر 5 اشعارات مع رابط لصفحة جميع الاشعارات)&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>سجّل دخول بأي حساب غير المراقب والسائق، واعمل حدث يخصه (راجع البنود اللي بعد كده). بص على جرس الشريط العلوي، ودوس عليه.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نقطة حمرا على الجرس لو فيه إشعار لسه مقروش. القايمة فيها <strong>آخر 5 إشعارات</strong> (نوع الإشعار + الجملة + التاريخ والوقت)، الجديد بلون مميز، وعدّاد غير المقروء في الهيدر وزرار &quot;تحديد الكل كمقروء&quot; وزرار &quot;عرض كل الإشعارات&quot;. الدوس على إشعار بيفتح صفحة الرحلة (أو التعاقد) الخاصة بدورك. من غير إشعارات بتظهر رسالة &quot;لا توجد إشعارات بعد&quot;.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-notifications#2" data-title="صفحة الإشعارات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">18</span></label>
+        <h3>صفحة الإشعارات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;صفحة الاشعارات — جدول بالتاريخ والوقت ونوع الاشعار وتفاصيله + فلتر النوع والمدى الزمني + شريط بحث&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>من الجرس دوس &quot;عرض كل الإشعارات&quot;. جرّب فلتر النوع، والتاريخ من/إلى، والبحث برقم رحلة وبكلمة من نوع الإشعار. دوس &quot;تحديد الكل كمقروء&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>جدول بكل إشعاراتك من الأحدث، بالأعمدة: التاريخ والوقت، نوع الإشعار، تفاصيل الإشعار (رابط لصفحة الحدث). كل فلتر بيضيّق الجدول والبحث بيلاقي برقم الرحلة (أو التعاقد) وبنوع الإشعار. بعد &quot;تحديد الكل كمقروء&quot; بتختفي علامة &quot;جديد&quot; ونقطة الجرس.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-notifications#4" data-title="رحلة جديدة تحتاج اعتماد العميل">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">19</span></label>
+        <h3>رحلة جديدة تحتاج اعتماد العميل</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;رحلة جديدة تحتاج اعتماد من العميل — عند انشاء رحلة جديدة من السائق او مدير النظام&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>(أ) اعمل رحلة بحساب <code>admin</code> (فورم الموظف). (ب) اعمل رحلة بحساب <code>driver</code>. افتح الجرس بـ<code>client.manager</code> ثم <code>contractor.desert</code> ثم <code>dataentry</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>في الحالتين <strong>ممثل العميل الافتراضي</strong> (<code>client.manager</code>) ومستخدم <strong>المتعهد</strong> صاحب السائق أو المركبة بيجيلهم &quot;رحلة جديدة تحتاج اعتماد العميل&quot;. <code>dataentry</code> ومدير النظام الآخر بيجيلهم <strong>لو الرحلة عملها السائق بس</strong>. لو مفيش ممثل افتراضي نشط بيوصل لكل حسابات العميل اللي تقدر تعتمد المشروع. رحلة اتسجلت <strong>مكتملة مباشرة</strong> مابتبعتش الإشعار ده.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-notifications#7" data-title="الاعتماد النهائي والإلغاء">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">20</span></label>
+        <h3>الاعتماد النهائي والإلغاء</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;رحلة معتمدة نهائياً&quot; / &quot;رحلة ملغاة&quot; — مدير / مراقب مشروع العميل والمتعهد</dd></div><div class="row"><dt>الخطوات</dt><dd>اعتمد رحلة نهائيًا بحساب <code>admin</code> (بعد اعتماد العميل)، واعمل رحلة تانية وألغيها. افتح الجرس بـ<code>client.manager</code> و<code>client.auditor</code> و<code>contractor.desert</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd><strong>كل</strong> حسابات العميل اللي بتشوف المشروع (المدير والمراقب) ومستخدم المتعهد بيجيلهم &quot;رحلة معتمدة نهائيًا&quot; و&quot;رحلة ملغاة&quot;. كمان رحلة اتسجلت مكتملة مباشرة، ورفض اعتراض العميل (اللي بيكمّل الرحلة) بيبعتوا &quot;معتمدة نهائيًا&quot;. مدير النظام اللي عمل الإجراء مايجيلوش إشعار، والحساب المعطّل مايجيلوش حاجة، والحساب في إجازة بيجيله.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-notifications#8" data-title="الإشعار مافيهوش بيانات حساسة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">21</span></label>
+        <h3>الإشعار مافيهوش بيانات حساسة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>رؤية الحقول داخل الرحلة (التكلفة لموظفي GCM بس)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح إشعارات العميل والمتعهد والسائق بعد أي رحلة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الجملة فيها رقم الرحلة وحالتها بس — مفيش تكلفة ولا رقم تعاقد ولا أي بيانات تانية.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>لوحة التحكم <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-8-dashboard#1" data-title="الأقسام اللي كل دور بيشوفها">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">22</span></label>
+        <h3>الأقسام اللي كل دور بيشوفها</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;لوحة التحكم — الاحصائيات والرسوم البيانية&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح <code>/dashboard</code> بكل حساب بالترتيب: <code>admin</code> ثم <code>dataentry</code> ثم <code>auditor</code> ثم <code>client.manager</code> ثم <code>client.auditor</code> ثم <code>contractor.desert</code> ثم <code>driver</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>رسالة الترحيب + كروت حالات الرحلات الخمس + رسم الرحلات + رسم الخدمات + آخر الإشعارات للكل. <strong>كروت الموارد</strong> (سائقين/مركبات/حاويات/صهاريج) لمدير النظام ومدخل البيانات والمراقب ومستخدم المتعهد. <strong>كروت التعاقدات</strong> لمدير النظام والمراقب ومدير مشروعات العميل فقط (مدخل البيانات ومراقب المشروعات ومستخدم المتعهد والسائق مايشوفوهاش). السائق بس عنده زرار &quot;Add Trip&quot; في الترحيب.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#2" data-title="حالات الرحلات الخمس">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">23</span></label>
+        <h3>حالات الرحلات الخمس</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;احصائيات حالة الرحلات (الاجمالي)&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>قارن الكروت الخمسة (في انتظار الاعتماد، معتمدة، مرفوضة، مكتملة، ملغاة) بصفحة قايمة الرحلات وعدّاداتها.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نفس الأعداد بالظبط، والملغاة بتظهر في كارتها هي.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#3" data-title="رسم الرحلات في آخر 30 يوم">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">24</span></label>
+        <h3>رسم الرحلات في آخر 30 يوم</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;اجمالي الرحلات خلال اخر 30 يوم منسوبة لأعدادها خلال أيام الشهر&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>بص على الرسم، وقارن عمود يوم معيّن بعدد رحلات اليوم ده في القايمة. الغي رحلة وأعد تحميل اللوحة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عمود لكل يوم من آخر 30 يوم (اليوم آخر عمود) بعدد الرحلات في اليوم ده، والأيام الفاضية بصفر. الرحلة الملغاة مابتتحسبش ولا الرحلات الأقدم من 30 يوم.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#4" data-title="رسم نسب الخدمات الأساسية">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">25</span></label>
+        <h3>رسم نسب الخدمات الأساسية</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;رسم بياني بنسب الخدمات الرئيسية لبعضها المقدمة في الرحلات&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>اعمل رحلات على خدمتين أو تلاتة بأعداد مختلفة وبص على الدونات.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كل خدمة شريحة بنسبتها من رحلات غير الملغاة، ومجموع النسب 100%، والأسماء في الأسطورة. من غير رحلات بتظهر رسالة &quot;لا توجد رحلات بعد&quot;.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#5" data-title="إحصائيات الموارد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">26</span></label>
+        <h3>إحصائيات الموارد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;احصائيات الموارد — السائقين، المركبات، المخزون (حاويات وصهاريج)&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>غيّر حالة مركبة لـ&quot;في الصيانة&quot; وحاوية لـ&quot;معطّل&quot; وسائق لـ&quot;في إجازة&quot;، وافتح اللوحة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>أربع كروت (سائقين، مركبات، حاويات، صهاريج) بالإجمالي وتفصيل الحالات (نشط / في إجازة أو في الصيانة / معطّل). مستخدم المتعهد بيشوف موارد متعهده بس.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#7" data-title="آخر 10 إشعارات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">27</span></label>
+        <h3>آخر 10 إشعارات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;جدول اخر الاشعارات — آخر 10 اشعارات وصلت للمستخدم&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>بعد ما يحصل أكتر من 10 أحداث تخص حسابك (راجع إشعارات الرحلات)، افتح اللوحة، ودوس على إشعار وعلى &quot;عرض كل الإشعارات&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>جدول بآخر 10 إشعارات بس (تاريخ ووقت، نوع، تفاصيل) إشعاراتك إنت، الأحدث أولًا، الجديد عليه علامة، وكل إشعار بيفتح صفحته. من غير إشعارات بتظهر رسالة فاضية.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+  </section>
+
+  <section class="doc" data-doc="contractor-user-part-3">
     <h2 class="doc-title">نواقص المرحلة الأولى — اللي اتكمّل</h2>
     <p class="doc-note">بنود طلعت في مراجعة الـFRD بعد تسليم المرحلة الأولى واتقفلت.</p>
     
@@ -282,7 +450,7 @@
     <article class="item" data-id="uat-common#1" data-title="التاريخ والوقت الحاليين في الشريط العلوي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">13</span></label>
+          <span class="num">28</span></label>
         <h3>التاريخ والوقت الحاليين في الشريط العلوي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -292,7 +460,7 @@
     <article class="item" data-id="week-3-frd-gap-review#2" data-title="تبديل الوضع الداكن / المضيء">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">14</span></label>
+          <span class="num">29</span></label>
         <h3>تبديل الوضع الداكن / المضيء</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -302,7 +470,7 @@
     </details>
   </section>
 
-  <section class="doc" data-doc="contractor-user-part-3">
+  <section class="doc" data-doc="contractor-user-part-4">
     <h2 class="doc-title">تحسينات اتضافت على اللي اتسلّم</h2>
     <p class="doc-note">تحسينات اتعملت بطلبك أو بعد ملاحظاتك على النسخة اللي اتسلّمت: وضوح الفورمات، تنبيهات الوثائق، التصدير، شاشات الحفظ والتحميل وغيرها.</p>
     
@@ -312,7 +480,7 @@
     <article class="item" data-id="uat-common#3" data-title="شريط الوقت المتبقي على الوثائق والتصاريح">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">15</span></label>
+          <span class="num">30</span></label>
         <h3>شريط الوقت المتبقي على الوثائق والتصاريح</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -322,7 +490,7 @@
     <article class="item" data-id="uat-common#4" data-title="عمود وفلتر &quot;Documents Status&quot; في قايمتَي السائقين والمركبات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">16</span></label>
+          <span class="num">31</span></label>
         <h3>عمود وفلتر &quot;Documents Status&quot; في قايمتَي السائقين والمركبات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -336,7 +504,7 @@
     <article class="item" data-id="uat-common#5" data-title="التصدير بيطابق الفلاتر والبحث اللي على الشاشة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">17</span></label>
+          <span class="num">32</span></label>
         <h3>التصدير بيطابق الفلاتر والبحث اللي على الشاشة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -346,7 +514,7 @@
     <article class="item" data-id="uat-common#6" data-title="تصدير PDF بالعربي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">18</span></label>
+          <span class="num">33</span></label>
         <h3>تصدير PDF بالعربي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -356,7 +524,7 @@
     <article class="item" data-id="week-5-export-header-and-category-defaults#1" data-title="ملف Excel بيفتح بلوجو GCM و&quot;صدّر بواسطة&quot; والتاريخ والوقت">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">19</span></label>
+          <span class="num">34</span></label>
         <h3>ملف Excel بيفتح بلوجو GCM و&quot;صدّر بواسطة&quot; والتاريخ والوقت</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -366,7 +534,7 @@
     <article class="item" data-id="week-5-export-header-and-category-defaults#2" data-title="ملف PDF بنفس الرأس">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">20</span></label>
+          <span class="num">35</span></label>
         <h3>ملف PDF بنفس الرأس</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -380,7 +548,7 @@
     <article class="item" data-id="uat-common#2" data-title="تبديل اللغة (عربي / إنجليزي) والاتجاه">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">21</span></label>
+          <span class="num">36</span></label>
         <h3>تبديل اللغة (عربي / إنجليزي) والاتجاه</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -390,7 +558,7 @@
     <article class="item" data-id="week-3-frd-gap-review#30" data-title="شاشة التحميل واللوجو والاسم">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">22</span></label>
+          <span class="num">37</span></label>
         <h3>شاشة التحميل واللوجو والاسم</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>

@@ -149,10 +149,11 @@ class FacilityController extends Controller
 
         abort_if($facility->contract_attachment_path === null, 404);
 
-        // A readable name instead of the random stored one: "GLR-contract.pdf".
+        // A readable name instead of the random stored one: "GLR-contract.pdf". Served inline like the
+        // driver / vehicle attachments (client notes); safe because uploads are pdf/jpg/png only.
         $extension = pathinfo($facility->contract_attachment_path, PATHINFO_EXTENSION);
 
-        return Storage::disk('local')->download(
+        return Storage::disk('local')->response(
             $facility->contract_attachment_path,
             $facility->prefix.'-contract'.($extension ? ".{$extension}" : '')
         );

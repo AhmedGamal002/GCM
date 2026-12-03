@@ -18,8 +18,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  *
  * $fillable excludes:
  *  - tenant_id          — stamped by BelongsToTenant
- *  - main_service_id    — set once by CreateSubServiceAction and locked
+ *  - main_service_id    — set by the create / update actions; locked once the sub-service is used
  *  - operational_status — only ever set through the status actions
+ *  - deactivated_with_main — true while it is off only because its main service was
+ *                         deactivated, so reactivating the main service brings it back
+ *                         (UpdateMainServiceStatusAction); any status change of its own clears it
  *  - updated_by         — set explicitly by the actions
  */
 class SubService extends Model
@@ -53,6 +56,7 @@ class SubService extends Model
         return [
         'additional_data' => SanitizedRichText::class,
             'requires_recycle_receipt' => 'boolean',
+            'deactivated_with_main' => 'boolean',
         ];
     }
 
@@ -84,17 +88,18 @@ class SubService extends Model
     }
 
     /**
-     * Whether a trip that is still running uses this sub-service. Trips
-     * (FRD §1.14) don't exist yet; wire them in here when they land.
+     * Whether any trip uses this sub-service (decision ج5, 2026-11-10: the lock is permanent — once a trip that is
+     * not cancelled is tied to it, it stays locked even after the trip completes; a cancelled trip doesn't count).
+     * The name is kept from when only a running trip locked it.
      */
     public function hasOngoingTrips(): bool
     {
-        return false;
+        return Trip::query()->where('sub_service_id', $this->getKey())->where('status', '!=', Trip::STATUS_CANCELLED)->exists();
     }
 
     /**
-     * FRD §1.9.2: a sub-service can't be edited or deactivated while it is
-     * tied to an ongoing trip, or while its main service is in a PO.
+     * "Used": a trip that wasn't cancelled is tied to it, or its main service is in a PO. It then can't be
+     * deactivated (FRD §1.9.2), and only part of it stays editable (UpdateSubServiceAction; client notes PH02, row 72).
      */
     public function isLocked(): bool
     {

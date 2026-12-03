@@ -528,7 +528,7 @@ class ContractorManagementTest extends TestCase
             ->assertStatus(422);
     }
 
-    public function test_deactivating_a_contractor_does_not_touch_its_resources(): void
+    public function test_deactivating_a_contractor_turns_its_resources_off(): void
     {
         $contractor = Contractor::factory()->create();
         $vehicle = \App\Models\Vehicle::factory()->create(['affiliation' => 'contractor', 'contractor_id' => $contractor->id]);
@@ -537,8 +537,8 @@ class ContractorManagementTest extends TestCase
             ->patchJson("/api/v1/contractors/{$contractor->id}/status", ['status' => 'deactivated'])
             ->assertOk();
 
-        // FRD §1.10 is silent about a cascade — the status is only the contractor's own.
-        $this->assertSame('active', $vehicle->fresh()->operational_status);
+        // Client notes PH02, row 15 — ContractorStatusCascadeTest has the whole rule.
+        $this->assertSame('deactivated', $vehicle->fresh()->operational_status);
     }
 
     // ------------------------------------------------------------ access control

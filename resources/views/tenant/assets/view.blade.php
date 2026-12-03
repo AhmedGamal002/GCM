@@ -25,7 +25,11 @@
     saved: @json(__('Changes saved successfully.')),
     generic_error: @json(__('Something went wrong. Please try again.')),
     last_updated_by: @json(__('Last updated by :name — :at')),
-    edit_url_base: @json(url('/app/asset/edit'))
+    edit_url_base: @json(url('/app/asset/edit')),
+    remove_from_project: @json(__('Remove from project')),
+    remove_confirm_title: @json(__('Remove this asset from the project?')),
+    remove_confirm_message: @json(__('The asset leaves :project and goes back to the available assets.')),
+    removed_from_project: @json(__('The asset was removed from the project.'))
   };
   window.assetViewId = {{ $assetId }};
 </script>
@@ -90,6 +94,8 @@
       <h5 class="card-header">{{ __('Current project') }}</h5>
       <div class="card-body">
         <p class="mb-0" id="av-project">—</p>
+        {{-- Client notes PH02, row 63: take the asset back out of its project (same people who insert one). --}}
+        <button type="button" class="btn btn-label-danger btn-sm mt-4 d-none" id="av-remove-project"><i class="ti ti-logout me-1"></i>{{ __('Remove from project') }}</button>
       </div>
     </div>
 
@@ -100,6 +106,7 @@
           <h5 class="alert-heading mb-1">{{ __('Change this asset\'s operational status?') }}</h5>
           <p class="mb-0">{{ __('An asset on maintenance or deactivated cannot be selected for a trip.') }}</p>
         </div>
+        <div class="alert alert-info d-none" id="as-project-note">{{ __('An asset in a project cannot be sent to maintenance or deactivated. Take it out of the project first.') }}</div>
         <form id="assetStatusForm">
           <div class="mb-6">
             <div class="form-check form-check-inline">

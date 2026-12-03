@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Services;
 
-use App\Domain\Services\Actions\UpdateSubServiceAction;
 use App\Domain\Services\Actions\UpdateSubServiceStatusAction;
 use App\Domain\Services\Exceptions\SubServiceInUseException;
 use App\Models\AssetCapacityCategory;
@@ -18,7 +17,7 @@ use Tests\TestCase;
 
 /**
  * FRD V01.14 §1.9.2. Every test acts as ONE user — switching actingAs()
- * users inside a single test method leaks the first user (see CLAUDE.md).
+ * users inside a single test method leaks the first user (see PROJECT_NOTES.md).
  */
 class SubServiceManagementTest extends TestCase
 {
@@ -193,7 +192,7 @@ class SubServiceManagementTest extends TestCase
     }
 
     /**
-     * A real HTML form sends ids and booleans as strings (see CLAUDE.md).
+     * A real HTML form sends ids and booleans as strings (see PROJECT_NOTES.md).
      */
     public function test_ids_sent_as_strings_are_accepted(): void
     {
@@ -237,43 +236,6 @@ class SubServiceManagementTest extends TestCase
 
     // -------------------------------------------------------------- update
 
-    /**
-     * FRD §1.9.2 edit page: "أسم الخدمة والبيانات الاختيارية" — the name, the
-     * skip colour code and the additional data. The asset type, capacities,
-     * facilities and the recycle-receipt flag are fixed at creation: a
-     * payload carrying them is ignored.
-     */
-    public function test_only_the_name_and_the_optional_data_are_editable(): void
-    {
-        $sub = SubService::factory()->forService($this->main)->create(['asset_type' => 'container', 'requires_recycle_receipt' => false]);
-        $sub->capacities()->sync([$this->skip->id]);
-        $sub->facilities()->sync([$this->landfill->id]);
-        $recycler = IntermediateFacility::factory()->recycling()->create();
-
-        $this->actingAs($this->admin, 'web')
-            ->patchJson("/api/v1/sub-services/{$sub->id}", [
-                'name' => 'Renamed',
-                'skip_color_code' => 'gray_plastic',
-                'additional_data' => '<p>x</p>',
-                // locked at creation — all of these are ignored
-                'asset_type' => 'tank',
-                'capacity_ids' => [$this->tank->id],
-                'facility_ids' => [$recycler->id],
-                'requires_recycle_receipt' => true,
-            ])
-            ->assertOk()
-            ->assertJsonPath('data.name', 'Renamed')
-            ->assertJsonPath('data.skip_color_code', 'gray_plastic')
-            ->assertJsonPath('data.additional_data', '<p>x</p>')
-            ->assertJsonPath('data.asset_type', 'container')
-            ->assertJsonPath('data.capacities.0.id', $this->skip->id)
-            ->assertJsonPath('data.facilities.0.id', $this->landfill->id)
-            ->assertJsonPath('data.requires_recycle_receipt', false);
-
-        $this->assertSame([$this->skip->id], $sub->capacities()->pluck('asset_capacity_categories.id')->all());
-        $this->assertSame([$this->landfill->id], $sub->facilities()->pluck('intermediate_facilities.id')->all());
-    }
-
     public function test_a_name_only_edit_keeps_everything_else(): void
     {
         $sub = SubService::factory()->forService($this->main)->create(['skip_color_code' => 'green_general', 'additional_data' => '<p>keep</p>']);
@@ -285,23 +247,6 @@ class SubServiceManagementTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.capacities.0.id', $this->skip->id)
             ->assertJsonPath('data.facilities.0.id', $this->landfill->id);
-    }
-
-    public function test_the_main_service_is_locked_after_creation(): void
-    {
-        $sub = SubService::factory()->forService($this->main)->create();
-        $other = MainService::factory()->create();
-
-        $this->actingAs($this->admin, 'web')
-            ->patchJson("/api/v1/sub-services/{$sub->id}", ['name' => 'X', 'main_service_id' => $other->id])
-            ->assertOk()
-            ->assertJsonPath('data.main_service_id', $this->main->id);
-    }
-
-    public function test_a_locked_sub_service_cannot_be_edited(): void
-    {
-        $this->expectException(SubServiceInUseException::class);
-        app(UpdateSubServiceAction::class)->execute($this->lockedSub(), ['name' => 'Renamed'], $this->admin);
     }
 
     // -------------------------------------------------------------- status

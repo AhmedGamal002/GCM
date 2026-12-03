@@ -17,9 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * $fillable excludes:
  *  - tenant_id          — stamped by BelongsToTenant
- *  - service_type       — set once by CreateMainServiceAction; the
- *                         sub-services under it (and whether they need a
- *                         facility) are built on it, so it is locked
+ *  - service_type       — set by the create / update actions; trips and POs
+ *                         are built on it, so it locks once the service is used
  *  - operational_status — only ever set through the status action
  *  - updated_by         — set explicitly by the actions
  */
@@ -61,23 +60,42 @@ class MainService extends Model
         return $this->service_type === 'supplying';
     }
 
-    /**
-     * Whether any PO includes this service. POs (FRD §1.13) don't exist yet,
-     * so nothing can; wire the PO lines in here when the contracts module
-     * lands.
-     */
-    public function hasPurchaseOrders(): bool
+    /** The PO lines that include this service. */
+    public function purchaseOrderServices(): HasMany
     {
-        return false;
+        return $this->hasMany(PurchaseOrderService::class);
     }
 
     /**
-     * FRD §1.9.1: editing or deactivating a main service is allowed only
-     * while it has never been used — i.e. while no PO includes it.
+     * Whether a PO includes this service — "مرتبطة بـPO" (decision ج5,
+     * 2026-11-10): any ACTIVE PO, even one whose dates ended or whose items
+     * ran out. A deactivated PO doesn't count, so deactivating the PO lifts
+     * the lock (on this service and on its sub-services).
+     */
+    public function hasPurchaseOrders(): bool
+    {
+        return $this->purchaseOrderServices()
+            ->whereHas('purchaseOrder', fn ($q) => $q->where('operational_status', 'active'))
+            ->exists();
+    }
+
+    /**
+     * Whether any trip that is not cancelled was recorded on this main service (decision ج5: "used" = it appeared in
+     * a trip that wasn't cancelled; permanent, like the sub-service's lock).
+     */
+    public function hasTrips(): bool
+    {
+        return Trip::query()->where('main_service_id', $this->getKey())->where('status', '!=', Trip::STATUS_CANCELLED)->exists();
+    }
+
+    /**
+     * "Used": an active PO includes it, or a trip (that wasn't cancelled) was recorded on it. It then can't be
+     * deactivated (FRD §1.9.1) nor change its type (client notes PH02, row 67); its name, notes and vehicle
+     * categories stay editable.
      */
     public function isInUse(): bool
     {
-        return $this->hasPurchaseOrders();
+        return $this->hasPurchaseOrders() || $this->hasTrips();
     }
 
     protected function casts(): array

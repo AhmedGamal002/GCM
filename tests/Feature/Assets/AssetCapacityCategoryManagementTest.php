@@ -60,7 +60,8 @@ class AssetCapacityCategoryManagementTest extends TestCase
         ])->assertStatus(422)->assertJsonValidationErrors(['capacity_cbm', 'capacity_ton']);
     }
 
-    public function test_edit_only_changes_the_name_and_notes_capacity_and_type_are_locked(): void
+    /** Once it is used in a trip the capacity and the type lock: Trips/EditUnlockTest. */
+    public function test_every_field_of_an_unused_capacity_is_editable(): void
     {
         $category = AssetCapacityCategory::factory()->create([
             'name' => 'Old name',
@@ -74,17 +75,24 @@ class AssetCapacityCategoryManagementTest extends TestCase
             'name' => 'New name',
             'additional_data' => 'new notes',
             'applies_to' => 'tank',
-            'capacity_cbm' => 999,
-            'capacity_ton' => 999,
+            'capacity_cbm' => 20,
+            'capacity_ton' => 7,
         ])->assertOk();
 
         $category->refresh();
-        $this->assertSame('New name', $category->name);
-        $this->assertSame('new notes', $category->additional_data);
-        $this->assertSame('container', $category->applies_to);
-        $this->assertSame('10.00', $category->capacity_cbm);
-        $this->assertSame('3.50', $category->capacity_ton);
+        $this->assertSame(['New name', 'new notes', 'tank', '20.00', '7.00'], [
+            $category->name, $category->additional_data, $category->applies_to, $category->capacity_cbm, $category->capacity_ton,
+        ]);
         $this->assertSame($this->dataEntry->id, $category->updated_by);
+    }
+
+    public function test_the_edited_capacities_must_be_positive(): void
+    {
+        $category = AssetCapacityCategory::factory()->create();
+
+        $this->actingAs($this->admin, 'web')
+            ->patchJson("/api/v1/asset-capacity-categories/{$category->id}", ['name' => 'X', 'capacity_cbm' => 0, 'capacity_ton' => '', 'applies_to' => 'boat'])
+            ->assertStatus(422)->assertJsonValidationErrors(['capacity_cbm', 'capacity_ton', 'applies_to']);
     }
 
     public function test_an_empty_quill_editor_is_stored_as_null_on_create_and_edit(): void

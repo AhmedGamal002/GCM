@@ -75,11 +75,11 @@
 - **يغطيه آليًا:** `Contractors/ContractorManagementTest` (`test_every_field_except_the_prefix_is_editable`, `test_editing_cannot_change_the_status_or_the_code`, `test_an_uploaded_replacement_removes_the_old_file`)
 - **النتيجة:** ⬜
 
-### 10. التعطيل والتنشيط (من غير تأثير متسلسل)
+### 10. التعطيل والتنشيط (بيعطّل معاه موارده)
 - **FRD:** §1.10.1 / §1.10.4 (التعديل أو التعطيل مسؤولية مدير النظام / مدخل البيانات)
 - **الخطوات:** من كارت "حالة المتعهد" في صفحة تعديل `Desert Haulage Co.` اختار "Deactivated"، علّم "I confirm"، واضغط Update Status. بعدين افتح قايمة المركبات/الأصول وبص على حاويات Desert، وافتح فورم إضافة سائق واختار "تابع لمتعهد".
-- **المتوقع:** الزر مقفول لحد ما تعلّم التأكيد. بعد التعطيل المتعهد بيظهر "Deactivated" في القايمة، **لكن حاوياته وسائقيه ومركباته حالتها زي ما هي** (مفيش تأثير متسلسل). المتعهد المعطّل مابيظهرش في قائمة اختيار المتعهد في الفورمات الجديدة. التنشيط يرجّعه للقائمة. مفيش حذف نهائي.
-- **يغطيه آليًا:** `Contractors/ContractorManagementTest` (`test_the_status_is_changed_through_its_own_endpoint_*`, `test_deactivating_a_contractor_does_not_touch_its_resources`), `Contractors/ContractorAffiliationTest::test_an_unknown_other_tenant_or_deactivated_contractor_is_refused_on_create`
+- **المتوقع:** الزر مقفول لحد ما تعلّم التأكيد. بعد التعطيل المتعهد بيظهر "Deactivated" في القايمة، **ومعاه مستخدموه وسائقوه ومركباته وأصوله بقوا «Deactivated»** (ماعدا أصل جوه مشروع). المتعهد المعطّل مابيظهرش في قائمة اختيار المتعهد في الفورمات الجديدة. التنشيط يرجّعه للقائمة ويرجّع اللي اتعطّل معاه بس. مفيش حذف نهائي.
+- **يغطيه آليًا:** `Contractors/ContractorManagementTest` (`test_the_status_is_changed_through_its_own_endpoint_*`, `test_deactivating_a_contractor_turns_its_resources_off`), `Contractors/ContractorStatusCascadeTest`, `Contractors/ContractorAffiliationTest::test_an_unknown_other_tenant_or_deactivated_contractor_is_refused_on_create`
 - **النتيجة:** ⬜
 
 ---

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Trips\Support\TripStatistics;
 use App\Domain\Services\Actions\CreateMainServiceAction;
 use App\Domain\Services\Actions\UpdateMainServiceAction;
 use App\Domain\Services\Actions\UpdateMainServiceStatusAction;
@@ -103,6 +104,7 @@ class MainServiceController extends Controller
             ->findOrFail($service);
 
         Gate::authorize('view', $service);
+        $service->setAttribute('trip_stats', TripStatistics::forMainService($service->id));
 
         return MainServiceResource::make($service)->additional([
             'meta' => ['embedded_capacities' => $this->embeddedCapacities($service)],
@@ -111,13 +113,7 @@ class MainServiceController extends Controller
 
     public function update(UpdateMainServiceRequest $request, int $service, UpdateMainServiceAction $action)
     {
-        $service = MainService::findOrFail($service);
-
-        try {
-            $service = $action->execute($service, $request->validated(), $request->user());
-        } catch (MainServiceInUseException $e) {
-            abort(422, $e->getMessage());
-        }
+        $service = $action->execute(MainService::findOrFail($service), $request->validated(), $request->user());
 
         return MainServiceResource::make($service);
     }

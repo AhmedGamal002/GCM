@@ -6,6 +6,7 @@
 'use strict';
 
 import { initCompanyForm } from './company/form-core.js';
+import { showStatusImpact } from './owner-status/impact.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const t = window.companyFormTranslations || {};
@@ -29,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     onLoaded: (company) => {
       const chosen = statusForm.querySelector(`input[name="new_status"][value="${company.operational_status}"]`);
       if (chosen) chosen.checked = true;
+      showStatusImpact(document.getElementById('cs-impact'), company, t);
       statusCard.classList.remove('d-none');
     }
   });

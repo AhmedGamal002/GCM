@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\OwnerStatus\OwnerCascade;
+use App\Domain\Trips\Support\TripStatistics;
 use App\Domain\Companies\Actions\CreateCompanyAction;
 use App\Domain\Companies\Actions\UpdateCompanyAction;
 use App\Domain\Companies\Actions\UpdateCompanyStatusAction;
@@ -61,9 +63,11 @@ class CompanyController extends Controller
 
     public function show(int $company)
     {
-        $company = Company::withCount(['projects', 'users'])->with(['updatedBy', 'representative'])->findOrFail($company);
+        $company = Company::withCount(['projects', 'users', 'purchaseOrders'])->with(['updatedBy', 'representative'])->findOrFail($company);
 
         Gate::authorize('view', $company);
+        $company->setAttribute('trip_stats', TripStatistics::forCompany($company->id));
+        $company->setAttribute('status_impact', OwnerCascade::impact($company));
 
         return CompanyResource::make($company);
     }
@@ -73,7 +77,7 @@ class CompanyController extends Controller
         $company = Company::findOrFail($company);
 
         $company = $action->execute($company, $request->validated(), $this->extractFiles($request), $request->user());
-        $company->loadCount(['projects', 'users']);
+        $company->loadCount(['projects', 'users', 'purchaseOrders']);
 
         return CompanyResource::make($company);
     }
@@ -82,13 +86,17 @@ class CompanyController extends Controller
     {
         $company = Company::findOrFail($company);
         $company = $action->execute($company, $request->validated('status'), $request->user());
+        $company->setAttribute('status_impact', OwnerCascade::impact($company));
 
-        return CompanyResource::make($company->load(['updatedBy', 'representative'])->loadCount(['projects', 'users']));
+        return CompanyResource::make($company->load(['updatedBy', 'representative'])->loadCount(['projects', 'users', 'purchaseOrders']));
     }
 
     /**
      * Contract / commercial-registration / tax-registration attachment —
      * private disk, so it's only reachable through this Gate-checked route.
+     * Served inline (client notes: the same "View" behaviour as the driver and
+     * vehicle attachments — the browser's viewer opens it and offers its own
+     * download); safe because uploads are pdf/jpg/png only (StoreCompanyRequest).
      */
     public function downloadDocument(int $company, string $type)
     {
@@ -102,7 +110,10 @@ class CompanyController extends Controller
 
         abort_if($path === null, 404);
 
-        return Storage::disk('local')->download($path);
+        // A readable name instead of the random stored one: "ALN-contract.pdf" (as the facility contract).
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+
+        return Storage::disk('local')->response($path, $company->prefix.'-'.$type.($extension ? ".{$extension}" : ''));
     }
 
     /**
@@ -159,7 +170,7 @@ class CompanyController extends Controller
     private function filteredQuery(Request $request): Builder
     {
         return Company::query()
-            ->withCount(['projects', 'users'])
+            ->withCount(['projects', 'users', 'purchaseOrders'])
             ->with('representative')
             ->when($request->filled('operational_status'), fn ($q) => $q->where('operational_status', $request->string('operational_status')))
             ->when($request->filled('search'), function ($q) use ($request) {

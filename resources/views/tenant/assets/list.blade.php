@@ -20,6 +20,8 @@
 @section('page-script')
 <script>
   window.assetListTranslations = {
+    all_contractors: @json(__('All contractors')),
+    contractor_scoped: @json(auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser()),
     all_types: @json(__('All types')),
     all_statuses: @json(__('All statuses')),
     all_affiliations: @json(__('All affiliations')),
@@ -94,17 +96,17 @@
 <div class="card">
   <div class="card-header border-bottom">
     <h5 class="card-title mb-0">{{ __('Filters') }}</h5>
-    <div class="d-flex justify-content-between align-items-center row pt-4 gap-4 gap-md-0">
-      <div class="col-md-4 asset_type"></div>
-      <div class="col-md-4 asset_status"></div>
-      <div class="col-md-4 asset_affiliation @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
+    <div class="row pt-4 g-4">
+      <div class="col-md-3 asset_type"></div>
+      <div class="col-md-3 asset_status"></div>
+      <div class="col-md-3 asset_affiliation @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
+      <div class="col-md-3 asset_contractor @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
     </div>
   </div>
   <div class="card-datatable table-responsive">
     <table class="datatables-assets table">
       <thead class="border-top">
         <tr>
-          <th></th>
           <th></th>
           <th>{{ __('Asset name') }}</th>
           <th>{{ __('Capacity') }}</th>

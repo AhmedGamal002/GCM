@@ -2,6 +2,7 @@
 
 namespace App\Domain\Projects\Actions;
 
+use App\Domain\OwnerStatus\OwnerGuard;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,8 @@ class CreateProjectAction
     public function execute(array $data, User $actor): Project
     {
         return DB::transaction(function () use ($data, $actor) {
+            OwnerGuard::assertActive(companyId: (int) $data['company_id']);
+
             // tenant_id, sequence and code are stamped by BelongsToTenant / Project::booted().
             $project = new Project($data);
 

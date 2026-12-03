@@ -60,11 +60,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.getElementById('fv-address').textContent = f.address || '—';
     if (f.location_url) {
-      const map = document.getElementById('fv-map');
-      map.href = f.location_url;
-      map.textContent = t.open_map || f.location_url;
-      document.getElementById('fv-map-row').classList.remove('d-none');
+      const link = document.getElementById('fv-location-link');
+      link.href = f.location_url;
+      link.textContent = t.open_map || f.location_url;
+      document.getElementById('fv-location-row').classList.remove('d-none');
     }
+    // The map itself, like the project details page: the link's place, or the address when the link can't be read.
+    window.gcmShowLocationMap('fv', f.location_url, f.address);
 
     if (f.logo_url) {
       const logo = document.getElementById('fv-logo');
@@ -77,10 +79,10 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('fv-contract-start').textContent = f.contract_start || '—';
     document.getElementById('fv-contract-end').textContent = f.contract_end || '—';
     if (f.has_contract_attachment) {
-      const link = document.getElementById('fv-contract-file');
-      link.href = `${t.contract_url_base || '/api/v1/facilities'}/${f.id}/contract`;
-      link.querySelector('span').textContent = t.download_contract || 'Download contract';
-      document.getElementById('fv-contract-file-row').classList.remove('d-none');
+      // An eye icon that opens the file in a new tab (client notes: the same as the driver / vehicle attachments).
+      document.getElementById('fv-contract-file').innerHTML = window.gcmViewAttachment(
+        `${t.contract_url_base || '/api/v1/facilities'}/${f.id}/contract`
+      );
     }
 
     if (f.additional_data) {

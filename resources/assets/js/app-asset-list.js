@@ -51,13 +51,15 @@ $(function () {
   let currentType = '';
   let currentStatus = '';
   let currentAffiliation = '';
+  let currentContractor = '';
 
   // Filters currently applied to the list — the table's own requests AND the
   // Excel/PDF export read this, so an export always matches what is on screen.
   const listParams = () => ({
     asset_type: currentType || undefined,
     operational_status: currentStatus || undefined,
-    affiliation: currentAffiliation || undefined
+    affiliation: currentAffiliation || undefined,
+    contractor_id: currentContractor || undefined
   });
 
   dt.DataTable({
@@ -66,7 +68,6 @@ $(function () {
     searchDelay: 500,
     ajax: window.gcmServerSideAjax('/api/v1/assets', listParams),
     columns: [
-      { data: 'id' },
       { data: 'id' },
       { data: 'name' },
       { data: 'capacity_category' },
@@ -86,32 +87,25 @@ $(function () {
       },
       {
         targets: 1,
-        orderable: false,
-        searchable: false,
-        checkboxes: { selectAllRender: '<input type="checkbox" class="form-check-input">' },
-        render: () => '<input type="checkbox" class="dt-checkboxes form-check-input">'
-      },
-      {
-        targets: 2,
         responsivePriority: 4,
         render: (data, type, full) => '<span class="fw-medium">' + escapeHtml(full.name) + '</span>'
       },
       {
-        targets: 3,
+        targets: 2,
         orderable: false,
         render: (data, type, full) => escapeHtml(full.capacity_category && full.capacity_category.name)
       },
       {
-        targets: 4,
+        targets: 3,
         render: (data, type, full) => (type === 'display' ? escapeHtml(typeLabels[full.asset_type] || full.asset_type) : full.asset_type)
       },
       {
-        targets: 5,
+        targets: 4,
         orderable: false,
         render: (data, type, full) => (full.affiliation === 'gcm' ? t.gcm || 'GCM' : escapeHtml(full.entity_name || t.contractor || full.affiliation))
       },
       {
-        targets: 6,
+        targets: 5,
         render: function (data, type, full) {
           if (type !== 'display') return full.availability;
           const s = statusObj[full.availability] || { title: full.availability, class: 'bg-label-secondary' };
@@ -142,7 +136,7 @@ $(function () {
         }
       }
     ],
-    order: [[2, 'asc']],
+    order: [[1, 'asc']],
     language: {
       sLengthMenu: '_MENU_',
       search: '',
@@ -230,6 +224,25 @@ $(function () {
       ['container', 'tank'].forEach((type) => {
         typeSelect.append('<option value="' + type + '">' + (typeLabels[type] || type) + '</option>');
       });
+
+      // Contractor filter (client notes): every contractor by name. A contractor's own account
+      // only lists its own rows, so it never sees this filter (nor reads the contractors list).
+      const contractorSelect = $(
+        '<select class="form-select"><option value="">' + (t.all_contractors || 'All contractors') + '</option></select>'
+      )
+        .appendTo('.asset_contractor')
+        .on('change', function () {
+          currentContractor = $(this).val();
+          api.draw();
+        });
+      if (!t.contractor_scoped) {
+        const loadContractors = () =>
+          window.gcmFetchAll('/api/v1/contractors', { sort_by: 'name' }).then((rows) => {
+            rows.forEach((c) => contractorSelect.append($('<option>').val(c.id).text(c.name)));
+          });
+        if (window.gcmPageLoader) window.gcmPageLoader.whenReady(loadContractors);
+        else loadContractors();
+      }
 
       const statusSelect = $(
         '<select class="form-select"><option value="">' + (t.all_statuses || 'All statuses') + '</option></select>'

@@ -5,11 +5,12 @@ namespace App\Domain\Companies\Exports;
 use App\Support\ExportHeader;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class CompaniesExport implements FromCollection, WithEvents, WithHeadings, WithMapping
+class CompaniesExport implements FromCollection, WithCustomStartCell, WithEvents, WithHeadings, WithMapping
 {
     use ExportHeader;
 

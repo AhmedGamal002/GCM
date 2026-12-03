@@ -22,8 +22,13 @@
   window.userListTranslations = {
     no_permission: @json(__("You don't have permission to view this data.")),
     all_roles: @json(__('All roles')),
+    {{-- @json splits its argument on commas, so the label map is built with the role list in a PHP variable --}}
+    @php($roleLabels = collect(['data_entry', 'auditor', 'client_project_manager', 'client_project_auditor', 'contractor_user', 'driver'])->mapWithKeys(fn ($role) => [$role => \App\Support\PdfLabels::of($role)]))
+    role_labels: @json($roleLabels),
     all_affiliations: @json(__('All affiliations')),
     all_companies: @json(__('All companies')),
+    all_contractors: @json(__('All contractors')),
+    all_projects: @json(__('All projects')),
     affiliation_gcm: @json(__('GCM')),
     affiliation_client: @json(__('Client')),
     affiliation_contractor: @json(__('Contractor')),
@@ -52,7 +57,10 @@
     add_client_url: @json(route('app-client-user-add')),
     add_contractor_user_url: @json(route('app-contractor-user-add')),
     view_url_base: @json(url('/app/user/view')),
-    edit_url_base: @json(url('/app/user/edit'))
+    edit_url_base: @json(url('/app/user/edit')),
+    driver_edit_url_base: @json(url('/app/driver/edit')),
+    client_edit_url_base: @json(url('/app/client-user/edit')),
+    contractor_user_edit_url_base: @json(url('/app/contractor-user/edit'))
   };
 </script>
 @vite(['resources/assets/js/datatables-server-side.js', 'resources/assets/js/app-user-list.js'])
@@ -71,11 +79,14 @@
 <div class="card">
   <div class="card-header border-bottom">
     <h5 class="card-title mb-0">{{ __('Filters') }}</h5>
-    <div class="d-flex justify-content-between align-items-center row pt-4 gap-4 gap-md-0">
-      <div class="col-md-3 user_affiliation @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
-      <div class="col-md-3 user_company @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
-      <div class="col-md-3 user_role"></div>
-      <div class="col-md-3 user_status"></div>
+    @php($contractorScoped = auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())
+    <div class="row pt-4 g-4">
+      <div class="col-md-4 user_affiliation @if($contractorScoped) d-none @endif"></div>
+      <div class="col-md-4 user_company @if($contractorScoped) d-none @endif"></div>
+      <div class="col-md-4 user_contractor @if($contractorScoped) d-none @endif"></div>
+      <div class="col-md-4 user_project @if($contractorScoped) d-none @endif"></div>
+      <div class="col-md-4 user_role"></div>
+      <div class="col-md-4 user_status"></div>
     </div>
   </div>
   <div class="card-datatable table-responsive">
@@ -83,11 +94,11 @@
       <thead class="border-top">
         <tr>
           <th></th>
-          <th></th>
           <th>{{ __('ID') }}</th>
           <th>{{ __('User') }}</th>
           <th>{{ __('Affiliation') }}</th>
           <th>{{ __('Entity') }}</th>
+          <th>{{ __('Projects') }}</th>
           <th>{{ __('Role') }}</th>
           <th>{{ __('Status') }}</th>
           <th>{{ __('Actions') }}</th>

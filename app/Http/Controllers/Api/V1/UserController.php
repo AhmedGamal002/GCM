@@ -161,7 +161,8 @@ class UserController extends Controller
             // calls loadMissing('roles')), an N+1 query per user on both
             // the paginated list and the (unpaginated) export. Same
             // reasoning for 'driver' — UserResource::driver_id touches it.
-            ->with(['tenant', 'roles', 'driver', 'company', 'contractor'])
+            // 'projects' feeds the list's Projects column (a client account's specific projects).
+            ->with(['tenant', 'roles', 'driver', 'company', 'contractor', 'projects:projects.id,projects.code,projects.name'])
             // This is "manage other users", not self-service — the
             // caller's own row is never listed here, whatever their role.
             // Editing yourself goes through /api/v1/me (ProfileController) instead.

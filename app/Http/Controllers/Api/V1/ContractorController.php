@@ -6,6 +6,7 @@ use App\Domain\Contractors\Actions\CreateContractorAction;
 use App\Domain\Contractors\Actions\UpdateContractorAction;
 use App\Domain\Contractors\Actions\UpdateContractorStatusAction;
 use App\Domain\Contractors\Exports\ContractorsExport;
+use App\Domain\OwnerStatus\OwnerCascade;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Contractors\StoreContractorRequest;
 use App\Http\Requests\Contractors\UpdateContractorRequest;
@@ -102,6 +103,7 @@ class ContractorController extends Controller
         $contractor = $this->withCounts(Contractor::with(['updatedBy', 'certifiedServices', 'representative'])->findOrFail($contractor));
 
         Gate::authorize('view', $contractor);
+        $contractor->setAttribute('status_impact', OwnerCascade::impact($contractor));
 
         return ContractorResource::make($contractor);
     }
@@ -119,6 +121,7 @@ class ContractorController extends Controller
     {
         $contractor = Contractor::findOrFail($contractor);
         $contractor = $action->execute($contractor, $request->validated('status'), $request->user());
+        $contractor->setAttribute('status_impact', OwnerCascade::impact($contractor));
 
         return ContractorResource::make($this->withCounts($contractor->load(['updatedBy', 'certifiedServices', 'representative'])));
     }
@@ -126,6 +129,8 @@ class ContractorController extends Controller
     /**
      * Contract / commercial-registration / tax-registration attachment —
      * private disk, so it's only reachable through this Gate-checked route.
+     * Served inline, like the driver / vehicle attachments (client notes);
+     * safe because uploads are pdf/jpg/png only (StoreContractorRequest).
      */
     public function downloadDocument(int $contractor, string $type)
     {
@@ -139,7 +144,10 @@ class ContractorController extends Controller
 
         abort_if($path === null, 404);
 
-        return Storage::disk('local')->download($path);
+        // A readable name instead of the random stored one: "DSH-contract.pdf" (as the facility contract).
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+
+        return Storage::disk('local')->response($path, $contractor->prefix.'-'.$type.($extension ? ".{$extension}" : ''));
     }
 
     /**

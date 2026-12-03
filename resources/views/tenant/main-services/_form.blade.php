@@ -7,9 +7,9 @@
     </div>
   </div>
 
-  {{-- FRD §1.9.1: nothing is editable once a PO includes the service. --}}
+  {{-- Once it is used, its type and status are locked; the rest stays editable (client notes PH02, row 67). --}}
   <div class="alert alert-warning d-none" id="main-service-locked">
-    {{ __('This main service is included in a purchase order, so it can\'t be edited or deactivated.') }}
+    {{ __('This main service is used in a purchase order or a trip: its type can no longer be changed and it can\'t be deactivated. The name, the supported vehicle categories and the additional data stay editable.') }}
   </div>
 @endunless
 
@@ -18,12 +18,6 @@
   <div class="card mb-6">
     <h5 class="card-header">{{ __('Basic Data') }}</h5>
     <div class="card-body">
-      @unless($isCreate)
-        <div class="alert alert-info" role="alert">
-          {{ __('Only the name and the additional data can be edited. The type of service and the supported vehicle categories are locked after creation.') }}
-        </div>
-      @endunless
-
       <div class="row g-6">
         <div class="col-md-6">
           <label class="form-label" for="name">{{ __('Name') }}</label>
@@ -35,13 +29,10 @@
           <label class="form-label d-block">{{ __('Type of Service') }}</label>
           @foreach (['non_hazardous' => __('Non-Hazardous waste'), 'hazardous' => __('Hazardous waste'), 'supplying' => __('Supplying')] as $value => $label)
             <div class="form-check form-check-inline">
-              <input class="form-check-input" type="radio" name="service_type" id="st-{{ $value }}" value="{{ $value }}" @disabled(! $isCreate)>
+              <input class="form-check-input" type="radio" name="service_type" id="st-{{ $value }}" value="{{ $value }}">
               <label class="form-check-label" for="st-{{ $value }}">{{ $label }}</label>
             </div>
           @endforeach
-          @unless($isCreate)
-            <div class="form-text">{{ __('The type of service can\'t be changed after creation — the sub-services under it are built on it.') }}</div>
-          @endunless
           <div class="text-danger small mt-1 d-none" data-feedback></div>
         </div>
 

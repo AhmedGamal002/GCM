@@ -17,6 +17,8 @@ class AssetCapacityCategoryResource extends JsonResource
             'capacity_ton' => $this->capacity_ton,
             'additional_data' => $this->additional_data,
             'assets_count' => $this->whenCounted('assets'),
+            // Single-row responses only: locks the capacity and `applies_to` in the edit form.
+            'in_use' => $this->whenHas('in_use'),
             'updated_by_name' => $this->whenLoaded('updatedBy', fn () => $this->updatedBy?->name),
             'updated_at' => $this->updated_at,
             'created_at' => $this->created_at,

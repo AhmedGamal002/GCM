@@ -233,19 +233,21 @@ class ProjectManagementTest extends TestCase
             ->assertJsonValidationErrors(['status']);
     }
 
-    public function test_deactivating_a_company_leaves_its_projects_alone_and_vice_versa(): void
+    public function test_deactivating_a_company_turns_its_projects_off_but_not_the_other_way_round(): void
     {
         $project = Project::factory()->for($this->company)->create();
 
         $this->actingAs($this->admin, 'web')
             ->patchJson("/api/v1/companies/{$this->company->id}/status", ['status' => 'deactivated'])
             ->assertOk();
-        $this->assertSame('active', $project->refresh()->operational_status);
+        // Client notes PH02, row 10 — CompanyStatusCascadeTest has the whole rule.
+        $this->assertSame('deactivated', $project->refresh()->operational_status);
 
+        $other = Project::factory()->create();
         $this->actingAs($this->admin, 'web')
-            ->patchJson("/api/v1/projects/{$project->id}/status", ['status' => 'deactivated'])
+            ->patchJson("/api/v1/projects/{$other->id}/status", ['status' => 'deactivated'])
             ->assertOk();
-        $this->assertSame('deactivated', $this->company->refresh()->operational_status);
+        $this->assertSame('active', $other->company->refresh()->operational_status);
     }
 
     public function test_list_filters_by_company_status_and_search(): void

@@ -14,7 +14,7 @@ use Tests\TestCase;
  * The eight Blade shells render (routes, breadcrumb with the FRD page
  * titles, translation objects, write buttons hidden from the auditor). The
  * data itself is loaded by the JS from /api/v1/{main,sub}-services —
- * covered by the Management tests. One actor per test (see CLAUDE.md).
+ * covered by the Management tests. One actor per test (see PROJECT_NOTES.md).
  */
 class ServicePagesTest extends TestCase
 {

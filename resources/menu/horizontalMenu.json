@@ -558,6 +558,101 @@
           ]
         },
         {
+          "name": "Purchase Orders",
+          "icon": "menu-icon tf-icons ti ti-file-invoice",
+          "slug": "app-po",
+          "roles": ["system_admin", "auditor", "client_project_manager"],
+          "submenu": [
+            {
+              "url": "app/po/list",
+              "name": "List",
+              "slug": "app-po-list",
+              "roles": ["system_admin", "auditor", "client_project_manager"]
+            },
+            {
+              "url": "app/po/add",
+              "name": "Add",
+              "slug": "app-po-add",
+              "roles": ["system_admin"]
+            }
+          ]
+        },
+        {
+          "name": "Trips",
+          "icon": "menu-icon tf-icons ti ti-truck-delivery",
+          "slug": "app-trip",
+          "roles": ["system_admin", "data_entry", "auditor"],
+          "submenu": [
+            {
+              "url": "app/trip/list",
+              "name": "List",
+              "slug": "app-trip-list",
+              "roles": ["system_admin", "data_entry", "auditor"]
+            },
+            {
+              "url": "app/trip/add",
+              "name": "Add",
+              "slug": "app-trip-add",
+              "roles": ["system_admin", "data_entry"]
+            }
+          ]
+        },
+        {
+          "name": "Trips",
+          "icon": "menu-icon tf-icons ti ti-truck-delivery",
+          "slug": "app-driver-trip",
+          "roles": ["driver"],
+          "submenu": [
+            {
+              "url": "app/driver-trip/list",
+              "name": "List",
+              "slug": "app-driver-trip-list",
+              "roles": ["driver"]
+            },
+            {
+              "url": "app/driver-trip/add",
+              "name": "Add",
+              "slug": "app-driver-trip-add",
+              "roles": ["driver"]
+            }
+          ]
+        },
+        {
+          "url": "app/reports",
+          "name": "Reports",
+          "icon": "menu-icon tf-icons ti ti-report-analytics",
+          "slug": "app-reports",
+          "roles": ["system_admin", "data_entry", "auditor", "client_project_manager", "client_project_auditor"]
+        },
+        {
+          "name": "Trips",
+          "icon": "menu-icon tf-icons ti ti-truck-delivery",
+          "slug": "app-contractor-trip",
+          "roles": ["contractor_user"],
+          "submenu": [
+            {
+              "url": "app/contractor-trip/list",
+              "name": "List",
+              "slug": "app-contractor-trip-list",
+              "roles": ["contractor_user"]
+            }
+          ]
+        },
+        {
+          "name": "Trips",
+          "icon": "menu-icon tf-icons ti ti-truck-delivery",
+          "slug": "app-client-trip",
+          "roles": ["client_project_manager", "client_project_auditor"],
+          "submenu": [
+            {
+              "url": "app/client-trip/list",
+              "name": "List",
+              "slug": "app-client-trip-list",
+              "roles": ["client_project_manager", "client_project_auditor"]
+            }
+          ]
+        },
+        {
           "url": "app/settings",
           "name": "General Settings",
           "icon": "menu-icon tf-icons ti ti-settings",

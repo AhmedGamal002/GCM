@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Company;
+use App\Models\PurchaseOrder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -50,24 +51,41 @@ class CompanyResource extends JsonResource
             ],
 
             'operational_status' => $this->operational_status,
+            // What a status change would turn off / bring back (OwnerCascade) — the show and status endpoints only.
+            'status_impact' => $this->when(isset($this->status_impact), fn () => $this->status_impact),
             'additional_data' => $this->additional_data,
 
-            // Contracts and trips don't exist yet, so those figures are 0
-            // until those modules land. The project and user counts come
-            // from withCount() in the controller.
+            // The trip figures (`trip_stats`) are set by the show endpoint (TripStatistics) — 0 in a list row. The
+            // project, contract and user counts come from withCount() in the controller (contracts: null for a role
+            // without PO access).
             'projects_count' => (int) ($this->projects_count ?? 0),
+            'contracts_count' => $contracts = $this->contractsCount($request),
             'users_count' => (int) ($this->users_count ?? 0),
             'stats' => [
                 'projects' => (int) ($this->projects_count ?? 0),
-                'contracts' => 0,
-                'trips' => 0,
-                'waste_tons' => 0,
+                'contracts' => $contracts,
+                'trips' => ($this->trip_stats ?? [])['trips'] ?? 0,
+                'waste_tons' => ($this->trip_stats ?? [])['waste_tons'] ?? 0,
             ],
 
             'updated_by_name' => $this->whenLoaded('updatedBy', fn () => $this->updatedBy?->name),
             'updated_at' => $this->updated_at,
             'created_at' => $this->created_at,
         ];
+    }
+
+    /**
+     * The number of purchase orders (every one, whatever its status). Only a role the FRD lets see POs gets a number:
+     * Data Entry has no access to them at all, not even to read, so for it the figure is null and the page shows "—".
+     * The controllers load `purchase_orders_count`; without it the count is asked for here, never reported as 0.
+     */
+    private function contractsCount(Request $request): ?int
+    {
+        if (! $request->user()?->can('viewAny', PurchaseOrder::class)) {
+            return null;
+        }
+
+        return (int) ($this->purchase_orders_count ?? $this->purchaseOrders()->count());
     }
 
     /**

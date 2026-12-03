@@ -14,8 +14,9 @@
     <h5 class="card-header">{{ __('Basic Data') }}</h5>
     <div class="card-body">
       @unless($isCreate)
-        <div class="alert alert-info" role="alert">
-          {{ __('Only the name and additional data can be edited. The capacity and applicability are locked after creation.') }}
+        {{-- Shown once the capacity is used in a trip (client notes PH02, row 52). --}}
+        <div class="alert alert-info d-none" role="alert" id="asset-category-locked">
+          {{ __('This capacity was used in a trip: only the name and the additional data can be edited.') }}
         </div>
       @endunless
 

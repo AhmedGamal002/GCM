@@ -3,6 +3,7 @@
 namespace App\Domain\Drivers\Actions;
 
 use App\Domain\Contractors\Affiliation;
+use App\Domain\OwnerStatus\OwnerGuard;
 use App\Models\Driver;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -32,6 +33,7 @@ class CreateDriverAction
     {
         return DB::transaction(function () use ($data, $photo, $documents, $entryPermits) {
             $affiliation = Affiliation::attributes($data);
+            OwnerGuard::assertActive(contractorId: $affiliation['contractor_id']);
 
             $user = User::create([
                 'name' => $data['name'],

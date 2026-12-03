@@ -6,6 +6,7 @@ use App\Models\SubService;
 use App\Support\ExportHeader;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -14,7 +15,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
  * The sub-services table of a main service's details page (FRD §1.9.1) — one
  * row per sub-service, exactly the rows the table shows.
  */
-class SubServicesExport implements FromCollection, WithEvents, WithHeadings, WithMapping
+class SubServicesExport implements FromCollection, WithCustomStartCell, WithEvents, WithHeadings, WithMapping
 {
     use ExportHeader;
 

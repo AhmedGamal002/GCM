@@ -31,6 +31,15 @@
     current_file: @json(__('Current file')),
     keep_file_hint: @json(__('Leave empty to keep the current file.')),
     status_updated: @json(__('Contractor status updated successfully.')),
+    impact_turns_off: @json(__('Will be deactivated with it now —')),
+    impact_brings_back: @json(__('Will come back when it is reactivated —')),
+    impact_assets_stay: @json(__('Its assets that are in a project, which stay as they are:')),
+    impact_kinds: {
+      users: @json(__('Users')),
+      drivers: @json(__('Drivers')),
+      vehicles: @json(__('Vehicles')),
+      assets: @json(__('Assets'))
+    },
     list_url: @json(route('app-contractor-list')),
     view_url_base: @json(url('/app/contractor/view'))
   };
@@ -51,13 +60,15 @@
 
 @include('tenant.contractors._form', ['mode' => 'edit'])
 
-{{-- FRD V01.14 §1.10.4: deactivate / re-activate lives on the edit page. --}}
+{{-- FRD V01.14 §1.10.4: deactivate / re-activate lives on the edit page. Client notes PH02, row 15: what goes off with it. --}}
 <div class="card d-none mt-6" id="contractor-status-card">
   <h5 class="card-header">{{ __('Contractor Status') }}</h5>
   <div class="card-body">
     <div class="alert alert-warning">
       <h5 class="alert-heading mb-1">{{ __('Change this contractor\'s status?') }}</h5>
-      <p class="mb-0">{{ __('A deactivated contractor is kept for its history but is no longer offered for new work. Its drivers, vehicles and assets are not changed.') }}</p>
+      <p class="mb-2">{{ __('A deactivated contractor is kept for its history but is no longer offered for new work.') }}</p>
+      <p class="mb-2">{{ __('Deactivating a contractor also deactivates its users and drivers, who lose access at once, and its vehicles and assets. An asset that is in a project stays as it is. Reactivating it brings back only what its deactivation turned off.') }}</p>
+      <ul class="mb-0 ps-5" id="cs-impact"></ul>
     </div>
     <form id="contractorStatusForm">
       <div class="mb-6">

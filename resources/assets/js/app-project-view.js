@@ -3,10 +3,12 @@
  * (currently zero) statistics and a server-side DataTable of the assets
  * inserted into it (GET /api/v1/assets?project_id=…, type filter,
  * Excel/PDF export of exactly what is shown). Status changes happen on the
- * edit page (FRD V01.14 §1.12.4). The contracts section is a placeholder
- * until the Contracts module exists.
+ * edit page (FRD V01.14 §1.12.4). The contracts section is the shared
+ * purchase-orders table (po/related-table.js).
  */
 'use strict';
+
+import { initRelatedPoTable } from './po/related-table.js';
 
 document.addEventListener('DOMContentLoaded', function () {
   const t = window.projectViewTranslations || {};
@@ -22,9 +24,9 @@ document.addEventListener('DOMContentLoaded', function () {
     box.textContent = t.saved;
     box.classList.remove('d-none');
   }
-  if (query.get('asset_inserted')) {
+  if (query.get('asset_inserted') || query.get('asset_removed')) {
     const box = document.getElementById('project-view-status');
-    box.textContent = t.asset_inserted;
+    box.textContent = query.get('asset_removed') ? t.asset_removed : t.asset_inserted;
     box.classList.remove('d-none');
   }
 
@@ -105,7 +107,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     Object.entries(p.stats || {}).forEach(([key, val]) => {
       const el = document.querySelector(`[data-stat="${key}"]`);
-      if (el) el.textContent = val;
+      // null = a figure this role may not see (Data Entry has no access to purchase orders): drop its card.
+      if (el && val === null) {
+        const card = el.closest('[class*="col-"]');
+        if (card) card.classList.add('d-none');
+      } else if (el) el.textContent = val;
     });
 
     const editLink = document.getElementById('pv-edit-link');
@@ -119,6 +125,10 @@ document.addEventListener('DOMContentLoaded', function () {
     .get(`/api/v1/projects/${id}`)
     .then((response) => render(response.data.data))
     .catch((error) => showError(error.response && error.response.data && error.response.data.message));
+
+  // -------------------------------------------- purchase orders of this project
+  // FRD V01.14 §1.12.3: this project's contracts (does nothing for a role without PO access).
+  initRelatedPoTable({ params: () => ({ project_id: id }), showProject: false });
 
   // ------------------------------------------------- assets in this project
   const dt = $('.datatables-project-assets');
@@ -210,9 +220,17 @@ document.addEventListener('DOMContentLoaded', function () {
         searchable: false,
         orderable: false,
         render: (data, type, full) =>
+          '<div class="d-flex align-items-center">' +
           '<a href="' + (t.asset_view_url_base || '/app/asset/view') + '/' + full.id +
           '" class="btn btn-icon btn-text-secondary waves-effect waves-light rounded-pill" title="' + (t.view || 'View') +
-          '"><i class="ti ti-eye ti-md"></i></a>'
+          '"><i class="ti ti-eye ti-md"></i></a>' +
+          // Client notes PH02, row 63: take the asset back out of this project (same people who insert one).
+          (t.can_insert_asset
+            ? '<button type="button" class="btn btn-icon btn-text-danger waves-effect waves-light rounded-pill pv-remove-asset" data-id="' +
+              full.id + '" data-name="' + escapeHtml(full.name) + '" title="' + escapeHtml(t.remove_from_project || 'Remove from project') +
+              '"><i class="ti ti-logout ti-md"></i></button>'
+            : '') +
+          '</div>'
       }
     ],
     order: [[0, 'asc']],
@@ -254,5 +272,33 @@ document.addEventListener('DOMContentLoaded', function () {
         typeSelect.append('<option value="' + type + '">' + (typeLabels[type] || type) + '</option>');
       });
     }
+  });
+
+  // Remove an asset from this project (the button in its row).
+  dt.on('click', '.pv-remove-asset', function () {
+    const assetId = this.dataset.id;
+    window
+      .gcmConfirm({
+        title: t.remove_confirm_title,
+        message: (t.remove_confirm_message || '').replace(':asset', this.dataset.name),
+        confirmText: t.remove_from_project,
+        danger: true
+      })
+      .then((ok) => {
+        if (!ok) return;
+        errorBox.classList.add('d-none');
+        window.gcmBusy.start();
+        window.axios
+          .delete(`/api/v1/assets/${assetId}/project`)
+          .then(() => {
+            window.location.href = `${window.location.pathname}?asset_removed=1`;
+          })
+          .catch(function (error) {
+            window.gcmBusy.stop();
+            errorBox.textContent = (error.response && error.response.data && error.response.data.message) || t.generic_error;
+            errorBox.classList.remove('d-none');
+            window.scrollTo(0, 0);
+          });
+      });
   });
 });

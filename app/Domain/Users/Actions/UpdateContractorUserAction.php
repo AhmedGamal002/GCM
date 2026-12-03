@@ -2,6 +2,7 @@
 
 namespace App\Domain\Users\Actions;
 
+use App\Domain\OwnerStatus\OwnerGuard;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,10 @@ class UpdateContractorUserAction
     public function execute(User $user, array $data, ?UploadedFile $photo, User $actor): User
     {
         return DB::transaction(function () use ($user, $data, $photo, $actor) {
+            if ((int) $data['contractor_id'] !== (int) $user->contractor_id) {
+                OwnerGuard::assertActive(contractorId: (int) $data['contractor_id']);
+            }
+
             $user->name = $data['name'];
             if (isset($data['email'])) {
                 $user->email = $data['email'];

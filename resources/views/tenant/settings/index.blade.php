@@ -2,14 +2,30 @@
 
 @section('title', __('General Settings'))
 
+@section('vendor-style')
+@vite(['resources/assets/vendor/libs/select2/select2.scss'])
+@endsection
+
+@section('vendor-script')
+@vite(['resources/assets/vendor/libs/select2/select2.js'])
+@endsection
+
 @section('page-script')
 <script>
+  window.mailSettingsPresets = @json(collect(config('mail_settings.presets'))->reject(fn ($preset) => $preset['hidden'] ?? false));
+  window.mailSettingsTranslations = {
+    saved: @json(__('Settings saved successfully.')),
+    sent: @json(__('Sent')),
+    failed: @json(__('Not sent')),
+    testing: @json(__('Sending the test e-mail…')),
+    generic_error: @json(__('Something went wrong. Please try again.'))
+  };
   window.settingsTranslations = {
     saved: @json(__('Settings saved successfully.')),
     generic_error: @json(__('Something went wrong. Please try again.'))
   };
 </script>
-@vite('resources/assets/js/app-settings.js')
+@vite(['resources/assets/js/app-settings.js', 'resources/assets/js/app-settings-mail.js'])
 @endsection
 
 @section('content')
@@ -49,9 +65,11 @@
     </div>
   </div>
 
-  <div class="pt-2">
+  <div class="pt-2 mb-6">
     <button type="submit" class="btn btn-primary">{{ __('Submit') }}</button>
   </div>
 </form>
+
+@include('tenant.settings._mail')
 
 @endsection

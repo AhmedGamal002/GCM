@@ -14,7 +14,7 @@ use Tests\TestCase;
 
 /**
  * FRD V01.14 §1.8. Every test acts as ONE user — switching actingAs() users
- * inside a single test method leaks the first user (see CLAUDE.md).
+ * inside a single test method leaks the first user (see PROJECT_NOTES.md).
  */
 class FacilityManagementTest extends TestCase
 {
@@ -255,11 +255,13 @@ class FacilityManagementTest extends TestCase
         $facility = IntermediateFacility::factory()->create(['contract_attachment_path' => 'facility-contracts/x.pdf']);
         Storage::disk('local')->put('facility-contracts/x.pdf', 'pdf-bytes');
 
-        // Downloaded under a readable name, not the random stored one.
-        $this->actingAs($this->admin, 'web')
+        // Opened inline in the browser's viewer (client notes: same "View" as the driver / vehicle
+        // attachments), under a readable name, not the random stored one.
+        $response = $this->actingAs($this->admin, 'web')
             ->get("/api/v1/facilities/{$facility->id}/contract")
-            ->assertOk()
-            ->assertDownload($facility->prefix.'-contract.pdf');
+            ->assertOk();
+        $this->assertStringStartsWith('inline', $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString($facility->prefix.'-contract.pdf', $response->headers->get('Content-Disposition'));
 
         $without = IntermediateFacility::factory()->create();
         $this->actingAs($this->admin, 'web')

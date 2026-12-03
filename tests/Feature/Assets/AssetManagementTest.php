@@ -125,7 +125,7 @@ class AssetManagementTest extends TestCase
     {
         // Built via the factory (not a second acting user) — switching the
         // acting user inside one test method is unreliable for
-        // $request->user() through the sanctum guard, see CLAUDE.md.
+        // $request->user() through the sanctum guard, see PROJECT_NOTES.md.
         $asset = Asset::factory()->create(['asset_type' => 'container', 'additional_data' => '<p>original</p>']);
         $originalType = $asset->asset_type;
         $originalCapacity = $asset->asset_capacity_category_id;

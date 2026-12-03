@@ -3,6 +3,7 @@
 namespace App\Domain\Vehicles\Actions;
 
 use App\Domain\Contractors\Affiliation;
+use App\Domain\OwnerStatus\OwnerGuard;
 use App\Models\Vehicle;
 use App\Models\VehicleDocument;
 use Illuminate\Http\UploadedFile;
@@ -38,7 +39,13 @@ class UpdateVehicleAction
 
             // FRD §1.5: every field is editable, the affiliation included.
             if (array_key_exists('affiliation', $data)) {
-                $vehicle->fill(Affiliation::attributes($data));
+                $affiliation = Affiliation::attributes($data);
+
+                if ($affiliation['contractor_id'] !== $vehicle->contractor_id) {
+                    OwnerGuard::assertActive(contractorId: $affiliation['contractor_id']);
+                }
+
+                $vehicle->fill($affiliation);
             }
 
             if (! empty($files['photo_front'])) {

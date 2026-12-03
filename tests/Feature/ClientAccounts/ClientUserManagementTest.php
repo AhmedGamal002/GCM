@@ -369,7 +369,8 @@ class ClientUserManagementTest extends TestCase
         \Maatwebsite\Excel\Facades\Excel::assertDownloaded('users.xlsx', function (\App\Domain\Users\Exports\UsersExport $export) {
             $row = $export->collection()->map(fn ($u) => $export->map($u))->first();
 
-            return $row[3] === 'Al Noor' && $row[4] === 'client_project_manager';
+            // [4] is the Projects column (client notes PH02, row 25), the role follows it
+            return $row[3] === 'Al Noor' && is_string($row[4]) && $row[5] === 'client_project_manager';
         });
     }
 }

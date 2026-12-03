@@ -4,7 +4,7 @@
 
 الحسابات: `admin@gcm.test` · `dataentry@gcm.test` · `auditor@gcm.test` · `driver@gcm.test` (كلمة السر `password`). الداتا التجريبية فيها 3 شركات عملاء (`Al Noor Construction` و`Gulf Petrochemicals` و`Riyadh Real Estate Group` — التالتة معطلة).
 
-> **ممثل الشركة وعدد المستخدمين** اتفعّلوا مع حسابات العملاء (شوف `week-5-client-accounts.md`، البنود 11–13) — بعد الـseed الشركة الأولى ليها ممثل وعدد مستخدمين حقيقي. **لسه مؤجل:** قسم التعاقدات في صفحة التفاصيل — بيظهر رسالة "هتظهر هنا لما الموديول يبقى متاح".
+> **ممثل الشركة وعدد المستخدمين** اتفعّلوا مع حسابات العملاء (شوف `week-5-client-accounts.md`، البنود 11–13) — بعد الـseed الشركة الأولى ليها ممثل وعدد مستخدمين حقيقي. **قسم التعاقدات وعددها** اتفعّلوا مع موديول التعاقدات (شوف `week-6-purchase-orders.md`، البنود 16 و18)؛ **لسه مؤجل:** إحصائيتا الرحلات والنفايات (`0` لحد الرحلات).
 
 ---
 
@@ -81,7 +81,7 @@
 - **الخطوات:**
   - من القائمة دوس أيقونة العين على شركة فيها مرفقات (لو مفيش شركة فيها مرفقات، أنشئ واحدة بكل البيانات والمرفقات الأول).
   - دوس "Download" جنب العقد وجنب السجلين.
-- **المتوقع:** الاسم واللوجو والحالة والنشاط وبيانات التواصل والعقد (الرقم والمدة) والسجلات وآخر تحديث بواسطة مين. المرفقات بتتنزّل. الإحصائيات: المشروعات (العدد الحقيقي) والتعاقدات والرحلات والنفايات المنقولة (`0`). قسم المشروعات جدول حقيقي بمشروعات الشركة، وقسم التعاقدات فيه رسالة "هتظهر هنا لما الموديول يبقى متاح".
+- **المتوقع:** الاسم واللوجو والحالة والنشاط وبيانات التواصل والعقد (الرقم والمدة) والسجلات وآخر تحديث بواسطة مين. المرفقات بتتنزّل. الإحصائيات: المشروعات والتعاقدات (العدد الحقيقي) والرحلات والنفايات المنقولة (`0` لحد الرحلات). قسم المشروعات جدول حقيقي بمشروعات الشركة، وقسم التعاقدات جدول حقيقي بتعاقداتها (مدخل البيانات مايشوفوش).
 - **يغطيه آليًا:** `Companies/CompanyManagementTest::test_show_returns_the_company_with_placeholder_counts`, `test_the_attachment_download_streams_the_private_file`
 - **النتيجة:** ⬜
 
@@ -103,8 +103,8 @@
   - في صفحة تعديل شركة نشطة انزل لكارت "Company Status".
   - اختار "Deactivated"، علّم "I confirm this status change" وادوس "Update Status".
   - ارجع للقائمة وافلتر بـ "Deactivated"، وبعدها رجّع الشركة لـ "Active" بنفس الطريقة.
-- **المتوقع:** الحالة بتتغير وتظهر في القائمة والتفاصيل، وزر التأكيد مايشتغلش إلا بعد التعليم. مفيش زر حذف في أي مكان.
-- **يغطيه آليًا:** `Companies/CompanyManagementTest::test_status_can_be_deactivated_and_reactivated`, `test_reactivating_works_from_the_deactivated_state`, `test_there_is_no_hard_delete_route`
+- **المتوقع:** الحالة بتتغير وتظهر في القائمة والتفاصيل، وزر التأكيد مايشتغلش إلا بعد التعليم. الكارت بيقول إن مستخدمي الشركة ومشروعاتها بيتعطّلوا معاها وعددهم، وبيرجعوا مع إعادة التنشيط. مفيش زر حذف في أي مكان.
+- **يغطيه آليًا:** `Companies/CompanyStatusCascadeTest`, `Companies/CompanyManagementTest::test_status_can_be_deactivated_and_reactivated`, `test_reactivating_works_from_the_deactivated_state`, `test_there_is_no_hard_delete_route`
 - **النتيجة:** ⬜
 
 ---
@@ -173,4 +173,37 @@
   - بصّ على القائمة الجانبية. بدّل اللغة لعربي.
 - **المتوقع:** تحت عنوان **Clients & Projects** ("العملاء والمشروعات") بند **Client Companies** ("شركات العملاء") فيه List وAdd. كل نصوص صفحات الشركات بتترجم للعربي والصفحة بتتعكس (RTL).
 - **يغطيه آليًا:** `MenuVisibilityTest::test_system_admin_and_data_entry_see_both_section_titles`, `test_client_companies_menu_visibility_per_role`
+- **النتيجة:** ⬜
+
+---
+
+## ز) الإضافة من ملف
+
+> إضافة بطلب صاحب المنتج (مش في الـFRD).
+
+### 15. تحميل النموذج وإضافة أكتر من شركة من ملف Excel
+- **الدور:** مدير النظام
+- **الخطوات:**
+  - في قايمة شركات العملاء دوس "Add Client Company" ← **From a file**.
+  - دوس "Download the template": السطر 2 فيه شركة مثال بتوضّح طريقة ملء كل عمود. استبدله ببيانات حقيقية واملأ 3 شركات (اسم الشركة والاسم المختصر على الأقل)، واحفظ الملف.
+  - ارفعه ودوس "Preview"، وبعدين "Add the ready companies".
+- **المتوقع:** المعاينة بتعرض الصفوف من غير ما تحفظ حاجة، ولو سطر المثال اتساب زي ما هو مابيظهرش ولا بيتضاف. بعد التأكيد يظهر جدول بالشركات اللي اتضافت ومعاها الرقم التعريفي ولينك العرض والتعديل (الشعار والمرفقات بتتضاف من التعديل)، وبتظهر في القايمة.
+- **يغطيه آليًا:** `Companies/CompanyImportTest::test_the_template_has_the_forms_text_fields_and_can_be_filled_and_imported`, `test_arabic_headings_and_arabic_status_are_accepted`, `test_the_templates_example_row_is_never_added`, `test_the_example_row_is_a_valid_pattern_once_it_is_made_yours`
+- **النتيجة:** ⬜
+
+### 16. صفوف فيها أخطاء أو اسم مختصر مكرر
+- **الدور:** مدير النظام
+- **الخطوات:**
+  - في النموذج اكتب: شركة سليمة، وشركة ببريد غلط، وصفين بنفس الاسم المختصر، وشركة باسم مختصر موجود قبل كده (زي `ALN`).
+  - ارفع الملف، راجع المعاينة، ثم أضف الجاهز.
+  - دوس "Download the rejected rows" (موجود في المعاينة قبل الإضافة وفي شاشة النتيجة بعدها)، صلّح الملف وارفعه.
+- **المتوقع:** الصفوف السليمة بتتضاف لوحدها. المرفوضة قدام كل صف سببها، والمكرر بيتكتب قدامه رقم الصف اللي أخد الاسم المختصر (الأول بيدخل والتاني بيترفض). ملف الصفوف المرفوضة فيه المرفوض بس + عمود السبب، وبعد التصحيح بيترفع عادي. رفع نفس الملف تاني مابيكررش أي شركة.
+- **يغطيه آليًا:** `Companies/CompanyImportTest::test_the_preview_reports_each_row_and_saves_nothing`, `test_a_repeated_short_name_keeps_the_first_good_row_only`, `test_the_rejected_file_holds_only_the_refused_rows_and_can_be_corrected_and_uploaded`, `test_uploading_the_same_file_again_adds_nothing`, `test_the_rejected_rows_can_be_downloaded_from_the_preview`
+- **النتيجة:** ⬜
+
+### 17. ملف مش من النموذج
+- **الدور:** مدير النظام
+- **الخطوات:** جرّب ترفع ملف مش Excel، وملف Excel غيّرت فيه اسم عمود، وملف فاضي.
+- **المتوقع:** رسالة واضحة إن الملف مرفوض والسبب، ومفيش أي شركة بتتضاف. الملف الواحد حتى 500 شركة وحتى 2 ميجا.
+- **يغطيه آليًا:** `Companies/CompanyImportTest::test_a_file_that_is_not_the_template_is_refused_whole`, `test_a_file_with_more_than_the_limit_is_refused_not_cut`
 - **النتيجة:** ⬜

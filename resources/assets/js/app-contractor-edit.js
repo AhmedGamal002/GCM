@@ -6,6 +6,7 @@
 'use strict';
 
 import { initContractorForm } from './contractor/form-core.js';
+import { showStatusImpact } from './owner-status/impact.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const t = window.contractorFormTranslations || {};
@@ -29,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     onLoaded: (contractor) => {
       const chosen = statusForm.querySelector(`input[name="new_status"][value="${contractor.operational_status}"]`);
       if (chosen) chosen.checked = true;
+      showStatusImpact(document.getElementById('cs-impact'), contractor, t);
       statusCard.classList.remove('d-none');
     }
   });

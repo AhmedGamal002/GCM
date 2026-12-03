@@ -4,8 +4,10 @@ namespace Tests\Feature\Services;
 
 use App\Domain\Services\Actions\UpdateMainServiceAction;
 use App\Domain\Services\Actions\UpdateMainServiceStatusAction;
+use App\Domain\Services\Actions\UpdateSubServiceStatusAction;
 use App\Domain\Services\Exceptions\MainServiceInUseException;
 use App\Models\MainService;
+use App\Models\PurchaseOrderService;
 use App\Models\SubService;
 use App\Models\Tenant;
 use App\Models\User;
@@ -14,11 +16,12 @@ use App\Models\VehicleCategory;
 use App\Models\AssetCapacityCategory;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
  * FRD V01.14 §1.9.1. Every test acts as ONE user — switching actingAs()
- * users inside a single test method leaks the first user (see CLAUDE.md).
+ * users inside a single test method leaks the first user (see PROJECT_NOTES.md).
  */
 class MainServiceManagementTest extends TestCase
 {
@@ -124,7 +127,7 @@ class MainServiceManagementTest extends TestCase
     }
 
     /**
-     * A real HTML form sends ids as strings (see CLAUDE.md) — must work
+     * A real HTML form sends ids as strings (see PROJECT_NOTES.md) — must work
      * exactly like ints.
      */
     public function test_vehicle_category_ids_sent_as_strings_are_accepted(): void
@@ -334,41 +337,19 @@ class MainServiceManagementTest extends TestCase
 
     // -------------------------------------------------------------- update
 
-    /**
-     * FRD §1.9.1 edit page: "أسم الخدمة والبيانات الاختيارية" — the name and
-     * the additional data only. The supported vehicle categories are fixed
-     * at creation: a payload carrying them is ignored.
-     */
-    public function test_only_the_name_and_the_additional_data_are_editable(): void
+    /** What isn't sent stays as it is. What locks once the service is used: Trips/EditUnlockTest. */
+    public function test_a_name_only_edit_keeps_the_type_and_the_vehicle_categories(): void
     {
-        $main = MainService::factory()->create();
+        $main = MainService::factory()->ofType('hazardous')->create();
         $main->vehicleCategories()->sync($this->categoryIds('hook_lift'));
 
         $this->actingAs($this->admin, 'web')
-            ->patchJson("/api/v1/main-services/{$main->id}", [
-                'name' => 'Renamed',
-                'additional_data' => '<p>x</p>',
-                'vehicle_category_ids' => $this->categoryIds('water_tanker', 'dyna_box'),
-            ])
+            ->patchJson("/api/v1/main-services/{$main->id}", ['name' => 'Renamed', 'additional_data' => '<p>x</p>'])
             ->assertOk()
             ->assertJsonPath('data.name', 'Renamed')
             ->assertJsonPath('data.additional_data', '<p>x</p>')
+            ->assertJsonPath('data.service_type', 'hazardous')
             ->assertJsonCount(1, 'data.vehicle_categories');
-
-        $this->assertSame(
-            $this->categoryIds('hook_lift'),
-            $main->vehicleCategories()->pluck('vehicle_categories.id')->all()
-        );
-    }
-
-    public function test_the_type_of_service_is_locked_after_creation(): void
-    {
-        $main = MainService::factory()->ofType('hazardous')->create();
-
-        $this->actingAs($this->admin, 'web')
-            ->patchJson("/api/v1/main-services/{$main->id}", ['name' => 'Renamed', 'service_type' => 'supplying'])
-            ->assertOk()
-            ->assertJsonPath('data.service_type', 'hazardous');
     }
 
     public function test_a_blank_quill_editor_clears_the_additional_data(): void
@@ -379,14 +360,6 @@ class MainServiceManagementTest extends TestCase
             ->patchJson("/api/v1/main-services/{$main->id}", ['name' => $main->name, 'additional_data' => '<p><br></p>'])
             ->assertOk()
             ->assertJsonPath('data.additional_data', null);
-    }
-
-    public function test_a_service_in_a_purchase_order_cannot_be_edited(): void
-    {
-        $main = $this->mainInPurchaseOrder();
-
-        $this->expectException(MainServiceInUseException::class);
-        app(UpdateMainServiceAction::class)->execute($main, ['name' => 'Renamed'], $this->admin);
     }
 
     // -------------------------------------------------------------- status
@@ -409,17 +382,81 @@ class MainServiceManagementTest extends TestCase
         $this->assertSame('active', $other->fresh()->operational_status);
     }
 
-    public function test_reactivating_a_main_service_does_not_reactivate_its_sub_services(): void
+    public function test_reactivating_a_main_service_brings_back_only_the_sub_services_it_deactivated(): void
     {
-        $main = MainService::factory()->deactivated()->create();
-        $sub = SubService::factory()->forService($main)->deactivated()->create();
+        $main = MainService::factory()->create();
+        $a = SubService::factory()->forService($main)->create();
+        $b = SubService::factory()->forService($main)->create();
+        $offBefore = SubService::factory()->forService($main)->deactivated()->create();
+        $otherMain = MainService::factory()->create();
+        $otherSub = SubService::factory()->forService($otherMain)->create();
 
-        $this->actingAs($this->admin, 'web')
-            ->patchJson("/api/v1/main-services/{$main->id}/status", ['status' => 'active'])
+        $this->actingAs($this->admin, 'web');
+        $this->patchJson("/api/v1/main-services/{$main->id}/status", ['status' => 'deactivated'])->assertOk();
+        $this->patchJson("/api/v1/main-services/{$otherMain->id}/status", ['status' => 'deactivated'])->assertOk();
+        $this->assertTrue($a->fresh()->deactivated_with_main);
+        $this->assertFalse($offBefore->fresh()->deactivated_with_main);
+
+        $this->patchJson("/api/v1/main-services/{$main->id}/status", ['status' => 'active'])
             ->assertOk()
             ->assertJsonPath('data.operational_status', 'active');
 
-        $this->assertSame('deactivated', $sub->fresh()->operational_status);
+        $this->assertSame('active', $a->fresh()->operational_status);
+        $this->assertSame('active', $b->fresh()->operational_status);
+        $this->assertFalse($a->fresh()->deactivated_with_main);
+        $this->assertSame($this->admin->id, $b->fresh()->updated_by);
+        // Off on its own before the main service was deactivated — stays off.
+        $this->assertSame('deactivated', $offBefore->fresh()->operational_status);
+        // Another main service's sub-services are not touched.
+        $this->assertSame('deactivated', $otherSub->fresh()->operational_status);
+    }
+
+    public function test_a_sub_service_given_its_own_status_while_the_main_service_is_off_stays_off(): void
+    {
+        $main = MainService::factory()->create();
+        $a = SubService::factory()->forService($main)->create();
+        $b = SubService::factory()->forService($main)->create();
+
+        $this->actingAs($this->admin, 'web');
+        $this->patchJson("/api/v1/main-services/{$main->id}/status", ['status' => 'deactivated'])->assertOk();
+
+        // Deactivated explicitly on its own: no longer "off only because of the main service".
+        app(UpdateSubServiceStatusAction::class)->execute($a->fresh(), 'deactivated', $this->admin);
+
+        $this->patchJson("/api/v1/main-services/{$main->id}/status", ['status' => 'active'])->assertOk();
+
+        $this->assertSame('deactivated', $a->fresh()->operational_status);
+        $this->assertSame('active', $b->fresh()->operational_status);
+    }
+
+    public function test_the_migration_marks_the_sub_services_that_are_already_off_with_their_main_service(): void
+    {
+        $at = now()->subDays(3)->startOfSecond();
+        $main = MainService::factory()->deactivated()->create();
+        $withMain = SubService::factory()->forService($main)->deactivated()->create();
+        $offBefore = SubService::factory()->forService($main)->deactivated()->create();
+        $activeMain = MainService::factory()->create();
+        $underActiveMain = SubService::factory()->forService($activeMain)->deactivated()->create();
+
+        // The cascade writes the main service and its sub-services in the same moment.
+        DB::table('main_services')->whereIn('id', [$main->id, $activeMain->id])->update(['updated_at' => $at]);
+        DB::table('sub_services')->whereIn('id', [$withMain->id, $underActiveMain->id])->update(['updated_at' => $at->copy()->addSecond()]);
+        DB::table('sub_services')->where('id', $offBefore->id)->update(['updated_at' => $at->copy()->subDay()]);
+
+        $migration = require database_path('migrations/2026_11_17_100000_add_deactivated_with_main_to_sub_services.php');
+        $migration->down();
+        $migration->up();
+
+        $this->assertTrue((bool) DB::table('sub_services')->where('id', $withMain->id)->value('deactivated_with_main'));
+        $this->assertFalse((bool) DB::table('sub_services')->where('id', $offBefore->id)->value('deactivated_with_main'));
+        $this->assertFalse((bool) DB::table('sub_services')->where('id', $underActiveMain->id)->value('deactivated_with_main'));
+
+        $this->actingAs($this->admin, 'web')
+            ->patchJson("/api/v1/main-services/{$main->id}/status", ['status' => 'active'])
+            ->assertOk();
+
+        $this->assertSame('active', $withMain->fresh()->operational_status);
+        $this->assertSame('deactivated', $offBefore->fresh()->operational_status);
     }
 
     public function test_a_service_in_a_purchase_order_cannot_be_deactivated(): void
@@ -492,23 +529,23 @@ class MainServiceManagementTest extends TestCase
 
     // -------------------------------------------------------------- helpers
 
-    /**
-     * POs don't exist yet — a subclass stands in for a main service that a
-     * PO includes (same approach as the facility in-use test).
-     */
+    /** A main service that an active PO includes (decision ج5: that is what "in a PO" means). */
     private function mainInPurchaseOrder(): MainService
     {
-        $main = new class extends MainService
-        {
-            protected $table = 'main_services';
-
-            public function hasPurchaseOrders(): bool
-            {
-                return true;
-            }
-        };
-        $main->forceFill(['name' => 'In a PO', 'service_type' => 'hazardous', 'operational_status' => 'active'])->save();
+        $main = MainService::factory()->ofType('hazardous')->create(['name' => 'In a PO']);
+        PurchaseOrderService::factory()->create(['main_service_id' => $main->id]);
 
         return $main;
+    }
+
+    public function test_a_service_whose_only_po_is_deactivated_can_change_its_type_again(): void
+    {
+        $main = MainService::factory()->ofType('hazardous')->create();
+        $line = PurchaseOrderService::factory()->create(['main_service_id' => $main->id]);
+        $line->purchaseOrder->forceFill(['operational_status' => 'deactivated'])->save();
+
+        $updated = app(UpdateMainServiceAction::class)->execute($main, ['name' => 'Renamed', 'service_type' => 'non_hazardous'], $this->admin);
+
+        $this->assertSame(['Renamed', 'non_hazardous'], [$updated->name, $updated->service_type]);
     }
 }

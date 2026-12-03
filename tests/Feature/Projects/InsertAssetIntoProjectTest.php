@@ -160,11 +160,22 @@ class InsertAssetIntoProjectTest extends TestCase
         $this->assertSame('in_project', $row['availability']);
         $this->assertSame('Tower', $row['project']['name']);
 
-        // an asset that is placed AND then sent to maintenance shows as maintenance
+        // a placed asset can no longer be sent to maintenance (client notes PH02, row 63 — RemoveAssetFromProjectTest)
         $this->actingAs($this->admin, 'web')->patchJson("/api/v1/assets/{$asset->id}/status", ['status' => 'on_maintenance'])
-            ->assertOk()
-            ->assertJsonPath('data.availability', 'on_maintenance')
-            ->assertJsonPath('data.project.name', 'Tower');
+            ->assertUnprocessable();
+    }
+
+    public function test_an_older_asset_already_in_maintenance_inside_a_project_still_shows_as_maintenance(): void
+    {
+        // Rows from before the rule: placed, then sent to maintenance — the list shows the maintenance.
+        $project = Project::factory()->create(['name' => 'Tower']);
+        $asset = Asset::factory()->onMaintenance()->create(['name' => 'Old']);
+        $asset->project_id = $project->id;
+        $asset->save();
+
+        $row = $this->actingAs($this->admin, 'web')->getJson('/api/v1/assets?search=Old')->json('data.0');
+        $this->assertSame('on_maintenance', $row['availability']);
+        $this->assertSame('Tower', $row['project']['name']);
     }
 
     public function test_the_stat_cards_split_available_from_in_projects(): void

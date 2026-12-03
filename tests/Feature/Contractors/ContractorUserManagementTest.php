@@ -70,7 +70,7 @@ class ContractorUserManagementTest extends TestCase
         return User::findOrFail($id);
     }
 
-    /** A contractor user made straight in the database — for tests whose actor is NOT the admin (see the actingAs caching note in CLAUDE.md). */
+    /** A contractor user made straight in the database — for tests whose actor is NOT the admin (see the actingAs caching note in PROJECT_NOTES.md). */
     private function contractorUser(array $attributes = []): User
     {
         return User::factory()->contractorUser($this->desert)->create($attributes + ['phone' => '+9665000' . random_int(10000, 99999)]);

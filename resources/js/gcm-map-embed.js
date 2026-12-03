@@ -62,3 +62,15 @@ window.gcmMapEmbedUrl = function (link, fallback) {
 
   return null;
 };
+
+/**
+ * Fills the `_partials/location-map` box `<id>-map-wrapper` / `<id>-map` (company / contractor / facility details)
+ * and shows it; leaves it hidden when there is nothing to put on a map.
+ */
+window.gcmShowLocationMap = function (id, link, fallback) {
+  const src = window.gcmMapEmbedUrl(link, fallback);
+  const frame = document.getElementById(id + '-map');
+  if (!src || !frame) return;
+  frame.src = src;
+  document.getElementById(id + '-map-wrapper').classList.remove('d-none');
+};

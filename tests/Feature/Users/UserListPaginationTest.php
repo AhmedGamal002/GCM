@@ -50,6 +50,21 @@ class UserListPaginationTest extends TestCase
         $this->assertSame(25, $response->json('meta.total'));
     }
 
+    public function test_each_row_carries_its_roles_as_people_read_them_in_the_readers_language(): void
+    {
+        $row = $this->actingAs($this->systemAdmin, 'web')->getJson('/api/v1/users?per_page=1')->assertOk()->json('data.0');
+
+        $this->assertSame(['auditor'], $row['roles']);
+        $this->assertSame(['Auditor'], $row['role_labels'], 'the list shows the role as people read it, never `auditor`');
+
+        // the label follows the reader's language (LocaleMiddleware sets it per request from the session)
+        app()->setLocale('ar');
+        $user = User::query()->whereKey($row['id'])->firstOrFail();
+        $this->assertSame([__('Auditor')], (new \App\Http\Resources\UserResource($user))->toArray(request())['role_labels']->all());
+        $this->assertNotSame('Auditor', __('Auditor'));
+        app()->setLocale('en');
+    }
+
     public function test_page_two_returns_the_remaining_rows_not_a_repeat_of_page_one(): void
     {
         $page1 = $this->actingAs($this->systemAdmin, 'web')

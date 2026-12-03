@@ -112,7 +112,8 @@ document.addEventListener('DOMContentLoaded', function () {
           previous: '<i class="ti ti-chevron-left ti-sm"></i>'
         }
       },
-      dom: '<"row"<"col-12"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      // same inner padding as the document tables (gcmDocTableOptions) — search and "Showing…" kept off the card's edge
+      dom: '<"row mx-0 px-4 pt-4 pb-2"<"col-12 px-0"f>>t<"row mx-0 px-4 py-4"<"col-sm-12 col-md-6 px-0"i><"col-sm-12 col-md-6 px-0"p>>',
       responsive: true
     });
   }

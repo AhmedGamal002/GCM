@@ -27,7 +27,7 @@ class StoreCompanyRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if ($this->has('prefix')) {
-            $this->merge(['prefix' => strtoupper(trim((string) $this->input('prefix')))]);
+            $this->merge(['prefix' => self::normalizePrefix($this->input('prefix'))]);
         }
 
         if ($this->has('additional_data')) {
@@ -47,12 +47,19 @@ class StoreCompanyRequest extends FormRequest
         ];
     }
 
+    /** "abc " and "ABC" are the same short name. */
+    public static function normalizePrefix(mixed $prefix): string
+    {
+        return strtoupper(trim((string) $prefix));
+    }
+
     /**
-     * Shared with UpdateCompanyRequest so create and edit can't drift.
+     * Shared with UpdateCompanyRequest and the import from a file (CompanyImport) so create, edit and import can't
+     * drift.
      *
      * @return array<string, array<int, mixed>>
      */
-    protected function baseRules(mixed $prefixUnique): array
+    public static function baseRules(mixed $prefixUnique): array
     {
         $file = ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'];
         $digits = ['nullable', 'string', 'max:50', 'regex:/^[0-9]+$/'];
@@ -85,12 +92,18 @@ class StoreCompanyRequest extends FormRequest
 
     public function messages(): array
     {
+        return self::fieldMessages();
+    }
+
+    /** @return array<string, string> */
+    public static function fieldMessages(): array
+    {
         return [
             'prefix.regex' => __('The short name must be exactly 3 English letters.'),
             'prefix.unique' => __('This short name is already used by another company.'),
-            'contract_number.regex' => __('The number must contain digits only.'),
-            'cr_number.regex' => __('The number must contain digits only.'),
-            'tax_number.regex' => __('The number must contain digits only.'),
+            'contract_number.regex' => __('The :attribute field must contain digits only.'),
+            'cr_number.regex' => __('The :attribute field must contain digits only.'),
+            'tax_number.regex' => __('The :attribute field must contain digits only.'),
         ];
     }
 }

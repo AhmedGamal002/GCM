@@ -3,6 +3,7 @@
 namespace App\Domain\Assets\Actions;
 
 use App\Domain\Contractors\Affiliation;
+use App\Domain\OwnerStatus\OwnerGuard;
 use App\Models\Asset;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -15,12 +16,15 @@ class CreateAssetAction
     public function execute(array $data, User $actor): Asset
     {
         return DB::transaction(function () use ($data, $actor) {
+            $affiliation = Affiliation::attributes($data);
+            OwnerGuard::assertActive(contractorId: $affiliation['contractor_id']);
+
             // tenant_id is stamped by BelongsToTenant's creating hook.
             $asset = new Asset([
                 'name' => $data['name'],
                 'asset_type' => $data['asset_type'],
                 'asset_capacity_category_id' => $data['asset_capacity_category_id'],
-                ...Affiliation::attributes($data),
+                ...$affiliation,
                 'purchase_date' => $data['purchase_date'] ?? null,
                 'additional_data' => $data['additional_data'] ?? null,
             ]);

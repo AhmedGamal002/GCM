@@ -17,7 +17,7 @@ use Tests\TestCase;
 /**
  * FRD V01.14 §1.9: (System Admin / Data Entry) create, edit and deactivate
  * main and sub-services; the auditor views and exports only; a driver has
- * no access. One actor per test (see CLAUDE.md on actingAs()).
+ * no access. One actor per test (see PROJECT_NOTES.md on actingAs()).
  */
 class ServicePolicyTest extends TestCase
 {

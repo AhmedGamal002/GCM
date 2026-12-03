@@ -20,6 +20,8 @@ class UserResource extends JsonResource
             'photo_url' => $this->photo ? Storage::disk('public')->url($this->photo) : null,
             'status' => $this->status,
             'roles' => $this->getRoleNames(),
+            // the same roles as people read them, in the reader's language (the users list shows these, never `data_entry`)
+            'role_labels' => $this->getRoleNames()->map(fn (string $role) => \App\Support\PdfLabels::of($role))->values(),
             'additional_data' => $this->additional_data,
             // Affiliation/entity-name columns from the FRD's list-table
             // spec: GCM staff and drivers show the operating company (the

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Users\Actions;
 
+use App\Domain\OwnerStatus\OwnerGuard;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,8 @@ class CreateContractorUserAction
     public function execute(array $data, ?UploadedFile $photo, User $actor): User
     {
         return DB::transaction(function () use ($data, $photo, $actor) {
+            OwnerGuard::assertActive(contractorId: (int) $data['contractor_id']);
+
             // tenant_id is stamped by BelongsToTenant's creating hook.
             $user = new User([
                 'name' => $data['name'],

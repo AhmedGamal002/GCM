@@ -13,7 +13,7 @@ use Tests\TestCase;
 /**
  * FRD V01.14 §1.8: (System Admin / Data Entry) create, edit and deactivate;
  * the auditor views and exports only; a driver has no access. One actor per
- * test (see CLAUDE.md on actingAs()).
+ * test (see PROJECT_NOTES.md on actingAs()).
  */
 class FacilityPolicyTest extends TestCase
 {

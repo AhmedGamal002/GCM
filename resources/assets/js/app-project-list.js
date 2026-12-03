@@ -78,7 +78,6 @@ $(function () {
     ajax: window.gcmServerSideAjax('/api/v1/projects', listParams, t.no_permission),
     columns: [
       { data: 'id' },
-      { data: 'id' },
       { data: 'code' },
       { data: 'company' },
       { data: 'name' },
@@ -98,37 +97,30 @@ $(function () {
       },
       {
         targets: 1,
-        orderable: false,
-        searchable: false,
-        checkboxes: { selectAllRender: '<input type="checkbox" class="form-check-input">' },
-        render: () => '<input type="checkbox" class="dt-checkboxes form-check-input">'
-      },
-      {
-        targets: 2,
         render: (data, type, full) => escapeHtml(full.code)
       },
       {
-        targets: 3,
+        targets: 2,
         orderable: false,
         render: (data, type, full) => escapeHtml(full.company && full.company.name)
       },
       {
-        targets: 4,
+        targets: 3,
         responsivePriority: 4,
         render: (data, type, full) => '<span class="fw-medium">' + escapeHtml(full.name) + '</span>'
       },
       {
-        targets: 5,
+        targets: 4,
         orderable: false,
-        render: (data, type, full) => escapeHtml(full.contracts_count)
+        render: (data, type, full) => (full.contracts_count == null ? '—' : escapeHtml(full.contracts_count))
       },
       {
-        targets: 6,
+        targets: 5,
         orderable: false,
         render: (data, type, full) => escapeHtml(full.users_count)
       },
       {
-        targets: 7,
+        targets: 6,
         render: function (data, type, full) {
           if (type !== 'display') return full.operational_status;
           const s = statusObj[full.operational_status] || { title: full.operational_status, class: 'bg-label-secondary' };
@@ -156,7 +148,7 @@ $(function () {
         }
       }
     ],
-    order: [[4, 'asc']],
+    order: [[3, 'asc']],
     language: {
       sLengthMenu: '_MENU_',
       search: '',

@@ -29,6 +29,9 @@ class MenuVisibilityTest extends TestCase
     {
         parent::setUp();
 
+        // the dashboard loads its own page script: these tests are about the menu, not the built assets
+        $this->withoutVite();
+
         $this->seed(RoleSeeder::class);
 
         $tenant = Tenant::create(['name' => 'GCM', 'slug' => 'gcm', 'status' => 'active']);
@@ -243,7 +246,7 @@ class MenuVisibilityTest extends TestCase
     /**
      * Services (FRD V01.14 §1.9) under Operations: everyone back-office sees
      * the two lists; only system_admin / data_entry see the two "Add" items;
-     * a driver sees nothing. One actor per test (see CLAUDE.md).
+     * a driver sees nothing. One actor per test (see PROJECT_NOTES.md).
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('servicesMenuProvider')]
     public function test_services_menu_visibility_per_role(string $role, bool $sees, bool $canAdd): void
@@ -388,12 +391,46 @@ class MenuVisibilityTest extends TestCase
             ->assertDontSee('app/project/list', false);
     }
 
-    public function test_a_driver_sees_no_section_titles_at_all(): void
+    /**
+     * Purchase Orders (FRD V01.14 §1.13): the System Admin manages them; the Auditor and a client Project Manager
+     * only view; Data Entry, the client Project Auditor, contractor users and drivers don't see the item at all.
+     */
+    public function test_purchase_orders_menu_visibility_per_role(): void
+    {
+        $company = \App\Models\Company::factory()->create();
+        $dataEntry = User::factory()->create();
+        $dataEntry->assignRole('data_entry');
+        $auditor = User::factory()->create();
+        $auditor->assignRole('auditor');
+        $driver = User::factory()->create();
+        $driver->assignRole('driver');
+        $clientManager = User::factory()->client($company, 'client_project_manager', true)->create();
+        $clientAuditor = User::factory()->client($company, 'client_project_auditor', true)->create();
+
+        $this->actingAs($this->tenantAdmin, 'web')->get('/dashboard')->assertOk()
+            ->assertSee('>Purchase Orders<', false)
+            ->assertSee('app/po/list', false)
+            ->assertSee('app/po/add', false);
+
+        foreach ([$auditor, $clientManager] as $viewer) {
+            $this->actingAs($viewer, 'web')->get('/dashboard')->assertOk()
+                ->assertSee('app/po/list', false)
+                ->assertDontSee('app/po/add', false);
+        }
+
+        foreach ([$dataEntry, $clientAuditor, $driver] as $other) {
+            $this->actingAs($other, 'web')->get('/dashboard')->assertOk()
+                ->assertDontSee('>Purchase Orders<', false)
+                ->assertDontSee('app/po/list', false);
+        }
+    }
+    /** Part 7.6 gave the driver his trips: a "Trips" item (list + add) under the one title it sits in, and nothing else. */
+    public function test_a_driver_sees_only_the_trips_section(): void
     {
         $driver = User::factory()->create();
         $driver->assignRole('driver');
 
-        $this->assertSame([], $this->headers($driver));
+        $this->assertSame(['Clients & Projects'], $this->headers($driver));
     }
 
     public function test_the_demo_scaffold_headers_never_show_without_the_demo_switch(): void

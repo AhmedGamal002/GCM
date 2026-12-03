@@ -3,6 +3,7 @@
 namespace App\Domain\Vehicles\Actions;
 
 use App\Domain\Contractors\Affiliation;
+use App\Domain\OwnerStatus\OwnerGuard;
 use App\Models\Vehicle;
 use App\Models\VehicleDocument;
 use Illuminate\Http\UploadedFile;
@@ -22,6 +23,9 @@ class CreateVehicleAction
     public function execute(array $data, array $files = []): Vehicle
     {
         return DB::transaction(function () use ($data, $files) {
+            $affiliation = Affiliation::attributes($data);
+            OwnerGuard::assertActive(contractorId: $affiliation['contractor_id']);
+
             // tenant_id is stamped by BelongsToTenant's creating hook.
             $vehicle = new Vehicle([
                 'plate_letters' => $data['plate_letters'],
@@ -30,7 +34,7 @@ class CreateVehicleAction
                 'has_embedded_container' => $data['has_embedded_container'],
                 'embedded_container_type' => $data['has_embedded_container'] ? $data['embedded_container_type'] : null,
                 'embedded_asset_capacity_category_id' => $data['has_embedded_container'] ? $data['embedded_asset_capacity_category_id'] : null,
-                ...Affiliation::attributes($data),
+                ...$affiliation,
                 'additional_data' => $data['additional_data'] ?? null,
             ]);
 

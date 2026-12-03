@@ -67,6 +67,7 @@ $(function () {
   let currentCategory = '';
   let currentStatus = '';
   let currentAffiliation = '';
+  let currentContractor = '';
   let currentDocumentsStatus = '';
 
   // Filters currently applied to the list — the table's own requests AND the
@@ -75,6 +76,7 @@ $(function () {
     category: currentCategory || undefined,
     operational_status: currentStatus || undefined,
     affiliation: currentAffiliation || undefined,
+    contractor_id: currentContractor || undefined,
     documents_status: currentDocumentsStatus || undefined
   });
 
@@ -84,7 +86,6 @@ $(function () {
     searchDelay: 500,
     ajax: window.gcmServerSideAjax('/api/v1/vehicles', listParams, t.no_permission),
     columns: [
-      { data: 'id' },
       { data: 'id' },
       // 'plate_letters' (a real sortable backend column), not 'plate' —
       // the render below still shows full.plate regardless, this only
@@ -108,35 +109,28 @@ $(function () {
       },
       {
         targets: 1,
-        orderable: false,
-        searchable: false,
-        checkboxes: { selectAllRender: '<input type="checkbox" class="form-check-input">' },
-        render: () => '<input type="checkbox" class="dt-checkboxes form-check-input">'
-      },
-      {
-        targets: 2,
         responsivePriority: 4,
         render: (data, type, full) => '<span class="fw-medium">' + escapeHtml(full.plate) + '</span>'
       },
       {
-        targets: 3,
+        targets: 2,
         orderable: false,
         render: function (data, type, full) {
           return escapeHtml((full.category && (full.category.name || full.category.slug)) || '');
         }
       },
       {
-        targets: 4,
+        targets: 3,
         orderable: false,
         render: (data, type, full) => full.trips_count || 0
       },
       {
-        targets: 5,
+        targets: 4,
         orderable: false,
         render: (data, type, full) => (full.affiliation === 'gcm' ? t.gcm || 'GCM' : escapeHtml(full.entity_name || t.contractor || full.affiliation))
       },
       {
-        targets: 6,
+        targets: 5,
         render: function (data, type, full) {
           const s = statusObj[full.operational_status] || { title: full.operational_status, class: 'bg-label-secondary' };
           return '<span class="badge ' + s.class + '">' + s.title + '</span>';
@@ -144,7 +138,7 @@ $(function () {
       },
       {
         // Valid / Need review / Expired across every document and entry permit of the vehicle.
-        targets: 7,
+        targets: 6,
         orderable: false,
         searchable: false,
         render: (data, type, full) => window.gcmExpiryTag(full.documents_status)
@@ -168,7 +162,7 @@ $(function () {
         }
       }
     ],
-    order: [[2, 'asc']],
+    order: [[1, 'asc']],
     language: {
       sLengthMenu: '_MENU_',
       search: '',
@@ -252,6 +246,25 @@ $(function () {
       });
 
       // Status filter
+      // Contractor filter (client notes): every contractor by name. A contractor's own account
+      // only lists its own rows, so it never sees this filter (nor reads the contractors list).
+      const contractorSelect = $(
+        '<select class="form-select"><option value="">' + (t.all_contractors || 'All contractors') + '</option></select>'
+      )
+        .appendTo('.vehicle_contractor')
+        .on('change', function () {
+          currentContractor = $(this).val();
+          api.draw();
+        });
+      if (!t.contractor_scoped) {
+        const loadContractors = () =>
+          window.gcmFetchAll('/api/v1/contractors', { sort_by: 'name' }).then((rows) => {
+            rows.forEach((c) => contractorSelect.append($('<option>').val(c.id).text(c.name)));
+          });
+        if (window.gcmPageLoader) window.gcmPageLoader.whenReady(loadContractors);
+        else loadContractors();
+      }
+
       const statusSelect = $(
         '<select class="form-select"><option value="">' + (t.all_statuses || 'All statuses') + '</option></select>'
       )

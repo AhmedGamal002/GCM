@@ -70,6 +70,9 @@ class AssetCapacityCategoryController extends Controller
 
         Gate::authorize('view', $category);
 
+        // Only here: one query per row would be an N+1 on the list.
+        $category->setAttribute('in_use', $category->isInUse());
+
         return AssetCapacityCategoryResource::make($category);
     }
 

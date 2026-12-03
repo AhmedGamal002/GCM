@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\SanitizedRichText;
 use App\Concerns\BelongsToTenant;
+use App\Concerns\TurnsOffWithOwner;
 use App\Concerns\VisibleToContractorAccount;
 use App\Domain\Settings\Support\ExpiryWarning;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vehicle extends Model
 {
-    use BelongsToTenant, HasFactory, VisibleToContractorAccount;
+    use BelongsToTenant, HasFactory, TurnsOffWithOwner, VisibleToContractorAccount;
 
     /**
      * tenant_id is deliberately excluded — stamped by BelongsToTenant.
@@ -69,6 +70,11 @@ class Vehicle extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(VehicleDocument::class);
+    }
+
+    public function trips(): HasMany
+    {
+        return $this->hasMany(Trip::class);
     }
 
     public function entryPermits(): HasMany

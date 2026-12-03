@@ -11,6 +11,13 @@ import './gcm-affiliation';
 import './gcm-prefix-check';
 import './expiry-bar';
 import './gcm-attachment';
+import './gcm-confirm';
+import './gcm-geo';
+import './gcm-camera';
+import './gcm-signature-pad';
+import './gcm-trip-lists';
+import './gcm-otp';
+import './gcm-notifications';
 /*
   Add custom scripts here
 */
@@ -41,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!el) return;
 
   // Platform (Super Admin) pages stay English regardless of the tenant-side
-  // session locale — see CLAUDE.md's Platform-pages-are-always-English rule.
+  // session locale — see PROJECT_NOTES.md's Platform-pages-are-always-English rule.
   const isPlatform = window.location.pathname.startsWith('/platform');
   const locale = !isPlatform && document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US';
 

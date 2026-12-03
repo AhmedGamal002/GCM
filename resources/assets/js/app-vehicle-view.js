@@ -6,6 +6,8 @@
  */
 'use strict';
 
+import { initEntityTrips } from './trip/entity-trips.js';
+
 document.addEventListener('DOMContentLoaded', function () {
   const t = window.vehicleViewTranslations || {};
   const id = window.vehicleViewId;
@@ -62,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('vv-plate').textContent = v.plate;
     document.getElementById('vv-category').textContent = (v.category && v.category.name) || '';
     document.getElementById('vv-embedded').textContent = v.has_embedded_container
-      ? `${v.embedded_container_type}${v.embedded_capacity_category ? ' — ' + v.embedded_capacity_category.name : ''}`
+      ? `${t[v.embedded_container_type] || v.embedded_container_type}${v.embedded_capacity_category ? ' — ' + v.embedded_capacity_category.name : ''}`
       : '—';
     document.getElementById('vv-affiliation').textContent = v.affiliation === 'gcm' ? t.gcm || 'GCM' : v.entity_name || t.contractor || v.affiliation;
     document.getElementById('vv-entity').textContent = v.entity_name || '';
@@ -101,6 +103,12 @@ document.addEventListener('DOMContentLoaded', function () {
     badge.className = 'badge ' + s.class;
 
     document.getElementById('vv-edit-link').href = (t.edit_url_base || '/app/vehicle/edit') + '/' + v.id;
+
+    // Trip figures of this vehicle (trips that weren't cancelled), counted by the server.
+    const stats = v.trip_stats || {};
+    document.getElementById('vv-stat-trips').textContent = stats.trips || 0;
+    document.getElementById('vv-stat-tons').textContent = Number(stats.waste_tons || 0).toLocaleString(undefined, { maximumFractionDigits: 3 });
+    document.getElementById('vv-stat-rate').textContent = Number(stats.daily_rate || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
 
     // Documents and truck entry permits — two separate sections.
     const attachmentCell = (d) => (d.has_attachment ? window.gcmViewAttachment(d.download_url) : '—');
@@ -151,6 +159,7 @@ document.addEventListener('DOMContentLoaded', function () {
     loading.classList.add('d-none');
     content.classList.remove('d-none');
     window.gcmRecalcDocTables();
+    initEntityTrips();
     if (window.gcmCanManage) document.getElementById('vehicle-status-card').classList.remove('d-none');
   }
 

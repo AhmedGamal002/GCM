@@ -63,17 +63,10 @@
           <li class="mb-2"><span class="h6">{{ __('Location (map link)') }}:</span> <span id="cv-location">—</span></li>
         </ul>
 
+        @include('_partials.location-map', ['id' => 'cv', 'title' => __('Location map')])
+
         <h5 class="pb-4 border-bottom mb-4">{{ __('Certified services') }}</h5>
         <div class="mb-6" id="cv-services"></div>
-
-        <h5 class="pb-4 border-bottom mb-4">{{ __('Contract') }}</h5>
-        <ul class="list-unstyled mb-6">
-          <li class="mb-2"><span class="h6">{{ __('Contract No.') }}:</span> <span id="cv-contract-number" dir="ltr"></span></li>
-          <li class="mb-2"><span class="h6">{{ __('Contract period') }}:</span> <span id="cv-contract-period"></span></li>
-          <li class="mb-2"><span class="h6">{{ __('Contract copy') }}:</span> <span id="cv-contract-file">—</span></li>
-          <li class="mb-2"><span class="h6">{{ __('Commercial registration No.') }}:</span> <span id="cv-cr-number" dir="ltr"></span> <span id="cv-cr-file"></span></li>
-          <li class="mb-2"><span class="h6">{{ __('Tax registration No.') }}:</span> <span id="cv-tax-number" dir="ltr"></span> <span id="cv-tax-file"></span></li>
-        </ul>
 
         <div id="cv-additional-wrapper" class="mb-6 d-none">
           <span class="h6 d-block mb-2">{{ __('Additional Data') }}:</span>
@@ -111,6 +104,20 @@
           </div>
         </div>
       @endforeach
+    </div>
+
+    {{-- Client notes: the contract part sits in its own card under the statistics. Shown once the page has loaded. --}}
+    <div class="card mb-6 d-none" id="cv-contract-card">
+      <h5 class="card-header">{{ __('Contract') }}</h5>
+      <div class="card-body">
+        <div class="row g-4">
+          <div class="col-md-6"><span class="h6">{{ __('Contract No.') }}:</span> <span id="cv-contract-number" dir="ltr"></span></div>
+          <div class="col-md-6"><span class="h6">{{ __('Contract period') }}:</span> <span id="cv-contract-period"></span></div>
+          <div class="col-md-6"><span class="h6">{{ __('Contract copy') }}:</span> <span id="cv-contract-file">—</span></div>
+          <div class="col-md-6"><span class="h6">{{ __('Commercial registration No.') }}:</span> <span id="cv-cr-number" dir="ltr"></span> <span id="cv-cr-file"></span></div>
+          <div class="col-md-6"><span class="h6">{{ __('Tax registration No.') }}:</span> <span id="cv-tax-number" dir="ltr"></span> <span id="cv-tax-file"></span></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

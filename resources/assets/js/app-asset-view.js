@@ -14,9 +14,9 @@ document.addEventListener('DOMContentLoaded', function () {
   const content = document.getElementById('asset-view-content');
 
   const query = new URLSearchParams(window.location.search);
-  if (query.get('saved') || query.get('status_updated')) {
+  if (query.get('saved') || query.get('status_updated') || query.get('removed')) {
     const box = document.getElementById('asset-view-status');
-    box.textContent = query.get('status_updated') ? t.status_updated : t.saved;
+    box.textContent = query.get('removed') ? t.removed_from_project : query.get('status_updated') ? t.status_updated : t.saved;
     box.classList.remove('d-none');
   }
 
@@ -81,6 +81,19 @@ document.addEventListener('DOMContentLoaded', function () {
       projectEl.textContent = t.no_project || 'This asset is not in any project.';
     }
 
+    // In a project: it can be taken back out, and it can't go to maintenance / be deactivated until then
+    // (client notes PH02, row 63 — the server refuses both the same way).
+    if (a.project && window.gcmCanManage) {
+      const removeBtn = document.getElementById('av-remove-project');
+      removeBtn.classList.remove('d-none');
+      removeBtn.onclick = () => removeFromProject(a);
+    }
+    const inProject = !!a.project;
+    document.getElementById('as-project-note').classList.toggle('d-none', !inProject);
+    ['ns-maintenance', 'ns-deactivated'].forEach((radioId) => {
+      document.getElementById(radioId).disabled = inProject && a.operational_status === 'active';
+    });
+
     document.getElementById('av-edit-link').href = (t.edit_url_base || '/app/asset/edit') + '/' + a.id;
 
     const compat = a.compatible_vehicle_categories || [];
@@ -97,6 +110,32 @@ document.addEventListener('DOMContentLoaded', function () {
     loading.classList.add('d-none');
     content.classList.remove('d-none');
     if (window.gcmCanManage) document.getElementById('asset-status-card').classList.remove('d-none');
+  }
+
+  function removeFromProject(a) {
+    window
+      .gcmConfirm({
+        title: t.remove_confirm_title,
+        message: (t.remove_confirm_message || '').replace(':project', a.project.name + ' (' + a.project.code + ')'),
+        confirmText: t.remove_from_project,
+        danger: true
+      })
+      .then((ok) => {
+        if (!ok) return;
+        errorBox.classList.add('d-none');
+        window.gcmBusy.start();
+        window.axios
+          .delete(`/api/v1/assets/${id}/project`)
+          .then(() => {
+            window.location.href = `${window.location.pathname}?removed=1`;
+          })
+          .catch(function (error) {
+            window.gcmBusy.stop();
+            errorBox.textContent = (error.response && error.response.data && error.response.data.message) || t.generic_error;
+            errorBox.classList.remove('d-none');
+            window.scrollTo(0, 0);
+          });
+      });
   }
 
   window.axios

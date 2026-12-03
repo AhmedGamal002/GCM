@@ -20,6 +20,8 @@
 @section('page-script')
 <script>
   window.vehicleListTranslations = {
+    all_contractors: @json(__('All contractors')),
+    contractor_scoped: @json(auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser()),
     no_permission: @json(__("You don't have permission to view this data.")),
     all_categories: @json(__('All categories')),
     all_statuses: @json(__('All statuses')),
@@ -103,18 +105,18 @@
 <div class="card">
   <div class="card-header border-bottom">
     <h5 class="card-title mb-0">{{ __('Filters') }}</h5>
-    <div class="d-flex justify-content-between align-items-center row pt-4 gap-4 gap-md-0">
-      <div class="col-md-3 vehicle_category"></div>
-      <div class="col-md-3 vehicle_status"></div>
-      <div class="col-md-3 vehicle_affiliation @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
-      <div class="col-md-3 vehicle_documents"></div>
+    <div class="row pt-4 g-4">
+      <div class="col-md-4 vehicle_category"></div>
+      <div class="col-md-4 vehicle_status"></div>
+      <div class="col-md-4 vehicle_affiliation @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
+      <div class="col-md-4 vehicle_contractor @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
+      <div class="col-md-4 vehicle_documents"></div>
     </div>
   </div>
   <div class="card-datatable table-responsive">
     <table class="datatables-vehicles table">
       <thead class="border-top">
         <tr>
-          <th></th>
           <th></th>
           <th>{{ __('Plate') }}</th>
           <th>{{ __('Category') }}</th>

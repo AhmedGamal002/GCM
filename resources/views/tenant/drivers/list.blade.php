@@ -20,6 +20,8 @@
 @section('page-script')
 <script>
   window.driverListTranslations = {
+    all_contractors: @json(__('All contractors')),
+    contractor_scoped: @json(auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser()),
     no_permission: @json(__("You don't have permission to view this data.")),
     all_statuses: @json(__('All statuses')),
     all_affiliations: @json(__('All affiliations')),
@@ -58,9 +60,9 @@
 
 <div id="driver-list-status" class="alert alert-success d-none"></div>
 
-<!-- Stats — FRD: "احصائيات توضح" (available / on trips / on vacation / deactivated) -->
+<!-- Stats — FRD: "احصائيات توضح" (available / on vacation / deactivated). The "on trips" card was dropped at the client's request (notes PH02, row 40). -->
 <div class="row g-6 mb-6">
-  <div class="col-sm-6 col-xl-3">
+  <div class="col-sm-6 col-xl-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between">
@@ -78,26 +80,7 @@
       </div>
     </div>
   </div>
-  <div class="col-sm-6 col-xl-3">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex align-items-start justify-content-between">
-          <div class="content-left">
-            <span class="text-heading">{{ __('On Trips') }}</span>
-            <div class="d-flex align-items-center my-1">
-              <h4 class="mb-0 me-2" id="dl-stat-on-trips">0</h4>
-            </div>
-            {{-- Trips module doesn't exist yet (Week 7) — always 0 until then. --}}
-            <small class="mb-0">{{ __('Total Drivers On Trips') }}</small>
-          </div>
-          <div class="avatar">
-            <span class="avatar-initial rounded bg-label-info"><i class="ti ti-route ti-26px"></i></span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col-sm-6 col-xl-3">
+  <div class="col-sm-6 col-xl-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between">
@@ -115,7 +98,7 @@
       </div>
     </div>
   </div>
-  <div class="col-sm-6 col-xl-3">
+  <div class="col-sm-6 col-xl-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between">
@@ -139,17 +122,17 @@
 <div class="card">
   <div class="card-header border-bottom">
     <h5 class="card-title mb-0">{{ __('Filters') }}</h5>
-    <div class="d-flex justify-content-between align-items-center row pt-4 gap-4 gap-md-0">
-      <div class="col-md-4 driver_affiliation @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
-      <div class="col-md-4 driver_status"></div>
-      <div class="col-md-4 driver_documents"></div>
+    <div class="row pt-4 g-4">
+      <div class="col-md-3 driver_affiliation @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
+      <div class="col-md-3 driver_contractor @if((auth()->user() instanceof \App\Models\User && auth()->user()->isContractorUser())) d-none @endif"></div>
+      <div class="col-md-3 driver_status"></div>
+      <div class="col-md-3 driver_documents"></div>
     </div>
   </div>
   <div class="card-datatable table-responsive">
     <table class="datatables-drivers table">
       <thead class="border-top">
         <tr>
-          <th></th>
           <th></th>
           <th>{{ __('ID') }}</th>
           <th>{{ __('Driver Name') }}</th>

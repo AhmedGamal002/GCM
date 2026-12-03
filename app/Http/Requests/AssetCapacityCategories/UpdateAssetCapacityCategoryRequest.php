@@ -5,12 +5,13 @@ namespace App\Http\Requests\AssetCapacityCategories;
 use App\Models\AssetCapacityCategory;
 use App\Http\Requests\Concerns\NormalizesRichTextInput;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
- * FRD §1.7.2 edit page: only the name is editable per the FRD; the client
- * also asked for the additional data (plain notes) to stay editable.
- * `applies_to` and the capacities are permanently locked after creation.
- * Anything else in the payload is ignored (not in the validated set).
+ * Edit a capacity. The name and the additional data are always editable;
+ * `applies_to` and the capacities only until the capacity is used (client
+ * notes PH02, row 52) — UpdateAssetCapacityCategoryAction decides that under
+ * a lock. Each is optional: what isn't sent stays as it is.
  */
 class UpdateAssetCapacityCategoryRequest extends FormRequest
 {
@@ -39,6 +40,9 @@ class UpdateAssetCapacityCategoryRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'applies_to' => ['sometimes', 'required', Rule::in(['container', 'tank', 'both'])],
+            'capacity_cbm' => ['sometimes', 'required', 'numeric', 'gt:0'],
+            'capacity_ton' => ['sometimes', 'required', 'numeric', 'gt:0'],
             'additional_data' => ['nullable', 'string'],
         ];
     }

@@ -1,6 +1,6 @@
 /**
  * Edit asset capacity category — thin entry over the shared engine.
- * Only the name and the additional data are editable (FRD §1.7.2 says name only; the client kept the notes open).
+ * Everything is editable until the capacity is used in a trip, then the name and the additional data only.
  */
 'use strict';
 

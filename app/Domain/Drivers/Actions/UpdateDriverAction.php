@@ -3,6 +3,7 @@
 namespace App\Domain\Drivers\Actions;
 
 use App\Domain\Contractors\Affiliation;
+use App\Domain\OwnerStatus\OwnerGuard;
 use App\Models\Driver;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,10 @@ class UpdateDriverAction
             // the account (users) and on the driver profile (drivers) — kept in step.
             $affiliation = array_key_exists('affiliation', $data) ? Affiliation::attributes($data) : null;
             if ($affiliation) {
+                if ($affiliation['contractor_id'] !== $user->contractor_id) {
+                    OwnerGuard::assertActive(contractorId: $affiliation['contractor_id']);
+                }
+
                 $user->affiliation = $affiliation['affiliation'];
                 $user->contractor_id = $affiliation['contractor_id'];
             }

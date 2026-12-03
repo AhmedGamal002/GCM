@@ -44,11 +44,12 @@ $(function () {
       document.getElementById('dl-stat-available').textContent = s.available;
       document.getElementById('dl-stat-vacation').textContent = s.on_vacation;
       document.getElementById('dl-stat-deactivated').textContent = s.deactivated;
-      // "On Trips" stays 0 — no Trips module yet (Week 7).
+      // (No "On Trips" card — dropped at the client's request; the API still returns on_trips.)
     })
     .catch(() => {});
 
   let currentAffiliation = '';
+  let currentContractor = '';
   let currentStatus = '';
   let currentDocumentsStatus = '';
 
@@ -56,6 +57,7 @@ $(function () {
   // Excel/PDF export read this, so an export always matches what is on screen.
   const listParams = () => ({
     affiliation: currentAffiliation || undefined,
+    contractor_id: currentContractor || undefined,
     status: currentStatus || undefined,
     documents_status: currentDocumentsStatus || undefined
   });
@@ -66,7 +68,6 @@ $(function () {
     searchDelay: 500,
     ajax: window.gcmServerSideAjax('/api/v1/drivers', listParams, t.no_permission),
     columns: [
-      { data: 'id' },
       { data: 'id' },
       { data: 'code' },
       { data: 'name' },
@@ -85,14 +86,7 @@ $(function () {
         render: () => ''
       },
       {
-        targets: 1,
-        orderable: false,
-        searchable: false,
-        checkboxes: { selectAllRender: '<input type="checkbox" class="form-check-input">' },
-        render: () => '<input type="checkbox" class="dt-checkboxes form-check-input">'
-      },
-      {
-        targets: 3,
+        targets: 2,
         responsivePriority: 4,
         render: function (data, type, full) {
           const initials = (full.name.match(/\b\w/g) || []).slice(0, 2).join('').toUpperCase();
@@ -111,12 +105,12 @@ $(function () {
         }
       },
       {
-        targets: 4,
+        targets: 3,
         orderable: false,
         render: (data, type, full) => (full.affiliation === 'gcm' ? 'GCM' : escapeHtml(full.entity_name || full.affiliation))
       },
       {
-        targets: 5,
+        targets: 4,
         render: function (data, type, full) {
           const status = statusObj[full.status] || { title: full.status, class: 'bg-label-secondary' };
           return '<span class="badge ' + status.class + '">' + status.title + '</span>';
@@ -124,7 +118,7 @@ $(function () {
       },
       {
         // Valid / Need review / Expired across the four documents and every entry permit.
-        targets: 6,
+        targets: 5,
         orderable: false,
         searchable: false,
         render: (data, type, full) => window.gcmExpiryTag(full.documents_status)
@@ -148,7 +142,7 @@ $(function () {
         }
       }
     ],
-    order: [[3, 'asc']],
+    order: [[2, 'asc']],
     language: {
       sLengthMenu: '_MENU_',
       search: '',
@@ -231,6 +225,25 @@ $(function () {
       });
 
       // Availability filter — FRD: "توفر السائق"
+      // Contractor filter (client notes): every contractor by name. A contractor's own account
+      // only lists its own rows, so it never sees this filter (nor reads the contractors list).
+      const contractorSelect = $(
+        '<select class="form-select"><option value="">' + (t.all_contractors || 'All contractors') + '</option></select>'
+      )
+        .appendTo('.driver_contractor')
+        .on('change', function () {
+          currentContractor = $(this).val();
+          api.draw();
+        });
+      if (!t.contractor_scoped) {
+        const loadContractors = () =>
+          window.gcmFetchAll('/api/v1/contractors', { sort_by: 'name' }).then((rows) => {
+            rows.forEach((c) => contractorSelect.append($('<option>').val(c.id).text(c.name)));
+          });
+        if (window.gcmPageLoader) window.gcmPageLoader.whenReady(loadContractors);
+        else loadContractors();
+      }
+
       const statusSelect = $(
         '<select class="form-select"><option value="">' + (t.all_statuses || 'All statuses') + '</option></select>'
       )

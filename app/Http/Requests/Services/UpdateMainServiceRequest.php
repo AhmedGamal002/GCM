@@ -8,12 +8,12 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * FRD V01.14 §1.9.1 edit page: "أسم الخدمة والبيانات الاختيارية" — the name
- * and the additional data, nothing else (UpdateMainServiceAction refuses
- * any edit once a PO includes the service). The type of service and the
- * supported vehicle categories are fixed at creation: they are not in the
- * validated set, so a payload carrying them is simply ignored.
- * operational_status changes only through the status endpoint.
+ * Edit a main service (FRD V01.14 §1.9.1, client notes PH02 row 67): the
+ * name, the additional data and the supported vehicle categories — always;
+ * the type of service — until the service is used, which
+ * UpdateMainServiceAction decides under a lock. Each is optional: what
+ * isn't sent stays as it is. operational_status changes only through the
+ * status endpoint.
  *
  * Not route-model-bound (`{service}` is a raw id, see MainServiceController).
  */
@@ -49,6 +49,9 @@ class UpdateMainServiceRequest extends FormRequest
                 'required', 'string', 'max:255',
                 Rule::unique('main_services', 'name')->where('tenant_id', $tenantId)->ignore($this->target()->id),
             ],
+            'service_type' => ['sometimes', 'required', Rule::in(MainService::TYPES)],
+            'vehicle_category_ids' => ['sometimes', 'required', 'array', 'min:1'],
+            'vehicle_category_ids.*' => ['integer', 'distinct', Rule::exists('vehicle_categories', 'id')->where('tenant_id', $tenantId)],
             'additional_data' => ['nullable', 'string'],
         ];
     }

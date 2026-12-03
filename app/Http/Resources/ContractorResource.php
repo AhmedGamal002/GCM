@@ -57,6 +57,8 @@ class ContractorResource extends JsonResource
             ] : null),
 
             'operational_status' => $this->operational_status,
+            // What a status change would turn off / bring back (OwnerCascade) — the show and status endpoints only.
+            'status_impact' => $this->when(isset($this->status_impact), fn () => $this->status_impact),
             'additional_data' => $this->additional_data,
 
             // The resources the contractor supplies — from withCount() in the controller.

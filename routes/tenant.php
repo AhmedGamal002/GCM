@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\Assets\AssetListController;
 use App\Http\Controllers\Web\Assets\AssetProjectController;
 use App\Http\Controllers\Web\Companies\CompanyAccountController;
 use App\Http\Controllers\Web\Companies\CompanyAddController;
+use App\Http\Controllers\Web\Companies\CompanyImportPageController;
 use App\Http\Controllers\Web\Companies\CompanyListController;
 use App\Http\Controllers\Web\Contractors\ContractorAccountController;
 use App\Http\Controllers\Web\Contractors\ContractorAddController;
@@ -23,6 +24,13 @@ use App\Http\Controllers\Web\Profile\AccountSettingsController;
 use App\Http\Controllers\Web\Projects\ProjectAccountController;
 use App\Http\Controllers\Web\Projects\ProjectAddController;
 use App\Http\Controllers\Web\Projects\ProjectListController;
+use App\Http\Controllers\Web\PurchaseOrders\PurchaseOrderAccountController;
+use App\Http\Controllers\Web\PurchaseOrders\PurchaseOrderAddController;
+use App\Http\Controllers\Web\PurchaseOrders\PurchaseOrderListController;
+use App\Http\Controllers\Web\Trips\ClientTripController;
+use App\Http\Controllers\Web\Trips\ContractorTripPageController;
+use App\Http\Controllers\Web\Trips\DriverTripPageController;
+use App\Http\Controllers\Web\Trips\TripPageController;
 use App\Http\Controllers\Web\Services\MainServicePageController;
 use App\Http\Controllers\Web\Services\SubServicePageController;
 use App\Http\Controllers\Web\Users\ClientUserController;
@@ -89,6 +97,11 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('/app/vehicle/view/{vehicle}', [VehicleAccountController::class, 'view'])->whereNumber('vehicle')->name('app-vehicle-view');
     Route::get('/app/vehicle/edit/{vehicle}', [VehicleAccountController::class, 'edit'])->whereNumber('vehicle')->middleware('can:create,App\\Models\\Vehicle')->name('app-vehicle-edit');
 
+    // Try-out page for the browser components (location / camera / signature pad): off unless SHOW_COMPONENT_DEMOS, never in production.
+    if (config('custom.custom.showComponentDemos') && ! app()->isProduction()) {
+        Route::get('/app/dev/components', [\App\Http\Controllers\Web\Dev\ComponentDemoController::class, 'index'])->middleware('can:viewAny,App\\Models\\TenantSetting')->name('app-dev-components');
+    }
+
     // General settings (system_admin only) — document-expiry warning days.
     Route::get('/app/settings', [\App\Http\Controllers\Web\Settings\SettingsController::class, 'index'])->middleware('can:viewAny,App\\Models\\TenantSetting')->name('app-settings');
 
@@ -128,6 +141,8 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     // Client companies — {company} kept as a raw numeric id (see CompanyController's docblock).
     Route::get('/app/company/list', [CompanyListController::class, 'index'])->name('app-company-list');
     Route::get('/app/company/add', [CompanyAddController::class, 'index'])->middleware('can:create,App\\Models\\Company')->name('app-company-add');
+    // Under /add so the view-only and on-vacation locks that match add pages cover it too.
+    Route::get('/app/company/add/bulk', [CompanyImportPageController::class, 'index'])->middleware('can:create,App\\Models\\Company')->name('app-company-import');
     Route::get('/app/company/view/{company}', [CompanyAccountController::class, 'view'])->whereNumber('company')->name('app-company-view');
     Route::get('/app/company/edit/{company}', [CompanyAccountController::class, 'edit'])->whereNumber('company')->middleware('can:create,App\\Models\\Company')->name('app-company-edit');
 
@@ -142,6 +157,42 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('/app/project/add', [ProjectAddController::class, 'index'])->middleware('can:create,App\\Models\\Project')->name('app-project-add');
     Route::get('/app/project/view/{project}', [ProjectAccountController::class, 'view'])->whereNumber('project')->name('app-project-view');
     Route::get('/app/project/edit/{project}', [ProjectAccountController::class, 'edit'])->whereNumber('project')->middleware('can:create,App\\Models\\Project')->name('app-project-edit');
+
+    // ── Phase 3 · 6.3 purchase orders (FRD V01.14 §1.13) ──
+    // {purchaseOrder} is a raw numeric id (see ProjectController's docblock). The FRD gives Data Entry, the client
+    // Project Auditor, contractor users and drivers no access to POs at all, so even the read pages carry
+    // `can:viewAny` (System Admin, Auditor, client Project Manager) and add / edit `can:create` (System Admin only).
+    Route::get('/app/po/list', [PurchaseOrderListController::class, 'index'])->middleware('can:viewAny,App\Models\PurchaseOrder')->name('app-po-list');
+    Route::get('/app/po/add', [PurchaseOrderAddController::class, 'index'])->middleware('can:create,App\Models\PurchaseOrder')->name('app-po-add');
+    Route::get('/app/po/view/{purchaseOrder}', [PurchaseOrderAccountController::class, 'view'])->whereNumber('purchaseOrder')->middleware('can:viewAny,App\Models\PurchaseOrder')->name('app-po-view');
+    Route::get('/app/po/edit/{purchaseOrder}', [PurchaseOrderAccountController::class, 'edit'])->whereNumber('purchaseOrder')->middleware('can:create,App\Models\PurchaseOrder')->name('app-po-edit');
+
+    // ── Phase 3 · 7.5 the client's trips (FRD V01.14 §1.14 "مراجعة العميل للرحلات") ──
+    // The client's project manager / auditor only (the controller checks); a trip of a project they don't see is a 404.
+    // GCM's trips (part 7.4): System Admin / Data Entry manage, the Auditor views. The client's pages are /app/client-trip/*.
+    Route::get('/app/trip/list', [TripPageController::class, 'list'])->name('app-trip-list');
+    Route::get('/app/trip/add', [TripPageController::class, 'add'])->middleware('can:create,App\Models\Trip')->name('app-trip-add');
+    Route::get('/app/trip/view/{trip}', [TripPageController::class, 'view'])->whereNumber('trip')->name('app-trip-view');
+    Route::get('/app/trip/edit/{trip}', [TripPageController::class, 'edit'])->whereNumber('trip')->middleware('can:create,App\Models\Trip')->name('app-trip-edit');
+
+    // The driver's trips (part 7.6): his table, the create form, the details. GCM's are /app/trip/*, the client's /app/client-trip/*.
+    Route::get('/app/driver-trip/list', [DriverTripPageController::class, 'list'])->name('app-driver-trip-list');
+    Route::get('/app/driver-trip/add', [DriverTripPageController::class, 'add'])->middleware('can:createAsDriver,App\Models\Trip')->name('app-driver-trip-add');
+    Route::get('/app/driver-trip/view/{trip}', [DriverTripPageController::class, 'view'])->whereNumber('trip')->name('app-driver-trip-view');
+
+    // The reports page (part 8.4): staff + the client's accounts (the controller checks ReportAccess).
+    Route::get('/app/reports', [\App\Http\Controllers\Web\Reports\ReportPageController::class, 'index'])->name('app-reports');
+
+    // The notifications page (part 8.2): every signed-in tenant user reads their own (the controller is a shell).
+    Route::get('/app/notifications', [\App\Http\Controllers\Web\Notifications\NotificationPageController::class, 'index'])->name('app-notifications');
+
+    // The contractor user's trips (part 7.7): view + export of the trips of his drivers and vehicles (the controller checks the role).
+    Route::get('/app/contractor-trip/list', [ContractorTripPageController::class, 'list'])->name('app-contractor-trip-list');
+    Route::get('/app/contractor-trip/view/{trip}', [ContractorTripPageController::class, 'view'])->whereNumber('trip')->name('app-contractor-trip-view');
+
+    Route::get('/app/client-trip/list', [ClientTripController::class, 'list'])->name('app-client-trip-list');
+    Route::get('/app/client-trip/view/{trip}', [ClientTripController::class, 'view'])->whereNumber('trip')->name('app-client-trip-view');
+    Route::get('/app/client-trip/review/{trip}', [ClientTripController::class, 'review'])->whereNumber('trip')->name('app-client-trip-review');
 
     // Profile (any authenticated tenant user) — one page, two cards
     // (photo + password change). Used to be two tabs/pages; merged per the

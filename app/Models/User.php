@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Casts\SanitizedRichText;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Concerns\BelongsToTenant;
+use App\Concerns\TurnsOffWithOwner;
+use App\Domain\Settings\Mail\MailTenant;
 use App\Domain\Users\Actions\RevokeUserSessions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,7 +20,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-  use BelongsToTenant, HasApiTokens, HasFactory, HasRoles, Notifiable;
+  use BelongsToTenant, HasApiTokens, HasFactory, HasRoles, Notifiable, TurnsOffWithOwner;
 
   /** FRD §1.4 — the two roles that belong to a client company. */
   public const CLIENT_ROLES = ['client_project_manager', 'client_project_auditor'];
@@ -102,6 +104,15 @@ class User extends Authenticatable
         RevokeUserSessions::execute($user);
       }
     });
+  }
+
+  /**
+   * The "forgot password" link: asked for by somebody who isn't signed in, so no tenant is bound — it goes out with
+   * the mail settings of the account's own tenant.
+   */
+  public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+  {
+    app(MailTenant::class)->run((int) $this->tenant_id, fn () => parent::sendPasswordResetNotification($token));
   }
 
   public function driver(): HasOne
@@ -192,6 +203,15 @@ class User extends Authenticatable
   }
 
   /**
+   * The account's role as people read it, in the interface's language ("مدير النظام", "Contractor User") — never the
+   * raw role name (`contractor_user`), which used to show on the dashboard and in the account menu.
+   */
+  public function roleLabel(): string
+  {
+    return \App\Support\PdfLabels::of($this->getRoleNames()->first());
+  }
+
+  /**
    * Accounts that carry a signature and an operational stamp (both optional):
    * a client company's accounts (FRD §1.4) and — by the client's request, not
    * the FRD — GCM's own staff (system admin / data entry / auditor). Drivers
@@ -221,6 +241,30 @@ class User extends Authenticatable
   }
 
   /**
+   * The users list's "Projects" cell (screen and export): a client account's "All projects" or its specific ones;
+   * empty for every other account. Reads the eager-loaded `projects` (UserController::filteredQuery).
+   *
+   * @return list<string>
+   */
+  public function projectsForList(): array
+  {
+    if ($this->company_id === null) {
+      return [];
+    }
+
+    return $this->all_projects ? [__('All projects')] : $this->projects->pluck('name')->values()->all();
+  }
+
+  /**
+   * Whether the user edits their OWN name and email on the profile page (client requests: the System Admin, then the
+   * Data Entry too — client notes PH02, row 78). Every other role's stay admin-managed.
+   */
+  public function canEditOwnIdentity(): bool
+  {
+    return $this->hasAnyRole(['system_admin', 'data_entry']);
+  }
+
+  /**
    * Every role changes its OWN password from the profile page (the
    * "Security" tab; current password required).
    *
@@ -233,7 +277,7 @@ class User extends Authenticatable
    * password as well, so all GCM roles can — an admin can still set
    * someone else's password from that user's edit page.
    *
-   * Name and email stay read-only on the profile page for every role.
+   * Name and email stay read-only on the profile page for every role except the System Admin (client request).
    */
   public function canChangeOwnPassword(): bool
   {

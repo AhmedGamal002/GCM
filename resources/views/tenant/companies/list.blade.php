@@ -27,6 +27,9 @@
     edit: @json(__('Edit')),
     actions: @json(__('Actions')),
     add_company: @json(__('Add Client Company')),
+    add_one: @json(__('Single company')),
+    add_from_file: @json(__('From a file')),
+    import_url: @json(route('app-company-import')),
     search_company: @json(__('Search Client Company')),
     no_companies_found: @json(__('No client companies found.')),
     no_permission: @json(__("You don't have permission to view this data.")),
@@ -63,7 +66,6 @@
     <table class="datatables-companies table">
       <thead class="border-top">
         <tr>
-          <th></th>
           <th></th>
           <th>{{ __('ID') }}</th>
           <th>{{ __('Company') }}</th>

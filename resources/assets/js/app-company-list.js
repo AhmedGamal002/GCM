@@ -45,7 +45,6 @@ $(function () {
     ajax: window.gcmServerSideAjax('/api/v1/companies', listParams, t.no_permission),
     columns: [
       { data: 'id' },
-      { data: 'id' },
       { data: 'code' },
       { data: 'name' },
       { data: 'representative' },
@@ -65,37 +64,30 @@ $(function () {
       },
       {
         targets: 1,
-        orderable: false,
-        searchable: false,
-        checkboxes: { selectAllRender: '<input type="checkbox" class="form-check-input">' },
-        render: () => '<input type="checkbox" class="dt-checkboxes form-check-input">'
-      },
-      {
-        targets: 2,
         render: (data, type, full) => escapeHtml(full.code)
       },
       {
-        targets: 3,
+        targets: 2,
         responsivePriority: 4,
         render: (data, type, full) => '<span class="fw-medium">' + escapeHtml(full.name) + '</span>'
       },
       {
-        targets: 4,
+        targets: 3,
         orderable: false,
         render: (data, type, full) => (full.representative ? escapeHtml(full.representative.name) : '—')
       },
       {
-        targets: 5,
+        targets: 4,
         orderable: false,
         render: (data, type, full) => escapeHtml(full.projects_count)
       },
       {
-        targets: 6,
+        targets: 5,
         orderable: false,
         render: (data, type, full) => escapeHtml(full.users_count)
       },
       {
-        targets: 7,
+        targets: 6,
         render: function (data, type, full) {
           if (type !== 'display') return full.operational_status;
           const s = statusObj[full.operational_status] || { title: full.operational_status, class: 'bg-label-secondary' };
@@ -121,7 +113,7 @@ $(function () {
         }
       }
     ],
-    order: [[3, 'asc']],
+    order: [[2, 'asc']],
     language: {
       sLengthMenu: '_MENU_',
       search: '',
@@ -162,9 +154,22 @@ $(function () {
         ]
       },
       {
+        // one company through the form, or many from an Excel sheet
+        extend: 'collection',
+        className: 'add-new btn btn-primary dropdown-toggle waves-effect waves-light',
         text: '<i class="ti ti-plus me-0 me-sm-1 ti-xs"></i><span class="d-none d-sm-inline-block">' + (t.add_company || 'Add Client Company') + '</span>',
-        className: 'add-new btn btn-primary waves-effect waves-light',
-        action: () => window.location.assign(t.add_company_url || '/app/company/add')
+        buttons: [
+          {
+            text: '<i class="ti ti-building me-2"></i>' + (t.add_one || 'Single company'),
+            className: 'dropdown-item',
+            action: () => window.location.assign(t.add_company_url || '/app/company/add')
+          },
+          {
+            text: '<i class="ti ti-file-spreadsheet me-2"></i>' + (t.add_from_file || 'From a file'),
+            className: 'dropdown-item',
+            action: () => window.location.assign(t.import_url || '/app/company/add/bulk')
+          }
+        ]
       }
     ],
     responsive: {
