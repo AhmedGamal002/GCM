@@ -22,7 +22,7 @@ Schedule::command('notifications:check-purchase-orders')->dailyAt('01:00');
 // queue is empty or after `reports.worker_seconds`; a long merge keeps the lock so two never overlap (DEPLOYMENT.md).
 Schedule::command('queue:work', [
     '--queue' => 'reports,default',
-    '--stop-when-empty' => true,
+    '--stop-when-empty',
     '--max-time' => (int) config('reports.worker_seconds', 50),
     '--timeout' => 900,
     '--tries' => 1,
