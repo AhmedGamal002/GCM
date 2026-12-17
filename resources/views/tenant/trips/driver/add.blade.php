@@ -53,6 +53,11 @@
           <label class="form-label" for="df-project_id">{{ __('Project') }}</label>
           <select id="df-project_id" name="project_id" class="form-select" data-placeholder="{{ __('Select a project') }}" required><option value=""></option></select>
         </div>
+        {{-- PH03 row 13: the driver is the account that creates the trip — shown, never an input (the server takes it from the account). --}}
+        <div class="col-12">
+          <label class="form-label">{{ __('Driver') }}</label>
+          <div class="form-control-plaintext" id="df-driver_name">{{ auth()->user()->name }}</div>
+        </div>
         <div class="col-md-6" data-field="vehicle_id">
           <label class="form-label" for="df-vehicle_id">{{ __('Vehicle') }}</label>
           <select id="df-vehicle_id" name="vehicle_id" class="form-select" data-placeholder="{{ __('Select a vehicle') }}" required><option value=""></option></select>

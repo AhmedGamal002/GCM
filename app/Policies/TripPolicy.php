@@ -42,7 +42,7 @@ class TripPolicy
 
     public function viewAny(User $actor): bool
     {
-        // Part 7.7: the contractor user too — only the trips of his drivers and vehicles (Trip::scopeVisibleTo, ج19).
+        // Part 7.7: the contractor user too — only the trips of his drivers, vehicles and containers (Trip::scopeVisibleTo, ج19 as revised).
         return $actor->hasAnyRole([...Trip::STAFF_VIEW_ROLES, ...User::CLIENT_ROLES, 'driver', 'contractor_user']);
     }
 

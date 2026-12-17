@@ -268,6 +268,8 @@ Route::prefix('v1')->group(function () {
         // contractor user: the delivery note), and the combined PDF for GCM staff (an /export: vacation and rate limit).
         Route::get('/trips/{trip}/documents/export', [TripDocumentController::class, 'export'])->whereNumber('trip');
         Route::get('/trips/{trip}/documents/{kind}', [TripDocumentController::class, 'show'])->whereNumber('trip')->where('kind', 'delivery-note|waste-manifest');
+        // Before the trip is completed: the same documents as a layout preview — the trip's data, no numbers, names, signatures or stamps.
+        Route::get('/trips/{trip}/documents/{kind}/preview', [TripDocumentController::class, 'preview'])->whereNumber('trip')->where('kind', 'delivery-note|waste-manifest');
 
         // ── Phase 3 · 7.6 the driver's trips (FRD V01.14 §1.14 "from the driver's point of view") ──
         // The driver lists and opens his own trips through /trips (Trip::scopeVisibleTo); these two are what only he does.
@@ -290,7 +292,11 @@ Route::prefix('v1')->group(function () {
             Route::get('/returning-assets', 'returningAssets');
             Route::get('/facilities', 'facilities');
             Route::get('/client-approvers', 'clientApprovers');
+            Route::get('/client-signature', 'clientSignature');
             Route::get('/gcm-approvers', 'gcmApprovers');
+            // PH03 row 15: the chosen person's saved signature and stamp, only while he is a choice of the form (TripSigners).
+            Route::get('/gcm-signature', 'gcmSignature');
+            Route::get('/{side}-signature/{type}', 'signatureImage')->where(['side' => 'client|gcm', 'type' => 'signature|stamp'])->name('api.trips.options.signature-image');
         });
 
         // ── Phase 3 · 6.2 purchase orders (FRD V01.14 §1.13) ──

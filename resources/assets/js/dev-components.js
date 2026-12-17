@@ -97,7 +97,8 @@ window.demoTripLists = window.gcmTripFormLists({
   selects: tripSelects,
   onChange: (field, item) => say(field + ' → ' + (item ? item.id : 'cleared')),
   onCapacity: (data) => say('capacity → ' + (data && data.capacity ? data.capacity.name + ' (' + data.source + ')' : 'none')),
-  onPurchaseOrders: (response) => say('purchase orders → ' + response.data.length + ' (default ' + response.meta.default_purchase_order_id + ')'),
+  onPurchaseOrders: (response) =>
+    say(response ? 'purchase orders → ' + response.data.length + ' (default ' + response.meta.default_purchase_order_id + ')' : 'purchase orders → no project'),
   onError: (field, error) => say('ERROR ' + field + ': ' + ((error && error.response && error.response.data && error.response.data.message) || error.message || error))
 });
 

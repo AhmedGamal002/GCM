@@ -51,7 +51,8 @@ class SendMonthlyReportReminders extends Command
 
                 try {
                     Mail::to($manager->email)->send(
-                        (new MonthlyReportReminderMail($manager, $month->format('F Y'), $trips, $url))->locale(config('app.locale'))
+                        // The month in the e-mail's own language ("نوفمبر 2026" in an Arabic one).
+                        (new MonthlyReportReminderMail($manager, $month->copy()->locale(config('app.locale'))->translatedFormat('F Y'), $trips, $url))->locale(config('app.locale'))
                     );
                     $sent++;
                 } catch (Throwable $e) {

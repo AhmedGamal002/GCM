@@ -20,9 +20,10 @@ use App\Models\User;
  * From "approved by the client" (the usual path), and also straight from
  * "awaiting the client's approval": the FRD lets GCM "approve the trip
  * without the client's consent" (and decision ج6 relies on it when no client
- * account can act). Without the client the trip has no client signature, so
- * staff upload it (د4). Either way the completing staff member signs (د5)
- * and the completion requirements apply (CompleteTrip). OTP on the route (7.3).
+ * account can act). Without the client the trip has no client signature: the
+ * chosen client representative's saved one, or one staff upload (د4). Either
+ * way GCM's chosen representative signs (د5 as revised by PH03 row 15) and
+ * the completion requirements apply (CompleteTrip). OTP on the route (7.3).
  */
 class FinalApproveTripAction
 {

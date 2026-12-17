@@ -14,13 +14,24 @@ use Illuminate\Validation\ValidationException;
  *  - the client's (decision د6): taken when a client account approves —
  *    its saved signature, or one drawn at that moment (saved to the account
  *    too only if it asks), and the stamp of THAT account (empty if none);
- *  - the client's when the trip completes without them (decision د4): GCM
- *    staff upload an image of the client's signature (and optionally the
- *    stamp, with the signer's name) at the completing step — a snapshot on
+ *  - the client's when the trip completes without them (decision د4, as
+ *    revised by PH03 rows 18 and 15): the saved signature and stamp of the
+ *    client's CHOSEN representative (`client_approver_id`; with nobody
+ *    chosen, the project's representative), unless GCM staff upload an
+ *    image of the signature (and optionally of the stamp) at the completing
+ *    step — required when that person has no saved signature. A snapshot on
  *    the trip, never put on any client account;
- *  - GCM's representative (decision د5): whoever completes the trip signs —
- *    saved signature or drawn now ("keep it on my profile" optional), with
- *    their own stamp if they have one.
+ *  - GCM's representative (decision د5, as revised by PH03 row 15): the
+ *    CHOSEN one (`gcm_approver_id`; with nobody chosen, whoever completes
+ *    the trip) — their saved signature, or one drawn / uploaded now, with
+ *    their saved stamp or one uploaded now. "Keep it on my profile" only
+ *    ever writes to the acting user's own account, so it counts only when
+ *    they are the one signing.
+ *
+ * Who the two people are is TripSigners. `gcm_signer_id` keeps whose
+ * signature it is (the documents print their name and phone) and
+ * `completed_by` who really completed the trip; the history gets its own
+ * row whenever the two differ.
  *
  * Everything is copied into the trip's own files (TripFiles), so later
  * changes on an account don't touch an approved trip.
@@ -49,35 +60,93 @@ final class TripSignatures
     }
 
     /**
-     * The completing step (final approval, rejecting the objection, creating a completed trip):
-     * the client's signature uploaded by staff when the trip has none (د4), then GCM's representative's (د5).
+     * The completing step (final approval, rejecting the objection, creating a completed trip): the client's
+     * signature when the trip has none — one the client gave by approving is never replaced —, then GCM's
+     * representative's.
      *
      * @param  array{client_signature?: ?UploadedFile, client_stamp?: ?UploadedFile, client_signer_name?: ?string,
-     *               gcm_signature?: ?UploadedFile, use_saved_gcm_signature?: bool, save_gcm_signature?: bool}  $input
+     *               gcm_signature?: ?UploadedFile, gcm_stamp?: ?UploadedFile, use_saved_gcm_signature?: bool, save_gcm_signature?: bool}  $input
      */
     public static function forCompletion(Trip $trip, User $staff, array $input, TripFiles $files): void
     {
-        if (! $trip->hasClientSignature() && ! empty($input['client_signature'])) {
-            $files->put($trip, 'client_signature_path', $input['client_signature'], 'client_signature');
-
-            if (! empty($input['client_stamp'])) {
-                $files->put($trip, 'client_stamp_path', $input['client_stamp'], 'client_stamp');
-            }
-
-            $trip->client_signer_name = self::cleanName($input['client_signer_name'] ?? null);
-            $trip->save();
-
-            TripHistory::record($trip, TripEvent::CLIENT_SIGNATURE_UPLOADED, $staff, [
-                'reason' => $trip->client_signer_name,
-            ]);
+        if (! $trip->hasClientSignature()) {
+            self::forClient($trip, $staff, $input, $files);
         }
 
-        self::signerSignature($trip, $staff, $input['gcm_signature'] ?? null, (bool) ($input['use_saved_gcm_signature'] ?? false), (bool) ($input['save_gcm_signature'] ?? false), 'gcm_signature_path', 'gcm_signature', $files);
-        self::copyStamp($trip, $staff, 'gcm_stamp_path', $files);
+        self::forGcm($trip, $staff, $input, $files);
     }
 
-    /** The signer's signature: their saved one, or the drawn upload (kept on their profile too when asked). */
-    private static function signerSignature(Trip $trip, User $signer, ?UploadedFile $drawn, bool $useSaved, bool $saveToProfile, string $column, string $field, TripFiles $files): void
+    private static function forClient(Trip $trip, User $staff, array $input, TripFiles $files): void
+    {
+        $project = $trip->project()->first();
+        $chosen = TripSigners::chosenClient($trip);
+        $upload = $input['client_signature'] ?? null;
+        $stamp = $input['client_stamp'] ?? null;
+
+        if ($upload !== null) {
+            $files->put($trip, 'client_signature_path', $upload, 'client_signature');
+
+            // A typed name says the image is someone else's (a person with no account): the chosen one's stamp stays out.
+            $typed = self::cleanName($input['client_signer_name'] ?? null);
+
+            if ($stamp !== null) {
+                $files->put($trip, 'client_stamp_path', $stamp, 'client_stamp');
+            } elseif ($typed === null && $chosen !== null && TripSigners::clientImagesUsable($chosen, $project)) {
+                self::copyStamp($trip, $chosen, 'client_stamp_path', $files);
+            }
+
+            $trip->client_signer_name = $typed ?? $chosen?->name;
+            $event = TripEvent::CLIENT_SIGNATURE_UPLOADED;
+        } elseif (($signer = TripSigners::clientWithSavedSignature($chosen, $project)) !== null) {
+            $files->copy($trip, 'client_signature_path', $signer->signature_image);
+
+            if ($stamp !== null) {
+                $files->put($trip, 'client_stamp_path', $stamp, 'client_stamp');
+            } else {
+                self::copyStamp($trip, $signer, 'client_stamp_path', $files);
+            }
+
+            $trip->client_signer_name = $signer->name;
+            $event = (int) $signer->id === (int) $project->representative_id
+                ? TripEvent::CLIENT_SIGNATURE_FROM_REPRESENTATIVE
+                : TripEvent::CLIENT_SIGNATURE_FROM_CHOSEN;
+        } else {
+            return; // TripCompletionRequirements asks for the upload
+        }
+
+        $trip->save();
+
+        TripHistory::record($trip, $event, $staff, ['reason' => $trip->client_signer_name]);
+    }
+
+    private static function forGcm(Trip $trip, User $staff, array $input, TripFiles $files): void
+    {
+        $signer = TripSigners::gcm($trip, $staff);
+        $own = $signer->is($staff);
+        $given = $input['gcm_signature'] ?? null;
+
+        self::signerSignature($trip, $signer, $given, (bool) ($input['use_saved_gcm_signature'] ?? false), $own && ($input['save_gcm_signature'] ?? false), 'gcm_signature_path', 'gcm_signature', $files,
+            $own ? null : __('A signature is required: :name has no saved signature, so sign in the box or upload an image.', ['name' => $signer->name]));
+
+        if (($input['gcm_stamp'] ?? null) !== null) {
+            $files->put($trip, 'gcm_stamp_path', $input['gcm_stamp'], 'gcm_stamp');
+        } else {
+            self::copyStamp($trip, $signer, 'gcm_stamp_path', $files);
+        }
+
+        $trip->gcm_signer_id = $signer->id;
+        $trip->save();
+
+        // The completing event already names who did it; this one says whose signature they put on the trip.
+        if (! $own) {
+            TripHistory::record($trip, $given === null ? TripEvent::GCM_SIGNATURE_FROM_CHOSEN : TripEvent::GCM_SIGNATURE_ADDED_FOR, $staff, [
+                'reason' => $signer->name,
+            ]);
+        }
+    }
+
+    /** The signer's signature: their saved one, or the one given now (kept on their profile too when asked). */
+    private static function signerSignature(Trip $trip, User $signer, ?UploadedFile $drawn, bool $useSaved, bool $saveToProfile, string $column, string $field, TripFiles $files, ?string $missing = null): void
     {
         if ($drawn !== null) {
             $files->put($trip, $column, $drawn, $field);
@@ -104,7 +173,7 @@ final class TripSignatures
         }
 
         throw ValidationException::withMessages([
-            $field => __('A signature is required: use your saved signature or sign now.'),
+            $field => $missing ?? __('A signature is required: use your saved signature or sign now.'),
         ]);
     }
 

@@ -197,7 +197,7 @@ class TripOptionsTest extends TripTestCase
     public function test_a_used_up_po_is_still_offered(): void
     {
         $this->line->forceFill(['max_trips' => 1])->save();
-        $this->createAwaiting();
+        $this->finalApprove($this->clientApprove($this->createAwaiting()));
 
         $row = $this->asAdmin('purchase-orders', ['project_id' => $this->project->id, 'main_service_id' => $this->service->id])->json('data.0');
 
@@ -235,9 +235,76 @@ class TripOptionsTest extends TripTestCase
         $this->actingAs($this->driver->user, 'web')->getJson($this->url('purchase-orders', ['project_id' => $this->project->id]))->assertForbidden();
     }
 
+    /** Client notes PH03 row 14: under the select, every PO of the project — covering the service or not. */
+    public function test_the_projects_purchase_orders_are_listed_with_their_status_and_links_for_the_admin(): void
+    {
+        $other = MainService::factory()->create();
+        $otherPo = PurchaseOrder::factory()->forProject($this->project)->between('2026-02-01', '2026-12-31')->create(['number' => 'ALN-1250']);
+        PurchaseOrderService::factory()->create(['purchase_order_id' => $otherPo->id, 'main_service_id' => $other->id]);
+        $ended = PurchaseOrder::factory()->forProject($this->project)->between('2025-01-01', '2025-06-30')->create(['number' => 'ALN-1100']);
+        PurchaseOrderService::factory()->create(['purchase_order_id' => $ended->id, 'main_service_id' => $this->service->id]);
+        $off = PurchaseOrder::factory()->forProject($this->project)->between('2026-01-01', '2026-12-31')->create(['number' => 'ALN-1300']);
+        PurchaseOrderService::factory()->create(['purchase_order_id' => $off->id, 'main_service_id' => $this->service->id]);
+        $off->forceFill(['operational_status' => 'deactivated'])->save();
+        PurchaseOrder::factory()->forProject(Project::factory()->for($this->company)->create())->create(['number' => 'ALN-1400']);
+
+        $response = $this->asAdmin('purchase-orders', ['project_id' => $this->project->id, 'main_service_id' => $this->service->id])->assertOk();
+
+        $this->assertSame([$this->po->id, $ended->id], collect($response->json('data'))->pluck('id')->all(), 'The select: only the POs covering the service.');
+
+        $list = collect($response->json('project_purchase_orders'));
+        $this->assertSame([$otherPo->id, $this->po->id, $ended->id], $list->pluck('id')->all(), 'Every PO of the project, the service or not, newest first — never a deactivated one or another project\'s.');
+        $this->assertSame(['ALN-1250', 'ALN-1200', 'ALN-1100'], $list->pluck('number')->all());
+        $this->assertSame([true, true, false], $list->pluck('in_force')->all(), 'The ended PO is not in force.');
+        $this->assertSame([__('In force'), __('In force'), __('Not in force')], $list->pluck('in_force_label')->all());
+        $this->assertSame([false, true, true], $list->pluck('covers_main_service')->all());
+        $this->assertSame(route('app-po-view', $this->po->id), $list->firstWhere('id', $this->po->id)['url']);
+        $this->assertSame(['id', 'number', 'in_force', 'in_force_label', 'covers_main_service', 'url'], array_keys($list->first()), 'No balances and no amounts.');
+    }
+
+    public function test_the_projects_purchase_orders_come_before_a_service_is_chosen_and_say_not_in_force_when_used_up(): void
+    {
+        $this->line->forceFill(['max_trips' => 1])->save();
+        $this->finalApprove($this->clientApprove($this->createAwaiting()));
+        $notStarted = PurchaseOrder::factory()->forProject($this->project)->between('2026-06-01', '2026-12-31')->create(['number' => 'ALN-1500']);
+        PurchaseOrderService::factory()->create(['purchase_order_id' => $notStarted->id, 'main_service_id' => $this->service->id]);
+
+        $list = collect($this->asAdmin('purchase-orders', ['project_id' => $this->project->id])->assertOk()->json('project_purchase_orders'));
+
+        $this->assertSame([$notStarted->id, $this->po->id], $list->pluck('id')->all());
+        $this->assertSame([false, false], $list->pluck('in_force')->all(), 'Not started yet, and fully used up, are both "not in force".');
+        $this->assertSame([null, null], $list->pluck('covers_main_service')->all(), 'No service chosen yet.');
+    }
+
+    public function test_data_entry_gets_the_projects_purchase_orders_as_plain_numbers(): void
+    {
+        $list = $this->actingAs($this->dataEntry, 'web')
+            ->getJson($this->url('purchase-orders', ['project_id' => $this->project->id, 'main_service_id' => $this->service->id]))
+            ->assertOk()->json('project_purchase_orders');
+
+        $this->assertSame('ALN-1200', $list[0]['number']);
+        $this->assertTrue($list[0]['in_force']);
+        $this->assertNull($list[0]['url'], 'ق0هـ: Data Entry has no PO pages — the number is text, not a link.');
+        $this->assertSame(['id', 'number', 'in_force', 'in_force_label', 'covers_main_service', 'url'], array_keys($list[0]), 'No balances and no amounts.');
+    }
+
+    public function test_a_project_without_pos_lists_none(): void
+    {
+        $bare = Project::factory()->for($this->company)->create();
+
+        $response = $this->asAdmin('purchase-orders', ['project_id' => $bare->id, 'main_service_id' => $this->service->id])->assertOk();
+
+        $this->assertSame([], $response->json('project_purchase_orders'));
+        $this->assertTrue($response->json('meta.without_purchase_order_only'));
+    }
+
     // ------------------------------------------------------------ step 4: main services
 
-    public function test_main_services_support_the_vehicle_and_are_covered_by_the_projects_pos(): void
+    /**
+     * Client notes PH03 row 14: the staff form asks the service before the PO, so the list is every active service that
+     * suits the vehicle — a PO of the project covering it or not; whatever PO parameters an older form still sends.
+     */
+    public function test_staff_main_services_are_every_one_that_suits_the_vehicle_with_or_without_a_po(): void
     {
         $notCovered = MainService::factory()->create();
         $notForVehicle = MainService::factory()->create();
@@ -247,27 +314,25 @@ class TripOptionsTest extends TripTestCase
 
         $base = ['project_id' => $this->project->id, 'vehicle_id' => $this->vehicle->id];
 
-        $this->assertSame([$this->service->id], $this->ids($this->asAdmin('main-services', $base)), 'Needs a PO: only what the project\'s POs cover.');
+        foreach ([[], ['requires_purchase_order' => 1], ['requires_purchase_order' => 0], ['purchase_order_id' => $this->po->id]] as $sent) {
+            $ids = $this->ids($this->asAdmin('main-services', [...$base, ...$sent]));
 
-        $all = $this->ids($this->asAdmin('main-services', [...$base, 'requires_purchase_order' => 0]));
-        $this->assertEqualsCanonicalizing([$this->service->id, $notCovered->id], $all, 'Without PO: every active service supporting the vehicle.');
-        $this->assertNotContains($notForVehicle->id, $all);
-        $this->assertNotContains($off->id, $all);
+            $this->assertEqualsCanonicalizing([$this->service->id, $notCovered->id], $ids, 'A service no PO of the project covers is offered too.');
+            $this->assertNotContains($notForVehicle->id, $ids);
+            $this->assertNotContains($off->id, $ids);
+        }
     }
 
-    public function test_the_chosen_po_narrows_the_main_services(): void
+    public function test_data_entry_gets_a_service_with_no_po_in_the_project(): void
     {
-        $second = MainService::factory()->create();
-        $this->makeCompatible(null, $this->vehicle, $second);
-        $po2 = PurchaseOrder::factory()->forProject($this->project)->between('2026-01-01', '2026-05-30')->create();
-        PurchaseOrderService::factory()->create(['purchase_order_id' => $po2->id, 'main_service_id' => $second->id]);
-        $base = ['project_id' => $this->project->id, 'vehicle_id' => $this->vehicle->id];
+        $notCovered = MainService::factory()->create();
+        $this->makeCompatible(null, $this->vehicle, $notCovered);
 
-        $this->assertEqualsCanonicalizing([$this->service->id, $second->id], $this->ids($this->asAdmin('main-services', $base)));
-        $this->assertSame([$second->id], $this->ids($this->asAdmin('main-services', [...$base, 'purchase_order_id' => $po2->id])));
+        $ids = collect($this->actingAs($this->dataEntry, 'web')
+            ->getJson($this->url('main-services', ['project_id' => $this->project->id, 'vehicle_id' => $this->vehicle->id]))
+            ->assertOk()->json('data'))->pluck('id')->all();
 
-        $foreign = PurchaseOrder::factory()->forProject(Project::factory()->for($this->company)->create())->create();
-        $this->asAdmin('main-services', [...$base, 'purchase_order_id' => $foreign->id])->assertStatus(422)->assertJsonValidationErrors('purchase_order_id');
+        $this->assertContains($notCovered->id, $ids);
     }
 
     public function test_a_project_without_any_po_offers_every_main_service(): void
@@ -282,16 +347,22 @@ class TripOptionsTest extends TripTestCase
         $this->assertFalse($response->json('meta.project_has_purchase_orders'));
     }
 
-    public function test_the_drivers_main_services_are_those_the_pos_cover_whatever_he_sends(): void
+    /** Client notes PH03 row 14: the driver gets every service that suits the vehicle, a PO of the project or not. */
+    public function test_the_drivers_main_services_are_every_one_that_suits_the_vehicle_whatever_he_sends(): void
     {
-        $other = MainService::factory()->create();
-        $this->makeCompatible(null, $this->vehicle, $other);
+        $notCovered = MainService::factory()->create();
+        $notForVehicle = MainService::factory()->create();
+        $off = MainService::factory()->deactivated()->create();
+        $this->makeCompatible(null, $this->vehicle, $notCovered);
+        $this->makeCompatible(null, $this->vehicle, $off);
 
-        $ids = collect($this->actingAs($this->driver->user, 'web')
-            ->getJson($this->url('main-services', ['project_id' => $this->project->id, 'vehicle_id' => $this->vehicle->id, 'requires_purchase_order' => 0]))
-            ->assertOk()->json('data'))->pluck('id')->all();
+        foreach ([[], ['requires_purchase_order' => 1, 'purchase_order_id' => $this->po->id]] as $sent) {
+            $ids = collect($this->actingAs($this->driver->user, 'web')
+                ->getJson($this->url('main-services', ['project_id' => $this->project->id, 'vehicle_id' => $this->vehicle->id, ...$sent]))
+                ->assertOk()->json('data'))->pluck('id')->all();
 
-        $this->assertSame([$this->service->id], $ids);
+            $this->assertEqualsCanonicalizing([$this->service->id, $notCovered->id], $ids, 'A PO or not, and whatever he sends.');
+        }
     }
 
     // ------------------------------------------------------------ step 5: sub-services

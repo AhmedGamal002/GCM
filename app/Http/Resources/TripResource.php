@@ -121,6 +121,8 @@ class TripResource extends JsonResource
             'client_approved_by' => $this->detail($internals, 'clientApprovedBy'),
             'client_signer_name' => $this->when($internals, $this->client_signer_name),
             'completed_by' => $this->detail($internals, 'completedBy'),
+            // Whose signature the trip carries for GCM (PH03 row 15) — the documents print this person.
+            'gcm_signer' => $this->detail($internals, 'gcmSigner'),
             'cancelled_by' => $this->detail($internals, 'cancelledBy'),
             'created_by' => $this->detail($internals, 'createdBy'),
             'files' => $this->when(TripFieldVisibility::fileKinds($user) !== [], fn () => $this->files(TripFieldVisibility::fileKinds($user))),
@@ -225,6 +227,13 @@ class TripResource extends JsonResource
         }
 
         $out['export_url'] = TripDocuments::canExport($user, $this->resource) ? url("/api/v1/trips/{$this->id}/documents/export") : null;
+
+        // Before completion: the layout previews (no numbers, names, signatures or stamps), one URL per kind they may open.
+        $out['preview'] = [];
+
+        foreach (TripDocuments::previewFor($user, $this->resource) as $kind) {
+            $out['preview'][str_replace('-', '_', $kind)] = url("/api/v1/trips/{$this->id}/documents/{$kind}/preview");
+        }
 
         return $out;
     }

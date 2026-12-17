@@ -7,6 +7,8 @@
  */
 'use strict';
 
+import { initEntityTrips } from './trip/entity-trips.js';
+
 document.addEventListener('DOMContentLoaded', function () {
   const t = window.contractorViewTranslations || {};
   const id = window.contractorViewId;
@@ -135,6 +137,11 @@ document.addEventListener('DOMContentLoaded', function () {
       if (el) el.textContent = c[key] || 0;
     });
 
+    // PH03 row 7: the trips its drivers, vehicles and containers took part in.
+    const trips = c.trip_stats || { trips: 0, waste_tons: 0 };
+    document.getElementById('cv-stat-trips').textContent = trips.trips;
+    document.getElementById('cv-stat-tons').textContent = trips.waste_tons;
+
     if (t.can_manage) {
       const edit = document.getElementById('cv-edit-link');
       edit.href = (t.edit_url_base || '/app/contractor/edit') + '/' + c.id;
@@ -144,6 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
     loading.classList.add('d-none');
     content.classList.remove('d-none');
     document.getElementById('cv-contract-card').classList.remove('d-none');
+    initEntityTrips();
   }
 
   window.axios

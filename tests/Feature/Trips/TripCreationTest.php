@@ -143,7 +143,7 @@ class TripCreationTest extends TripTestCase
     public function test_the_gcm_approver_defaults_to_the_creator_and_must_be_active_staff(): void
     {
         $this->assertSame($this->dataEntry->id, $this->createAwaiting([], $this->dataEntry)->gcm_approver_id);
-        $this->assertSame($this->admin->id, $this->createAwaiting(['gcm_approver_id' => $this->admin->id], $this->dataEntry)->gcm_approver_id);
+        $this->assertSame($this->dataEntry->id, $this->createAwaiting(['gcm_approver_id' => $this->dataEntry->id])->gcm_approver_id);
 
         foreach ([$this->auditor->id, $this->clientManager->id] as $wrong) {
             try {

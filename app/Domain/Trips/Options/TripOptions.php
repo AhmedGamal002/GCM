@@ -11,7 +11,6 @@ use App\Models\IntermediateFacility;
 use App\Models\MainService;
 use App\Models\Project;
 use App\Models\PurchaseOrder;
-use App\Models\PurchaseOrderService;
 use App\Models\SubService;
 use App\Models\Trip;
 use App\Models\Vehicle;
@@ -24,12 +23,14 @@ use Illuminate\Database\Eloquent\Builder;
  *
  *  1. driver → the vehicles he is qualified for, his default one prefilled;
  *  2. company → its active projects;
- *  3. project → EVERY PO of the project (for the service), running or not,
- *     except the deactivated ones (ب6), plus "without PO" — the only choice
- *     when there is none;
- *  4. main services → those supporting the vehicle's category AND covered by
- *     the chosen PO (or by any PO of the project); every one when the trip
- *     goes without a PO or the project has no PO at all (FRD);
+ *  3. project + main service → EVERY PO of the project covering the service,
+ *     running or not, except the deactivated ones (ب6), plus "without PO" —
+ *     the only choice when there is none;
+ *  4. main services → every active one supporting the vehicle's category,
+ *     whatever the project's POs cover (client notes PH03 row 14: the staff
+ *     form asks the service before the PO, and the driver's lists every
+ *     service of his vehicle — a client change to the FRD, which narrowed
+ *     the services to the POs);
  *  5. sub-services → of the main service, suiting the trip's container
  *     (its type and capacity);
  *  6. container capacity → the most the trip can carry (embedded container,
@@ -98,34 +99,15 @@ final class TripOptions
     // 4. Main services
 
     /**
-     * The main services the trip may be for: active, supporting the vehicle's category, and — when the
-     * trip needs a PO — covered by the chosen PO, or by any PO of the project when none is chosen yet. A
-     * project with no PO at all (and a trip without PO) offers every service (FRD).
+     * The main services the trip may be for: active and supporting the vehicle's category — covered by a PO of the
+     * project or not (PH03 row 14). The PO follows the service (purchaseOrders with its id), never the other way round.
      */
-    public static function mainServices(Vehicle $vehicle, Project $project, bool $requiresPurchaseOrder = true, ?PurchaseOrder $purchaseOrder = null): Builder
+    public static function mainServices(Vehicle $vehicle): Builder
     {
-        $query = TripCompatibility::mainServicesForVehicle(
+        return TripCompatibility::mainServicesForVehicle(
             MainService::query()->where('main_services.operational_status', 'active'),
             $vehicle,
         );
-
-        if (! $requiresPurchaseOrder) {
-            return $query;
-        }
-
-        if ($purchaseOrder !== null) {
-            return $query->whereIn('main_services.id', PurchaseOrderService::query()
-                ->where('purchase_order_id', $purchaseOrder->id)->select('main_service_id'));
-        }
-
-        $orders = self::purchaseOrders($project)->reorder()->select('purchase_orders.id');
-
-        if (! $orders->exists()) {
-            return $query;
-        }
-
-        return $query->whereIn('main_services.id', PurchaseOrderService::query()
-            ->whereIn('purchase_order_id', $orders)->select('main_service_id'));
     }
 
     // 5. Sub-services

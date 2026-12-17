@@ -40,6 +40,16 @@ class DriverTripPagesTest extends TripTestCase
         $this->assertMatchesRegularExpression('/id="df-submit"[^>]*disabled/', $html);
     }
 
+    public function test_the_create_form_shows_the_drivers_name_as_text_not_an_input(): void
+    {
+        $this->driver->user->update(['name' => 'Salem Al-Otaibi']);
+
+        $html = $this->actingAs($this->driver->user, 'web')->get('/app/driver-trip/add')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/id="df-driver_name">Salem Al-Otaibi</', $html);
+        $this->assertStringNotContainsString('name="driver_id"', $html);
+    }
+
     public function test_another_drivers_trip_is_a_404(): void
     {
         $other = Driver::factory()->create();

@@ -57,6 +57,42 @@ final class TripDocuments
     }
 
     /**
+     * The documents a trip that is still on its way can be previewed as (client request 2026-12-13): the layout with
+     * the trip's data but no numbers, names, signatures or stamps. Not for a completed trip (it has the real
+     * documents) nor a cancelled one; a supplying trip has no waste manifest, as with the real ones.
+     *
+     * @return list<string>
+     */
+    public static function previewable(Trip $trip): array
+    {
+        if ($trip->isCompleted() || $trip->status === Trip::STATUS_CANCELLED) {
+            return [];
+        }
+
+        $trip->loadMissing('mainService');
+
+        return $trip->mainService?->isSupplying()
+            ? [self::DELIVERY_NOTE]
+            : [self::DELIVERY_NOTE, self::WASTE_MANIFEST];
+    }
+
+    /**
+     * The previews `$user` may open on `$trip` — the same kinds they may open of the real documents.
+     *
+     * @return list<string>
+     */
+    public static function previewFor(User $user, Trip $trip): array
+    {
+        return array_values(array_intersect(self::previewable($trip), TripFieldVisibility::documentKinds($user)));
+    }
+
+    /** One document's layout preview as PDF bytes — reserves nothing and writes nothing. */
+    public static function renderPreview(Trip $trip, string $kind): string
+    {
+        return TripDocumentRenderer::pdf($trip, [$kind], preview: true);
+    }
+
+    /**
      * The generated documents `$user` may open on `$trip` (the trip itself must be visible to them —
      * the controller looks it up through Trip::scopeVisibleTo).
      *

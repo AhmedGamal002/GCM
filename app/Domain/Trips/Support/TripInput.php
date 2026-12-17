@@ -35,8 +35,10 @@ use Illuminate\Validation\ValidationException;
  *  - a supplying trip carries no quantity (ج11), a waste trip's quantity is
  *    completed from the unit given (ج10) and defaults to the container's
  *    capacity (TripCapacity);
- *  - the default approvers are a client account that can approve the
- *    project's trips (ج6) and an active system admin / data entry.
+ *  - the two representatives are a client account that can approve the
+ *    project's trips (ج6) and an active system admin / data entry from the
+ *    list of whoever saves (TripSigners) — their signatures go on the trip
+ *    when it is completed (PH03 row 15).
  *
  * Which resources are AVAILABLE and COMPATIBLE (active, the contractor not
  * deactivated, the container not held by another trip, fits the vehicle /
@@ -83,7 +85,7 @@ final class TripInput
      *
      * @param  list<string>  $allowed  the keys of DATA this caller may set
      */
-    public static function apply(Trip $trip, array $data, bool $creating, array $allowed = self::DATA): void
+    public static function apply(Trip $trip, User $actor, array $data, bool $creating, array $allowed = self::DATA): void
     {
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
 
@@ -98,7 +100,7 @@ final class TripInput
         self::assertLocation($trip);
         self::quantity($trip, $data, $creating);
         TripChoiceCheck::assert($trip, $creating);
-        self::approvers($trip, $data, $creating);
+        self::approvers($trip, $actor, $data, $creating);
     }
 
     /**
@@ -290,12 +292,14 @@ final class TripInput
         $trip->quantity_cbm = $quantity['cbm'];
     }
 
-    private static function approvers(Trip $trip, array $data, bool $creating): void
+    private static function approvers(Trip $trip, User $actor, array $data, bool $creating): void
     {
         $project = $trip->project;
         $resolver = app(ClientApproverResolver::class);
 
-        if (array_key_exists('client_approver_id', $data) && $trip->client_approver_id !== null) {
+        if ($trip->client_approved_by !== null) {
+            self::keepClientWhoApproved($trip, $data);
+        } elseif (array_key_exists('client_approver_id', $data) && $trip->client_approver_id !== null) {
             // Only a new choice is checked: the trip keeps the approver it has even after that account went off
             // (alone, or with its company).
             if (($creating || $trip->isDirty(['client_approver_id', 'project_id'])) && ! $resolver->canApproveFor(User::find($trip->client_approver_id), $project)) {
@@ -309,14 +313,30 @@ final class TripInput
         }
 
         if (array_key_exists('gcm_approver_id', $data) && $trip->gcm_approver_id !== null) {
-            $user = User::find($trip->gcm_approver_id);
-
-            if ($user === null || $user->status !== 'active' || ! TripActors::isStaff($user)) {
-                throw ValidationException::withMessages([
-                    'gcm_approver_id' => __('The default GCM approver must be an active system admin or data entry account.'),
-                ]);
-            }
+            TripSigners::assertGcmChoice(
+                User::find($trip->gcm_approver_id),
+                $actor,
+                alreadyOnTrip: ! $creating && ! $trip->isDirty('gcm_approver_id'),
+            );
         }
+    }
+
+    /**
+     * The client approved and signed: their representative on the trip is the account that did it, and nobody changes it
+     * (product owner, 2026-12-17) — whatever else the edit changes, the project included. The representative the trip had
+     * (a trip approved by a colleague before this rule) may still be sent; it becomes the one who approved.
+     */
+    private static function keepClientWhoApproved(Trip $trip, array $data): void
+    {
+        $accepted = [(int) $trip->client_approved_by, (int) $trip->getOriginal('client_approver_id')];
+
+        if (array_key_exists('client_approver_id', $data) && ! in_array((int) $data['client_approver_id'], $accepted, true)) {
+            throw ValidationException::withMessages([
+                'client_approver_id' => __('The client\'s representative cannot be changed: they have already approved and signed the trip.'),
+            ]);
+        }
+
+        $trip->client_approver_id = $trip->client_approved_by;
     }
 
     private static function dateTime(mixed $value): ?Carbon

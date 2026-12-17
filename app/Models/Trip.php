@@ -82,8 +82,8 @@ class Trip extends Model
      *  - GCM staff (System Admin, Data Entry, Auditor): every trip;
      *  - a client account: the trips of the projects it sees (Project::scopeVisibleTo);
      *  - a driver: their own trips;
-     *  - a contractor user: a trip whose driver OR vehicle belongs to their
-     *    contractor — not the containers (decision ج19);
+     *  - a contractor user: a trip their contractor took part in — its driver, vehicle, going or returning
+     *    container/tank (scopeInvolvingContractor; ج19 as revised by PH03 row 7, 2026-12-10);
      *  - anyone else: none.
      */
     public function scopeVisibleTo(\Illuminate\Database\Eloquent\Builder $query, User $user): \Illuminate\Database\Eloquent\Builder
@@ -103,14 +103,28 @@ class Trip extends Model
         }
 
         if ($user->isContractorUser() && $user->contractor_id !== null) {
-            $contractor = $user->contractor_id;
-
-            return $query->where(fn ($q) => $q
-                ->whereIn('trips.driver_id', Driver::query()->where('drivers.contractor_id', $contractor)->select('drivers.id'))
-                ->orWhereIn('trips.vehicle_id', Vehicle::query()->where('vehicles.contractor_id', $contractor)->select('vehicles.id')));
+            return $query->involvingContractor($user->contractor_id);
         }
 
         return $query->whereRaw('1 = 0');
+    }
+
+    /**
+     * The trips a contractor took part in: its driver, its vehicle, or its container / tank as the going or the
+     * returning one (PH03 row 7, 2026-12-10 — ج19 counted the driver and the vehicle only). The one rule for "a
+     * contractor's trips": what a contractor user sees (scopeVisibleTo), the `contractor_id` filter of the trips list
+     * and the reports, the contractor's trip figures (TripStatistics::forContractor) and who is notified
+     * (TripNotificationRecipients::contractorUsers, its in-memory twin).
+     */
+    public function scopeInvolvingContractor(\Illuminate\Database\Eloquent\Builder $query, int $contractorId): \Illuminate\Database\Eloquent\Builder
+    {
+        $assets = fn () => Asset::query()->where('assets.contractor_id', $contractorId)->select('assets.id');
+
+        return $query->where(fn ($q) => $q
+            ->whereIn('trips.driver_id', Driver::query()->where('drivers.contractor_id', $contractorId)->select('drivers.id'))
+            ->orWhereIn('trips.vehicle_id', Vehicle::query()->where('vehicles.contractor_id', $contractorId)->select('vehicles.id'))
+            ->orWhereIn('trips.going_asset_id', $assets())
+            ->orWhereIn('trips.returning_asset_id', $assets()));
     }
 
     public function isVisibleTo(User $user): bool
@@ -260,6 +274,12 @@ class Trip extends Model
     public function completedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'completed_by');
+    }
+
+    /** Whose signature and stamp the trip carries for GCM (PH03 row 15) — not always who completed it. */
+    public function gcmSigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'gcm_signer_id');
     }
 
     public function cancelledBy(): BelongsTo

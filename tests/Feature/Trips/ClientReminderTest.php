@@ -49,6 +49,20 @@ class ClientReminderTest extends TripTestCase
         $this->assertSame([['id' => $this->clientManager->id, 'name' => 'Client Manager']], $event->changes['recipients']);
     }
 
+    public function test_the_link_in_the_mail_opens_for_the_client_who_receives_it(): void
+    {
+        $this->withoutVite();
+        $trip = $this->createAwaiting();
+        $this->remind($trip)->assertOk();
+
+        $mail = Mail::sent(ClientApprovalReminderMail::class)->sole();
+        $this->assertSame(route('app-client-trip-view', $trip->id), $mail->url);
+
+        // a fresh guard: the reminder was sent as the admin
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($this->clientManager, 'web')->get($mail->url)->assertOk();
+    }
+
     public function test_data_entry_may_press_it_too(): void
     {
         $this->remind($this->createAwaiting(), $this->dataEntry)->assertOk();
@@ -64,11 +78,11 @@ class ClientReminderTest extends TripTestCase
     {
         $trip = $this->createAwaiting(['trip_cost' => 777.5]);
 
-        $html = (new ClientApprovalReminderMail($trip, $this->clientManager, url('/app/trip/view/'.$trip->id)))->render();
+        $html = (new ClientApprovalReminderMail($trip, $this->clientManager, route('app-client-trip-view', $trip->id)))->render();
 
         $this->assertStringContainsString($trip->code, $html);
         $this->assertStringContainsString('Riyadh Hotel', $html);
-        $this->assertStringContainsString('/app/trip/view/'.$trip->id, $html);
+        $this->assertStringContainsString('/app/client-trip/view/'.$trip->id, $html);
         $this->assertStringContainsString('Client Manager', $html);
         $this->assertStringNotContainsString('777', $html, 'the client never sees the cost (ج18)');
     }
@@ -78,7 +92,7 @@ class ClientReminderTest extends TripTestCase
         $trip = $this->createAwaiting();
 
         app()->setLocale('ar');
-        $html = (new ClientApprovalReminderMail($trip, $this->clientManager, 'https://gcm.test/app/trip/view/1'))->render();
+        $html = (new ClientApprovalReminderMail($trip, $this->clientManager, 'https://gcm.test/app/client-trip/view/1'))->render();
         app()->setLocale('en');
 
         $this->assertStringContainsString('dir="rtl"', $html);

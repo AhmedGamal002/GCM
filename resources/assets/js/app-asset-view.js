@@ -48,8 +48,13 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('av-capacity').textContent = a.capacity_category
       ? `${a.capacity_category.name} (${a.capacity_category.capacity_cbm} CBM / ${a.capacity_category.capacity_ton} TON)`
       : '—';
-    document.getElementById('av-affiliation').textContent = a.affiliation === 'gcm' ? t.gcm || 'GCM' : a.entity_name || t.contractor || a.affiliation;
-    document.getElementById('av-entity').textContent = a.entity_name || '—';
+    // Same as the vehicle page (PH03 row 10): affiliation = GCM or "Contractor", the contractor's name links to its page.
+    document.getElementById('av-affiliation').textContent = a.affiliation === 'gcm' ? t.gcm || 'GCM' : t.contractor || a.affiliation;
+    window.gcmSetLink(
+      document.getElementById('av-entity'),
+      a.entity_name,
+      a.affiliation === 'contractor' && a.contractor && t.contractor_view_url_base ? t.contractor_view_url_base + '/' + a.contractor.id : null
+    );
     document.getElementById('av-purchase-date').textContent = a.purchase_date || '—';
 
     if (a.additional_data) {

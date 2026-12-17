@@ -6,6 +6,7 @@ use App\Domain\PurchaseOrders\Actions\CreatePurchaseOrderAction;
 use App\Domain\PurchaseOrders\Actions\UpdatePurchaseOrderAction;
 use App\Domain\PurchaseOrders\Actions\UpdatePurchaseOrderStatusAction;
 use App\Domain\PurchaseOrders\Exports\PurchaseOrdersExport;
+use App\Domain\PurchaseOrders\Support\PurchaseOrderCost;
 use App\Domain\PurchaseOrders\Support\PurchaseOrderStates;
 use App\Domain\PurchaseOrders\Support\PurchaseOrderStatusSql;
 use App\Http\Controllers\Controller;
@@ -129,14 +130,7 @@ class PurchaseOrderController extends Controller
 
         $lines = PurchaseOrderService::query()->whereIn('purchase_order_id', (clone $orders)->select('purchase_orders.id'));
 
-        $money = (clone $lines)
-            ->selectRaw('SUM(max_trips * trip_cost) AS trips_total')
-            ->selectRaw("SUM(CASE WHEN quota_method = 'trips_and_ancillary' THEN max_trips * ancillary_cost_per_trip ELSE 0 END) AS ancillary_total")
-            ->toBase()
-            ->first();
-
-        $tripCost = round((float) ($money->trips_total ?? 0), 2);
-        $ancillaryCost = round((float) ($money->ancillary_total ?? 0), 2);
+        $cost = PurchaseOrderCost::of($orders);
 
         return response()->json([
             'data' => [
@@ -146,9 +140,9 @@ class PurchaseOrderController extends Controller
                 'trips' => (int) QuotaLedgerEntry::query()
                     ->whereIn('purchase_order_service_id', (clone $lines)->select('purchase_order_services.id'))
                     ->sum('trips_delta'),
-                'cost_items_total' => round($tripCost + $ancillaryCost, 2),
-                'trip_cost_total' => $tripCost,
-                'ancillary_cost_total' => $ancillaryCost,
+                'cost_items_total' => $cost['total'],
+                'trip_cost_total' => $cost['trips'],
+                'ancillary_cost_total' => $cost['ancillary'],
                 'currency' => __(config('purchase_orders.currency')),
             ],
         ]);

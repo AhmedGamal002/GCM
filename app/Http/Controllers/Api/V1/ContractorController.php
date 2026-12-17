@@ -7,6 +7,7 @@ use App\Domain\Contractors\Actions\UpdateContractorAction;
 use App\Domain\Contractors\Actions\UpdateContractorStatusAction;
 use App\Domain\Contractors\Exports\ContractorsExport;
 use App\Domain\OwnerStatus\OwnerCascade;
+use App\Domain\Trips\Support\TripStatistics;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Contractors\StoreContractorRequest;
 use App\Http\Requests\Contractors\UpdateContractorRequest;
@@ -104,6 +105,8 @@ class ContractorController extends Controller
 
         Gate::authorize('view', $contractor);
         $contractor->setAttribute('status_impact', OwnerCascade::impact($contractor));
+        // PH03 row 7: the trips its drivers, vehicles and containers took part in (the details page only).
+        $contractor->setAttribute('trip_stats', TripStatistics::forContractor($contractor->id));
 
         return ContractorResource::make($contractor);
     }

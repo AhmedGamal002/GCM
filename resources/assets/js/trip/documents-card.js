@@ -6,6 +6,8 @@
  * (a supplying trip has no waste manifest; the driver gets the delivery note only), `export_url` is null for
  * everyone but staff and before the trip is completed. A document's `number` is reserved when the trip completes
  * (a trip completed before that gets it the first time it is opened): with no number the name is shown alone.
+ * Before the trip is completed `documents.preview` lists the layout previews (same data, no numbers / names /
+ * signatures / stamps) the viewer may open — shown as "{document} — Preview only, not final document".
  * Nothing here decides who sees what — the server did.
  */
 'use strict';
@@ -49,7 +51,27 @@ export function renderTripDocuments(trip, ui) {
     ui.list.appendChild(item);
   });
 
-  // before the trip is completed there is nothing yet: say when there will be
+  // before the trip is completed: the layout previews (the trip's data, no numbers, names, signatures or stamps)
+  const previews = docs.preview && typeof docs.preview === 'object' ? docs.preview : {};
+  const previewLabel = (window.gcmI18n && window.gcmI18n.document_preview) || '';
+
+  KINDS.forEach((kind) => {
+    if (!previews[kind]) return;
+
+    const item = document.createElement('li');
+    item.className = 'd-flex align-items-center justify-content-between mb-2';
+
+    const name = document.createElement('span');
+    name.textContent = ui.labels[kind] + ' — ' + previewLabel;
+
+    const open = document.createElement('span');
+    open.innerHTML = window.gcmViewAttachment(previews[kind]);
+
+    item.append(name, open);
+    ui.list.appendChild(item);
+  });
+
+  // before the trip is completed there is nothing official yet: say when there will be
   ui.hint.classList.toggle('d-none', has || trip.status === 'cancelled');
 
   if (ui.exportButton) {

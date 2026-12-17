@@ -400,7 +400,10 @@ const CLIENT_GROUPS = [
   { title: 'تحسينات القوايم وصفحات التفاصيل والأصول في المشروع', ids: ['week-8-client-notes-ph02#1', 'week-8-client-notes-ph02#2', 'week-8-client-notes-ph02#3', 'week-8-client-notes-ph02#4', 'week-8-client-notes-ph02#5', 'week-8-client-notes-ph02#6', 'week-8-client-notes-ph02#7', 'week-8-client-notes-ph02#8', 'week-8-client-notes-ph02#9'] },
   { title: 'التعديل قبل الاستخدام وبعده (السعات والخدمات)', ids: ['week-8-client-notes-ph02#11', 'week-8-client-notes-ph02#12', 'week-8-client-notes-ph02#13'] },
   { title: 'تعطيل شركة عميل أو متعهد', ids: ['week-8-client-notes-ph02#14', 'week-8-client-notes-ph02#15', 'week-8-client-notes-ph02#16', 'week-8-client-notes-ph02#17'] },
-  { title: 'لوحة التحكم', ids: ['week-8-dashboard#1', 'week-8-dashboard#2', 'week-8-dashboard#3', 'week-8-dashboard#4', 'week-8-dashboard#5', 'week-8-dashboard#6', 'week-8-dashboard#7'] },
+  { title: 'جداول الرحلات في صفحات التفاصيل', ids: ['week-8-client-notes-ph03#5', 'week-8-client-notes-ph03#6', 'week-8-client-notes-ph03#7'] },
+  { title: 'روابط صفحات التفاصيل', ids: ['week-8-client-notes-ph03#1', 'week-8-client-notes-ph03#2', 'week-8-client-notes-ph03#4'] },
+  { title: 'فورم الرحلة بالترتيب الجديد', ids: ['week-8-trip-form-order#1', 'week-8-trip-form-order#2', 'week-8-trip-form-order#3', 'week-8-trip-form-order#4', 'week-8-trip-form-order#6', 'week-8-trip-form-order#7', 'week-8-trip-form-order#8', 'week-8-trip-form-order#9', 'week-8-trip-form-order#10', 'week-8-trip-form-order#11', 'week-8-trip-form-order#12'] },
+  { title: 'لوحة التحكم', ids: ['week-8-dashboard#15', 'week-8-dashboard#9', 'week-8-dashboard#10', 'week-8-dashboard#11', 'week-8-dashboard#12', 'week-8-dashboard#2', 'week-8-dashboard#3', 'week-8-dashboard#4', 'week-8-dashboard#5', 'week-8-dashboard#6', 'week-8-dashboard#7', 'week-8-dashboard#13', 'week-8-dashboard#14'] },
   { title: 'الإشعارات', ids: ['week-8-notifications#1', 'week-8-notifications#2', 'week-8-notifications#4', 'week-8-notifications#5', 'week-8-notifications#6', 'week-8-notifications#7', 'week-8-notifications#9'] },
   { title: 'الإعدادات العامة وتنبيهات الوثائق', ids: ['week-5-document-expiry#1', 'week-5-document-expiry#2', 'week-5-document-expiry#3', 'week-5-document-expiry#4', 'week-5-document-expiry#6', 'week-5-document-expiry#7'] },
   { title: 'إعدادات البريد الإلكتروني', ids: ['week-8-mail-settings#2', 'week-8-mail-settings#3', 'week-8-mail-settings#4', 'week-8-mail-settings#5', 'week-8-mail-settings#6'] },
@@ -411,6 +414,16 @@ const CLIENT_GROUPS = [
 ];
 
 const CLIENT_OVERRIDES = {
+  'week-8-client-notes-ph03#1': {
+    expected: 'اسم المتعهد رابط بيفتح صفحة تفاصيل المتعهد ده. سائق GCM مكتوب له «GCM» نص عادي من غير رابط.',
+  },
+  'week-8-client-notes-ph03#2': {
+    expected: '«Affiliation» مكتوب فيها **«Contractor / متعهد»** (مش اسم المتعهد)، و«Entity» فيها اسم المتعهد كرابط لصفحة تفاصيله. المركبة التابعة لـGCM: الاتنين «GCM» من غير رابط.',
+  },
+  'week-8-client-notes-ph03#4': {
+    steps: 'افتح أي رحلة (Trips ← عرض). بص على عنوان كارت المستندات المرفوعة، وعلى سطر «آخر تعديل»، ودوس على كل اسم في كارت «Details».',
+    expected: 'الكارت اسمه «المرفقات / Attachments». «Last updated by … — التاريخ» تحت عنوان الصفحة زي باقي صفحات التفاصيل، ومش موجود جوه القايمة. السائق والمركبة وحاوية الذهاب والرجوع والشركة والمشروع والخدمة الأساسية والفرعية والمنشأة وسعة الحاوية روابط بتفتح صفحة تفاصيل كل واحد (والتبعية بعد اسم السائق والمركبة والحاوية نص عادي). ورقم التعاقد كمان رابط لصفحة التعاقد، والمسؤول الميداني ومعتمد العميل ومعتمد GCM روابط لصفحة حساب كل واحد.',
+  },
   'week-5-document-expiry#7': {
     title: 'فتح مرفقات السائق والمركبة بأيقونة العين',
     stepsList: [

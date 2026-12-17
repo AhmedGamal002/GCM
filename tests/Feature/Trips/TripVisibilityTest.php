@@ -136,22 +136,33 @@ class TripVisibilityTest extends TripTestCase
         $this->assertFalse($this->trip->isVisibleTo(Driver::factory()->create()->user));
     }
 
-    public function test_a_contractor_user_sees_trips_of_its_driver_or_vehicle_not_of_its_containers(): void
+    /** ج19 as revised by PH03 row 7 (2026-12-10): a container or tank of the contractor counts too. */
+    public function test_a_contractor_user_sees_trips_of_its_driver_vehicle_or_containers(): void
     {
         $contractor = Contractor::factory()->create();
         $user = $this->contractorUser($contractor);
+        $mine = ['affiliation' => 'contractor', 'contractor_id' => $contractor->id];
+        $gcm = ['affiliation' => 'gcm', 'contractor_id' => null];
 
         $this->assertFalse($this->trip->isVisibleTo($user));
 
-        Asset::whereKey($this->goingAsset->id)->update(['affiliation' => 'contractor', 'contractor_id' => $contractor->id]);
-        $this->assertFalse($this->trip->isVisibleTo($user), 'ج19: containers don\'t count.');
+        Asset::whereKey($this->goingAsset->id)->update($mine);
+        $this->assertTrue($this->trip->isVisibleTo($user), 'Its going container.');
 
-        Vehicle::whereKey($this->vehicle->id)->update(['affiliation' => 'contractor', 'contractor_id' => $contractor->id]);
+        Asset::whereKey($this->goingAsset->id)->update($gcm);
+        Asset::whereKey($this->returningAsset->id)->update($mine);
+        $this->assertTrue($this->trip->isVisibleTo($user), 'Its returning container.');
+
+        Asset::whereKey($this->returningAsset->id)->update($gcm);
+        Vehicle::whereKey($this->vehicle->id)->update($mine);
         $this->assertTrue($this->trip->isVisibleTo($user), 'Its vehicle.');
 
-        Vehicle::whereKey($this->vehicle->id)->update(['affiliation' => 'gcm', 'contractor_id' => null]);
+        Vehicle::whereKey($this->vehicle->id)->update($gcm);
         Driver::whereKey($this->driver->id)->update(['contractor_id' => $contractor->id]);
         $this->assertTrue($this->trip->isVisibleTo($user), 'Its driver.');
+
+        Driver::whereKey($this->driver->id)->update(['contractor_id' => Contractor::factory()->create()->id]);
+        $this->assertFalse($this->trip->isVisibleTo($user), 'Another contractor\'s resources only.');
     }
 
     public function test_a_contractor_user_without_contractor_sees_nothing(): void

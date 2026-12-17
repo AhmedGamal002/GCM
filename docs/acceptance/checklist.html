@@ -102,7 +102,7 @@
       <span>تم: <b id="s-pass">0</b></span>
       <span>فشل: <b id="s-fail" style="color:var(--bad)">0</b></span>
       <span>متبقي: <b id="s-left">0</b></span>
-      <span>من <b>350</b> بند</span>
+      <span>من <b>385</b> بند</span>
     </div>
     <div class="prog"><i class="p" id="b-pass"></i><i class="f" id="b-fail"></i></div>
     <div class="tools">
@@ -1813,7 +1813,7 @@
         <h3>صفحة تفاصيل المتعهد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.3 (عنوان الصفحة: تفاصيل شركة متعهد)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل <code>Desert Haulage Co.</code> ثم <code>Gulf Logistics</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>&quot;آخر تحديث: تم بواسطة … — التاريخ والوقت&quot; في الأعلى. اللوجو (أو أيقونة بديلة)، الاسم، الاسم التجاري، الحالة، الرقم التعريفي، الاسم المختصر، الهاتف، العنوان، الموقع، <strong>الخدمات المعتمدة</strong> (Desert: &quot;Solid Waste Transport&quot;، Gulf: &quot;All services&quot;)، بيانات العقد وروابط تحميل المرفقات. على اليمين أربع كروت: السائقين، المركبات، الحاويات (2 لـDesert)، الصهاريج. زر Edit (للأدمن ومدخل البيانات بس) وزر Back to list.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Contractors/ContractorManagementTest::test_show_returns_the_contractor_with_its_resource_counts</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.10.3 (عنوان الصفحة: تفاصيل شركة متعهد)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل <code>Desert Haulage Co.</code> ثم <code>Gulf Logistics</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>&quot;آخر تحديث: تم بواسطة … — التاريخ والوقت&quot; في الأعلى. اللوجو (أو أيقونة بديلة)، الاسم، الاسم التجاري، الحالة، الرقم التعريفي، الاسم المختصر، الهاتف، العنوان، الموقع، <strong>الخدمات المعتمدة</strong> (Desert: &quot;Solid Waste Transport&quot;، Gulf: &quot;All services&quot;)، بيانات العقد وروابط تحميل المرفقات. على اليمين أربع كروت: السائقين، المركبات، الحاويات (2 لـDesert)، الصهاريج، وتحتهم كارت <strong>إحصائيات الرحلات</strong> (عدد الرحلات اللي شارك فيها المتعهد بسائق أو مركبة أو حاوية — الرحلة اللي فيها أكتر من مورد له بتتحسب مرة، والملغاة لأ — والنفايات المنقولة)، وفي الآخر <strong>جدول الرحلات</strong> بالبحث والفلاتر (التاريخ، الحالة، العميل، المشروع، الخدمة) وعمودي السائق والمركبة وتصدير Excel/PDF. زر Edit (للأدمن ومدخل البيانات بس) وزر Back to list.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Contractors/ContractorManagementTest::test_show_returns_the_contractor_with_its_resource_counts</code>, <code>Trips/ContractorTripInvolvementTest</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-5-contractors#9" data-title="تعديل المتعهد">
@@ -3077,7 +3077,7 @@
         <h3>التعاقد وخصم الحصة وإنشاء بدون تعاقد</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.13 + §1.14 (ربط الرحلة بتعاقد، الحصة)</dd></div><div class="row"><dt>الخطوات</dt><dd>اختار مشروع له تعاقد وخدمة فيه، واحفظ الرحلة. افتح تفاصيل التعاقد. بعدين اعمل رحلة لمشروع ملوش تعاقد للخدمة دي.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>قايمة التعاقدات بتعرض كل تعاقدات المشروع للخدمة (ساري أو غير ساري ماعدا المعطّل) برقمه وحالته وتكلفة الرحلة من غير أرصدة، والخصم بيتم من المختار حتى لو رصيده خلص (الرحلة بتتسجّل بعد ما حصلت). عدد الرحلات المستخدمة في التعاقد زاد. لو مفيش تعاقد بيتحوّل السؤال لـ&quot;بدون تعاقد&quot; لوحده وبتدخل التكلفة يدوي ومتمسحش الخدمة المختارة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripQuotaTest</code>, <code>Trips/TripCreationTest</code>, <code>Trips/TripPagesTest</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.13 + §1.14 (ربط الرحلة بتعاقد، الحصة)</dd></div><div class="row"><dt>الخطوات</dt><dd>اختار مشروع له تعاقد وخدمة فيه، واحفظ الرحلة. افتح تفاصيل التعاقد. اعتمد الرحلة بحساب العميل وافتح التعاقد تاني. بعدين اعمل رحلة لمشروع ملوش تعاقد للخدمة دي.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>قايمة التعاقدات بتعرض كل تعاقدات المشروع للخدمة (ساري أو غير ساري ماعدا المعطّل) برقمه وحالته وتكلفة الرحلة من غير أرصدة، والخصم بيتم من المختار حتى لو رصيده خلص (الرحلة بتتسجّل بعد ما حصلت). <strong>بعد الحفظ عدد الرحلات المستخدمة في التعاقد لسه زي ما هو، وبيزيد لما الرحلة تكتمل</strong> (اعتماد العميل لوحده مابيخصمش). لو مفيش تعاقد بيتحوّل السؤال لـ&quot;بدون تعاقد&quot; لوحده وبتدخل التكلفة يدوي ومتمسحش الخدمة المختارة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripQuotaTest</code>, <code>Trips/TripCreationTest</code>, <code>Trips/TripPagesTest</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-7-trips#8" data-title="الموقع والصورة (الموظف مش في الموقع)">
@@ -3107,7 +3107,7 @@
         <h3>رحلة مكتملة مباشرة من غير اعتماد العميل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (الرحلة المسجّلة بعد حدوثها)</dd></div><div class="row"><dt>الخطوات</dt><dd>في الفورم اختار &quot;طلب اعتماد العميل&quot; <strong>لا</strong>. املا التوقيعات: توقيع العميل (ارفع صورة) وتوقيع ممثل GCM (من &quot;توقيعي المحفوظ&quot; أو ارسم على الشاشة).</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الرحلة بتتحفظ <strong>مكتملة</strong> من غير رمز تحقق، ولو ناقص توقيع العميل أو توقيع GCM الحفظ بيترفض برسالة. الحاوية الداخلة المشروع والخارجة اتحركت تلقائيًا (راجع الأصل في قايمة الأصول).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripCompletionTest</code>, <code>Trips/TripAssetMovementTest</code>, <code>Trips/TripCreationTest</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (الرحلة المسجّلة بعد حدوثها)</dd></div><div class="row"><dt>الخطوات</dt><dd>ارفع لممثل المشروع (حساب العميل المحدد في تعديل المشروع) توقيع وختم محفوظين من تعديل حسابه. في الفورم اختار &quot;طلب اعتماد العميل&quot; <strong>لا</strong>: آخر كارت «الممثلون والتوقيعات» بيعرض توقيع وختم ممثل المشروع (هو ممثل العميل الافتراضي) وتوقيع ممثل GCM (إنت الافتراضي) المحفوظ، أو وقّع على الشاشة أو ارفع صورة. احفظ. كرّر على مشروع ممثله مالوش توقيع محفوظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الرحلة بتتحفظ <strong>مكتملة</strong> من غير رمز تحقق، وتوقيع العميل في المستندات هو توقيع ممثل المشروع وختمه (والسجل فيه «استخدام التوقيع المحفوظ لممثل المشروع»). لو ممثل العميل المختار مالوش توقيع محفوظ، لازم ترفع صورة توقيع العميل وإلا الحفظ بيترفض برسالة، ونفس الشيء لو ناقص توقيع GCM. الحاوية الداخلة المشروع والخارجة اتحركت تلقائيًا (راجع الأصل في قايمة الأصول).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripCompletionTest</code>, <code>Trips/ProjectRepresentativeSignatureTest</code>, <code>Trips/TripAssetMovementTest</code>, <code>Trips/TripCreationTest</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>
@@ -3141,7 +3141,7 @@
         <h3>الاعتماد النهائي بالتوقيعات ورمز التحقق</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (الاعتماد النهائي من GCM)</dd></div><div class="row"><dt>الخطوات</dt><dd>رحلة اتعمل لها اعتماد من حساب العميل (<code>client.manager</code>) ← فتح التفاصيل ← &quot;Final approval&quot;. اختار توقيعك (المحفوظ أو الرسم)، وأدخل رقم وصورة إيصال التدوير لو الخدمة الفرعية بتتطلبه. اكتب الرمز اللي وصل على الإيميل.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نافذة الرمز بتفتح تلقائيًا، والرمز الغلط بيتعدّ محاولة، والصح بيكمّل. الرحلة بقت <strong>مكتملة</strong> وتوقيع GCM وختمه اتحفظوا عليها، وظهرت المستندات في كارت &quot;Trip documents&quot;. مدخل البيانات لو اعتمد بيتحفظ توقيعه وختمه هو.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripCompletionTest</code>, <code>Trips/TripTransitionsTest</code>, <code>Otp/OtpTest</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (الاعتماد النهائي من GCM)</dd></div><div class="row"><dt>الخطوات</dt><dd>رحلة اتعمل لها اعتماد من حساب العميل (<code>client.manager</code>) ← فتح التفاصيل ← &quot;Final approval&quot;. اختار ممثل GCM (توقيعه وختمه المحفوظين بيظهروا، وإلا وقّع على الشاشة أو ارفع صورة)، وأدخل رقم وصورة إيصال التدوير لو الخدمة الفرعية بتتطلبه. اكتب الرمز اللي وصل على الإيميل.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نافذة الرمز بتفتح تلقائيًا، والرمز الغلط بيتعدّ محاولة، والصح بيكمّل. الرحلة بقت <strong>مكتملة</strong> وتوقيع GCM وختمه اتحفظوا عليها، وظهرت المستندات في كارت &quot;Trip documents&quot;. التوقيع والختم بتوع <strong>ممثل GCM المختار</strong> أيًّا كان مين اللي اعتمد (راجع «ممثل GCM» في بنود فورم الرحلة).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripCompletionTest</code>, <code>Trips/TripTransitionsTest</code>, <code>Otp/OtpTest</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-7-trips#14" data-title="اعتراض العميل: قبوله أو رفضه">
@@ -3151,7 +3151,7 @@
         <h3>اعتراض العميل: قبوله أو رفضه</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (الرحلة المرفوضة من العميل)</dd></div><div class="row"><dt>الخطوات</dt><dd>ارفض رحلة من حساب العميل (<code>client.manager</code>) بسبب، ثم افتحها بحساب الموظف. جرّب &quot;قبول الاعتراض&quot; وفي رحلة تانية &quot;رفض الاعتراض&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>السبب ظاهر في التفاصيل والسجل. <strong>قبول الاعتراض</strong> (من غير رمز) بيخليك تعدّل الرحلة وبيرجّعها &quot;في انتظار اعتماد العميل&quot; تاني ويمسح تعليق العميل ومرفقه من الرحلة (النص يفضل في السجل). <strong>رفض الاعتراض</strong> بيحتاج رمز وتوقيع العميل (صورة) وتوقيع GCM وبعده الرحلة مكتملة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripTransitionsTest</code>, <code>Trips/TripCompletionTest</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (الرحلة المرفوضة من العميل)</dd></div><div class="row"><dt>الخطوات</dt><dd>ارفض رحلة من حساب العميل (<code>client.manager</code>) بسبب، ثم افتحها بحساب الموظف. جرّب &quot;قبول الاعتراض&quot; وفي رحلة تانية &quot;رفض الاعتراض&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>السبب ظاهر في التفاصيل والسجل. <strong>قبول الاعتراض</strong> (من غير رمز) بيخليك تعدّل الرحلة وبيرجّعها &quot;في انتظار اعتماد العميل&quot; تاني ويمسح تعليق العميل ومرفقه من الرحلة (النص يفضل في السجل). <strong>رفض الاعتراض</strong> بيحتاج رمز وتوقيع ممثل العميل (المحفوظ أو صورة) وتوقيع ممثل GCM وبعده الرحلة مكتملة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripTransitionsTest</code>, <code>Trips/TripCompletionTest</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-7-trips#15" data-title="إلغاء الرحلة">
@@ -3161,7 +3161,7 @@
         <h3>إلغاء الرحلة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (إلغاء الرحلة)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح رحلة (واحدة مكتملة وواحدة لسه) ← &quot;Cancel the trip&quot; بسبب (اختياري) والرمز.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الرحلة بقت <strong>ملغاة</strong>، الحصة اترجعت للتعاقد (عدد الرحلات المستخدمة نقص)، والحاويات اتحررت (وحركة الأصول اتعكست لو كانت مكتملة)، والرحلة بتظهر في كارت &quot;الملغاة&quot; وبتتشال من كميات الاستدامة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripTransitionsTest</code>, <code>Trips/TripQuotaTest</code>, <code>Trips/TripAssetMovementTest</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (إلغاء الرحلة)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح رحلة (واحدة مكتملة وواحدة لسه) ← &quot;Cancel the trip&quot; بسبب (اختياري) والرمز.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الرحلة بقت <strong>ملغاة</strong>، الحصة اترجعت للتعاقد لو كانت اتخصمت (المعتمدة من العميل أو المكتملة: عدد الرحلات المستخدمة نقص؛ اللي لسه بانتظار العميل ماكانتش اتخصمت أصلًا)، والحاويات اتحررت (وحركة الأصول اتعكست لو كانت مكتملة)، والرحلة بتظهر في كارت &quot;الملغاة&quot; وبتتشال من كميات الاستدامة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripTransitionsTest</code>, <code>Trips/TripQuotaTest</code>, <code>Trips/TripAssetMovementTest</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-7-trips#16" data-title="تذكير العميل بالاعتماد">
@@ -3205,7 +3205,7 @@
         <h3>إنشاء رحلة بالكاميرا والموقع الحيّين</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (إنشاء السائق للرحلة)</dd></div><div class="row"><dt>الخطوات</dt><dd>Trips ← Add بـ<code>driver</code> على موبايل أو متصفح فيه كاميرا. جرّب تدوس &quot;Create&quot; من غير صورة وموقع، وبعدين دوس &quot;Get location&quot; و&quot;Take photo&quot; واسمح للمتصفح. اختار الخدمة والفرعية والحاويات والكمية.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>زرار الإنشاء <strong>مقفول</strong> لحد ما الموقع والصورة يتلقطوا، ومفيش رفع من المعرض ولا كتابة موقع. الصورة عليها ختم تاريخ ووقت وإحداثيات. الرحلة بتتنشأ في حالة &quot;في انتظار اعتماد العميل&quot; برقم <code>ALN-T000x</code>، والحصة اتخصمت من أنسب تعاقد، ومركبة السائق الافتراضية اتختارت لوحدها. لو رفضت الإذن بتظهر رسالة واضحة. (محتاج HTTPS أو localhost.)</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/DriverTripApiTest</code>, <code>Trips/DriverTripPagesTest</code>, <code>SecurityHeadersTest</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (إنشاء السائق للرحلة)</dd></div><div class="row"><dt>الخطوات</dt><dd>Trips ← Add بـ<code>driver</code> على موبايل أو متصفح فيه كاميرا. جرّب تدوس &quot;Create&quot; من غير صورة وموقع، وبعدين دوس &quot;Get location&quot; و&quot;Take photo&quot; واسمح للمتصفح. اختار الخدمة والفرعية والحاويات والكمية.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>زرار الإنشاء <strong>مقفول</strong> لحد ما الموقع والصورة يتلقطوا، ومفيش رفع من المعرض ولا كتابة موقع. الصورة عليها ختم تاريخ ووقت وإحداثيات. الرحلة بتتنشأ في حالة &quot;في انتظار اعتماد العميل&quot; برقم <code>ALN-T000x</code>، ومربوطة بأنسب تعاقد لو الخدمة عليها بند في تعاقدات المشروع (الحصة بتتخصم لما الرحلة تكتمل)، ولو مالهاش بند بتتسجّل «بدون تعاقد» (قايمة الخدمات فيها كل الخدمات المناسبة للمركبة — ملاحظات العميل PH03 صف 14)، ومركبة السائق الافتراضية اتختارت لوحدها. لو رفضت الإذن بتظهر رسالة واضحة. (محتاج HTTPS أو localhost.)</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/DriverTripApiTest</code>, <code>Trips/DriverTripPagesTest</code>, <code>SecurityHeadersTest</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-7-trips#20" data-title="صورة إيصال التدوير">
@@ -3229,7 +3229,7 @@
         <h3>القايمة ونطاقها</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (من منظور مستخدم المتعهد)</dd></div><div class="row"><dt>الخطوات</dt><dd>سجّل دخول بـ<code>contractor.desert</code>. افتح Trips ← List، وجرّب الفلاتر (المدى، الحالة، تبعية السائق والمركبة) والبحث. بعدين <code>contractor.gulf</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>5 كروت وجدول بالرحلات اللي <strong>سائقها أو مركبتها</strong> تابع لمتعهدك بس (الحاويات مابتحسبش)، من غير عمود التكلفة، والتعاقد &quot;مرتبط / غير مرتبط&quot; من غير رقم، ومفيش زر إضافة. <code>contractor.gulf</code> مايشوفش رحلات Desert.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/ContractorTripApiTest</code>, <code>Trips/ContractorTripPagesTest</code>, <code>Trips/TripVisibilityTest</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (من منظور مستخدم المتعهد)</dd></div><div class="row"><dt>الخطوات</dt><dd>سجّل دخول بـ<code>contractor.desert</code>. افتح Trips ← List، وجرّب الفلاتر (المدى، الحالة، تبعية السائق والمركبة) والبحث. بعدين <code>contractor.gulf</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>5 كروت وجدول بالرحلات اللي <strong>سائقها أو مركبتها أو أي حاوية / صهريج فيها</strong> تابع لمتعهدك بس، من غير عمود التكلفة، والتعاقد &quot;مرتبط / غير مرتبط&quot; من غير رقم، ومفيش زر إضافة. <code>contractor.gulf</code> مايشوفش رحلات Desert.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/ContractorTripApiTest</code>, <code>Trips/ContractorTripPagesTest</code>, <code>Trips/TripVisibilityTest</code>, <code>Trips/ContractorTripInvolvementTest</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-7-trips#22" data-title="تفاصيل الرحلة وسند التسليم">
@@ -3401,7 +3401,7 @@
         <h3>محتوى سند التسليم</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (مستند DN — مصدر المعلومات) + د5 + د6 + د8 + د9</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح سند التسليم لرحلة مكتملة اعتمدها العميل بتوقيعه وختمه.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>فيه رقم المستند ورقم الرحلة وشركة العميل والمشروع والتاريخ (<code>2026-11-03</code>، أرقام لاتينية) والسائق ورقم المركبة. قوايم الخدمات الفرعية (غير خطرة / خطرة / توريد) وكل سعات الحاويات <strong>كاملة</strong> وعليها علامة على المختار. ممثل العميل باسمه وتوقيعه وختمه <strong>وقت الاعتماد</strong> (لو غيّرهم بعدين المستند مابيتغيّرش)، وممثل GCM (اللي عمل الاعتماد النهائي) باسمه ورقم تليفونه وتوقيعه وختمه. <strong>مفيش تكلفة ولا رقم تعاقد.</strong> النص العربي متوصّل وفي اتجاهه الصح.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripDocumentsTest::test_the_documents_print_the_trip_and_its_representatives</code>, <code>test_the_lists_print_every_active_item_with_the_trips_marked</code>, <code>test_the_trips_own_sub_service_stays_listed_after_it_is_deactivated</code>, <code>test_the_printed_text_is_escaped_and_arabic_is_shaped</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (مستند DN — مصدر المعلومات) + د5 + د6 + د8 + د9</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح سند التسليم لرحلة مكتملة اعتمدها العميل بتوقيعه وختمه.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>فيه رقم المستند ورقم الرحلة وشركة العميل والمشروع والتاريخ (<code>2026-11-03</code>، أرقام لاتينية) والسائق ورقم المركبة. قوايم الخدمات الفرعية (غير خطرة / خطرة / توريد) وكل سعات الحاويات <strong>كاملة</strong> وعليها علامة على المختار. ممثل العميل باسمه وتوقيعه وختمه <strong>وقت الاعتماد</strong> (لو غيّرهم بعدين المستند مابيتغيّرش)، وممثل GCM (المختار في الفورم وقت الاكتمال) باسمه ورقم تليفونه وتوقيعه وختمه. <strong>مفيش تكلفة ولا رقم تعاقد.</strong> النص العربي متوصّل وفي اتجاهه الصح.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripDocumentsTest::test_the_documents_print_the_trip_and_its_representatives</code>, <code>test_the_lists_print_every_active_item_with_the_trips_marked</code>, <code>test_the_trips_own_sub_service_stays_listed_after_it_is_deactivated</code>, <code>test_the_printed_text_is_escaped_and_arabic_is_shaped</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-7-trips#38" data-title="محتوى بيان النفايات ورحلة التوريد">
@@ -3651,8 +3651,108 @@
     </details>
   </section>
 
+  <section class="doc" data-doc="week-8-client-notes-ph03">
+    <h2 class="doc-title">قبول التنفيذ — ملاحظات العميل على المرحلة التالتة (روابط صفحات التفاصيل، وخدمات فورم السائق، وجداول الرحلات في صفحات التفاصيل)<small>آخر مزامنة: FRD V01.14 (2026-12-10)</small></h2>
+    
+    
+    <details open class="group">
+      <summary>قبول التنفيذ — ملاحظات العميل على المرحلة التالتة (روابط صفحات التفاصيل، وخدمات فورم السائق، وجداول الرحلات في صفحات التفاصيل) <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-8-client-notes-ph03#1" data-title="اسم المتعهد في تفاصيل السائق رابط لصفحته">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">1</span></label>
+        <h3>اسم المتعهد في تفاصيل السائق رابط لصفحته</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 9) — إضافة على صفحة عرض بيانات سائق</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات والمراقب)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل سائق تابع لمتعهد (Drivers ← عرض). دوس على اسم المتعهد في سطر «Affiliation». وبعدين افتح سائق تابع لـGCM.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>اسم المتعهد رابط بيفتح صفحة تفاصيل المتعهد ده. سائق GCM مكتوب له «GCM» نص عادي من غير رابط. ومستخدم المتعهد (اللي مالوش صفحة المتعهدين) بيشوف الاسم نص عادي.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/DetailsPageLinksTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph03#2" data-title="التبعية والجهة في تفاصيل المركبة والأصل">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">2</span></label>
+        <h3>التبعية والجهة في تفاصيل المركبة والأصل</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 10) — إضافة على صفحة عرض بيانات سيارة (والأصل بنفس الشكل)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات والمراقب)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل مركبة تابعة لمتعهد (Vehicles ← عرض) وبص على سطري «Affiliation» و«Entity». دوس على اسم المتعهد. اعمل نفس الحاجة في تفاصيل أصل تابع لمتعهد، وبعدين مركبة تابعة لـGCM.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>«Affiliation» مكتوب فيها <strong>«Contractor / متعهد»</strong> (مش اسم المتعهد)، و«Entity» فيها اسم المتعهد كرابط لصفحة تفاصيله. المركبة التابعة لـGCM: الاتنين «GCM» من غير رابط. مستخدم المتعهد بيشوف الاسم نص عادي.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/DetailsPageLinksTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph03#3" data-title="فورم السائق بيعرض كل الخدمات المناسبة للمركبة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">3</span></label>
+        <h3>فورم السائق بيعرض كل الخدمات المناسبة للمركبة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 14) — <strong>تعديل على قاعدة الـFRD</strong> (كان السائق بيشوف الخدمات اللي عليها تعاقد في المشروع بس)</dd></div><div class="row"><dt>الدور</dt><dd>السائق</dd></div><div class="row"><dt>الخطوات</dt><dd>Trips ← Add بـ<code>driver</code>. اختار الشركة ثم مشروع عليه تعاقد ساري ثم المركبة، وافتح قايمة «Main service». اختار خدمة <strong>مالهاش بند</strong> في تعاقدات المشروع (زي خدمة التوريد في داتا التجربة) وكمّل الرحلة. وبعدين اعمل رحلة تانية بخدمة عليها تعاقد.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>القايمة فيها <strong>كل</strong> الخدمات الأساسية النشطة المناسبة لتصنيف المركبة، سواء عليها تعاقد في المشروع أو لأ. الرحلة اللي خدمتها مالهاش بند بتتسجّل <strong>«بدون تعاقد»</strong> (بيظهر كده لمدير النظام في تفاصيلها) ومن غير تكلفة. والرحلة اللي خدمتها عليها بند بتتربط بالتعاقد زي الأول.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripOptionsTest</code>, <code>Trips/DriverTripApiTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph03#4" data-title="تفاصيل الرحلة: «المرفقات»، والروابط، و«آخر تعديل» تحت العنوان">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">4</span></label>
+        <h3>تفاصيل الرحلة: «المرفقات»، والروابط، و«آخر تعديل» تحت العنوان</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 20 في نسخة 12-10، وصف 16 في أحدث نسخة 12-12) — شاشة عرض تفاصيل الرحلة</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ومدخل البيانات: رقم التعاقد عنده نص عادي)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح رحلة (Trips ← عرض) بـ<code>admin</code>. بص على عنوان كارت المستندات المرفوعة، وعلى سطر «آخر تعديل»، ودوس على كل اسم في كارت «Details». وبعدين افتح نفس الرحلة بـ<code>dataentry</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الكارت اسمه <strong>«المرفقات / Attachments»</strong>. «Last updated by … — التاريخ» تحت عنوان الصفحة زي باقي صفحات التفاصيل، ومش موجود جوه القايمة. السائق والمركبة وحاوية الذهاب والرجوع والشركة والمشروع ورقم التعاقد والخدمة الأساسية والفرعية والمنشأة وسعة الحاوية <strong>والمسؤول الميداني ومعتمد العميل ومعتمد GCM</strong> <strong>روابط</strong> بتفتح صفحة تفاصيل كل واحد (والتبعية بعد اسم السائق والمركبة والحاوية نص عادي). بـ<code>dataentry</code> كل ده روابط <strong>ماعدا رقم التعاقد</strong> (مالوش صفحات التعاقدات) <strong>واسم مدير النظام</strong> لو هو معتمد GCM (ممنوع يفتح حسابه): الاتنين نص عادي.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/DetailsPageLinksTest</code>, <code>Trips/TripPagesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph03#5" data-title="جدول رحلات الشركة والمشروع">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">5</span></label>
+        <h3>جدول رحلات الشركة والمشروع</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صفّي 5 و7، نسخة 12-12) — صفحتي عرض شركة العميل والمشروع</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات والمراقب)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل شركة عميل عليها رحلات (Client Companies ← عرض) وانزل لكارت «Trips» في آخر العمود اليمين. جرّب فلتر الحالة والتاريخ، وافتح قايمة «المشروع»، وابحث برقم رحلة، وصدّر Excel. وبعدين افتح تفاصيل مشروع من مشروعاتها (Projects ← عرض) وبص على نفس الكارت.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>في صفحة الشركة الجدول فيه رحلات الشركة دي بس بكل حالاتها (حتى الملغاة)، الأحدث الأول، بأعمدة: رقم الرحلة، التاريخ، السائق، المركبة، المشروع، الحالة، والعرض — <strong>من غير عمود العميل</strong> (الصفحة بتاعته أصلًا). قايمة «المشروع» فيها مشروعات الشركة دي بس، والفلاتر بتضيّق الجدول، والإكسل فيه نفس الصفوف اللي على الشاشة. في صفحة المشروع الجدول فيه رحلات المشروع ده بس، <strong>من غير عمود ولا فلتر للعميل والمشروع</strong>. رقم الرحلة وأيقونة العين بيفتحوا تفاصيل الرحلة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/EntityTripsTablesTest</code>, <code>Trips/TripLinksTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph03#6" data-title="جدول رحلات الخدمة الأساسية والفرعية">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">6</span></label>
+        <h3>جدول رحلات الخدمة الأساسية والفرعية</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صفّي 10 و11، نسخة 12-12) — صفحتي عرض الخدمة الأساسية والفرعية</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات والمراقب)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل خدمة أساسية عليها رحلات (Main Services ← عرض) وانزل لكارت «Trips». جرّب فلاتر العميل والمشروع والسائق والحالة. وبعدين افتح تفاصيل خدمة فرعية عليها رحلات (Sub Services ← عرض).</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الجدول فيه رحلات الخدمة دي بس، بكل الأعمدة (السائق، المركبة، العميل، المشروع، الحالة)، ومن غير فلتر «الخدمة» (الصفحة بتاعتها). جدول الخدمات الفرعية في صفحة الأساسية، وجدولي السعات والمنشآت في صفحة الفرعية، شغالين زي ما هم.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/EntityTripsTablesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph03#7" data-title="جدول رحلات التعاقد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">7</span></label>
+        <h3>جدول رحلات التعاقد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 12، نسخة 12-12) — صفحة عرض التعاقد</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام للمراقب؛ مدخل البيانات مالوش صفحات التعاقدات أصلًا)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح تفاصيل تعاقد عليه رحلات (Purchase Orders ← عرض) وانزل لكارت «Trips» تحت «Contract Services». جرّب فلتر الحالة «Cancelled trip» وفلتر السائق، وصدّر Excel. قارن العدد بكارت «Trips of this contract» فوق.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الجدول فيه الرحلات المسجّلة على بنود التعاقد ده بس — <strong>مش</strong> الرحلات «بدون تعاقد» ولا رحلات تعاقد تاني — بكل حالاتها، ومن غير عمود ولا فلتر للعميل والمشروع. الإكسل فيه نفس الصفوف. <strong>العدد ممكن يختلف عن كارت «Trips of this contract»:</strong> الكارت بيعد الرحلات اللي اتخصمت من الحصة (المكتملة بس)، والجدول فيه كل رحلة اتسجّلت على التعاقد حتى اللي لسه بانتظار الاعتماد أو اتلغت.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/EntityTripsTablesTest</code>, <code>ExportFiltersTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph03#8" data-title="جدول رحلات التعاقد لمدير مشروعات العميل">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">8</span></label>
+        <h3>جدول رحلات التعاقد لمدير مشروعات العميل</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 12، نسخة 12-12) — صفحة عرض التعاقد</dd></div><div class="row"><dt>الدور</dt><dd>مدير مشروعات العميل (<code>client.manager@gcm.test</code>)</dd></div><div class="row"><dt>الخطوات</dt><dd>بحساب مدير مشروعات العميل افتح تفاصيل تعاقد من تعاقدات مشروعاتك (Purchase Orders ← عرض) وانزل لكارت «Trips». دوس على رقم رحلة. ارجع وصدّر Excel.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الجدول فيه رحلات التعاقد ده، وفلتر الحالة والتاريخ والبحث بس (من غير قوايم السائق والخدمة). رقم الرحلة بيفتحها في <strong>صفحة رحلات العميل</strong> (<code>/app/client-trip/view/…</code>) بنفس شكل قايمة رحلاتك. الإكسل بأعمدة قايمة رحلاتك (من غير تكلفة).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/EntityTripsTablesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-client-notes-ph03#9" data-title="اسم السائق ظاهر في فورم السائق">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">9</span></label>
+        <h3>اسم السائق ظاهر في فورم السائق</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 13، أحدث نسخة 12-12) — «السائق يظهر بشكل افتراضي لأنه منشأ الرحلة»</dd></div><div class="row"><dt>الدور</dt><dd>السائق</dd></div><div class="row"><dt>الخطوات</dt><dd>ادخل بـ<code>driver</code>. Trips ← Add، وبص على كارت «Basic data».</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بعد الشركة والمشروع وقبل المركبة مكتوب <strong>«Driver / سائق»</strong> وتحته اسمك، <strong>نص عادي مش خانة</strong>: مينفعش يتغيّر، والرحلة بتتسجّل باسم صاحب الحساب.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/DriverTripPagesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+  </section>
+
   <section class="doc" data-doc="week-8-dashboard">
-    <h2 class="doc-title">قبول التنفيذ — المرحلة 3 (أسبوع 8): لوحة التحكم<small>آخر مزامنة: FRD V01.14 (2026-11-26)</small></h2>
+    <h2 class="doc-title">قبول التنفيذ — المرحلة 3 (أسبوع 8): لوحة التحكم<small>آخر مزامنة: FRD V01.14 (2026-12-13)</small></h2>
     
     
     <details open class="group">
@@ -3665,57 +3765,57 @@
         <h3>الأقسام اللي كل دور بيشوفها</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;لوحة التحكم — الاحصائيات والرسوم البيانية&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح <code>/dashboard</code> بكل حساب بالترتيب: <code>admin</code> ثم <code>dataentry</code> ثم <code>auditor</code> ثم <code>client.manager</code> ثم <code>client.auditor</code> ثم <code>contractor.desert</code> ثم <code>driver</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>رسالة الترحيب + كروت حالات الرحلات الخمس + رسم الرحلات + رسم الخدمات + آخر الإشعارات للكل. <strong>كروت الموارد</strong> (سائقين/مركبات/حاويات/صهاريج) لمدير النظام ومدخل البيانات والمراقب ومستخدم المتعهد. <strong>كروت التعاقدات</strong> لمدير النظام والمراقب ومدير مشروعات العميل فقط (مدخل البيانات ومراقب المشروعات ومستخدم المتعهد والسائق مايشوفوهاش). السائق بس عنده زرار &quot;Add Trip&quot; في الترحيب.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest</code> (الأقسام لكل دور), <code>Dashboard/DashboardPageTest</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;لوحة التحكم — الاحصائيات والرسوم البيانية&quot; + مستند توصيف اللوحة لكل دور (ملاحظات العميل صف 4)</dd></div><div class="row"><dt>الدور</dt><dd>كل الأدوار</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح <code>/dashboard</code> بكل حساب بالترتيب: <code>admin</code> ثم <code>dataentry</code> ثم <code>auditor</code> ثم <code>client.manager</code> ثم <code>client.auditor</code> ثم <code>contractor.desert</code> ثم <code>driver</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الكل: كارت الترحيب + السلايدر (أول شريحة «إحصائيات رحلات اليوم») + كارتي الرحلات (آخر 30 يوم والمدى الكامل) + «توزيع الخدمات الرئيسية» + «آخر الإشعارات». <strong>كارت «إجمالي رحلات اليوم»</strong> للكل ماعدا السائق. <strong>شرايح الموارد</strong> (السائقين والمركبات والحاويات والصهاريج) في السلايدر لمدير النظام ومدخل البيانات والمراقب ومستخدم المتعهد بس. <strong>كارت التعاقدات</strong> لمدير النظام والمراقب ومدير مشروعات العميل بس — عند الباقيين «توزيع الخدمات» بياخد الصف كله. زرار «أضف رحلة جديدة» في كارت الترحيب للسائق بس.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_each_role_gets_the_new_keys_it_may_see</code>, <code>test_staff_get_every_section</code>, <code>test_data_entry_has_no_purchase_orders_section</code>, <code>test_the_clients_project_manager_gets_trips_and_purchase_orders_but_no_resources</code>, <code>test_the_clients_project_auditor_has_no_purchase_orders_either</code>, <code>test_the_driver_gets_his_trips_and_the_create_button_only</code>, <code>Dashboard/DashboardPageTest::test_every_role_opens_the_dashboard_with_its_blocks</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
-    <article class="item" data-id="week-8-dashboard#2" data-title="حالات الرحلات الخمس">
+    <article class="item" data-id="week-8-dashboard#2" data-title="كارت الرحلات على المدى الكامل ونسبة المكتمل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
           <span class="num">2</span></label>
-        <h3>حالات الرحلات الخمس</h3>
+        <h3>كارت الرحلات على المدى الكامل ونسبة المكتمل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;احصائيات حالة الرحلات (الاجمالي)&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>قارن الكروت الخمسة (في انتظار الاعتماد، معتمدة، مرفوضة، مكتملة، ملغاة) بصفحة قايمة الرحلات وعدّاداتها.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نفس الأعداد بالظبط، والملغاة بتظهر في كارتها هي.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_five_statuses_count_every_trip_and_the_chart_leaves_the_cancelled_out</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;احصائيات حالة الرحلات (الاجمالي)&quot; + مستند توصيف اللوحة: «عدد الرحلات وحالاتها على المدى الزمني كاملًا»</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (والكارت نفسه بنطاقه عند كل الأدوار)</dd></div><div class="row"><dt>الخطوات</dt><dd>بص على كارت «إحصائيات عدد الرحلات وحالاتها — على مستوى المدى الزمني كاملًا». قارن الرقم الكبير والحالات الخمسة تحته بقايمة الرحلات وكروتها، وبص على المقياس الدائري «رحلات مكتملة». الغي رحلة وأعد تحميل الصفحة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الرقم الكبير («رحلة مسجلة في النظام») = كل الرحلات <strong>بما فيها الملغاة</strong> = مجموع الحالات الخمسة تحته (بانتظار موافقة العميل، معتمدة من العميل، مرفوضة من العميل، رحلة مكتملة، رحلة ملغاة)، كل حالة بأيقونتها وعددها مطابق للقايمة. المقياس = المكتملة ÷ نفس الرقم الكبير (لأقرب كسر عشري واحد)، و0% من غير رحلات. بعد الإلغاء الإجمالي مابيتغيّرش والرحلة بتنتقل لـ«رحلة ملغاة».</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_five_statuses_count_every_trip_and_the_chart_leaves_the_cancelled_out</code>, <code>test_the_overall_card_is_the_completed_share_of_every_trip_cancelled_included</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
-    <article class="item" data-id="week-8-dashboard#3" data-title="رسم الرحلات في آخر 30 يوم">
+    <article class="item" data-id="week-8-dashboard#3" data-title="رسم الرحلات بحالاتها خلال آخر 30 يوم">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
           <span class="num">3</span></label>
-        <h3>رسم الرحلات في آخر 30 يوم</h3>
+        <h3>رسم الرحلات بحالاتها خلال آخر 30 يوم</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;اجمالي الرحلات خلال اخر 30 يوم منسوبة لأعدادها خلال أيام الشهر&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>بص على الرسم، وقارن عمود يوم معيّن بعدد رحلات اليوم ده في القايمة. الغي رحلة وأعد تحميل اللوحة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>عمود لكل يوم من آخر 30 يوم (اليوم آخر عمود) بعدد الرحلات في اليوم ده، والأيام الفاضية بصفر. الرحلة الملغاة مابتتحسبش ولا الرحلات الأقدم من 30 يوم.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_chart_covers_the_last_thirty_days_with_the_zero_days_and_today_last</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;اجمالي الرحلات خلال اخر 30 يوم منسوبة لأعدادها خلال أيام الشهر&quot; + مستند توصيف اللوحة (مساحات متراكمة بالحالات، والملغاة منها)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (والرسم نفسه بنطاقه عند كل الأدوار)</dd></div><div class="row"><dt>الخطوات</dt><dd>بص على رسم «إحصائيات عدد الرحلات وحالاتها — خلال آخر 30 يوم». مرّر الماوس على يوم فيه رحلات وقارن بقايمة الرحلات لنفس اليوم. دوس على حالة في الـlegend. الغي رحلة وأعد تحميل الصفحة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>المحور فيه آخر 30 يوم باليوم/الشهر (زي <code>14/11</code>، والنهارده آخر نقطة) والأيام الفاضية بصفر. كل حالة من الخمسة مساحة بلونها فوق بعض (والملغاة منهم، في الـlegend)، والتلميح بيعرض عدد كل حالة في اليوم ده. الدوس على حالة في الـlegend بيخفيها ويرجّعها. الرحلات الأقدم من 30 يوم مش داخلة. اليوم = <strong>تاريخ الرحلة</strong> مش يوم تسجيلها.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_chart_covers_the_last_thirty_days_with_the_zero_days_and_today_last</code>, <code>test_the_30_day_chart_has_every_status_by_day_and_its_count_leaves_the_cancelled_out</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
-    <article class="item" data-id="week-8-dashboard#4" data-title="رسم نسب الخدمات الأساسية">
+    <article class="item" data-id="week-8-dashboard#4" data-title="توزيع الخدمات الرئيسية على الرحلات المعتمدة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
           <span class="num">4</span></label>
-        <h3>رسم نسب الخدمات الأساسية</h3>
+        <h3>توزيع الخدمات الرئيسية على الرحلات المعتمدة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;رسم بياني بنسب الخدمات الرئيسية لبعضها المقدمة في الرحلات&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>اعمل رحلات على خدمتين أو تلاتة بأعداد مختلفة وبص على الدونات.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كل خدمة شريحة بنسبتها من رحلات غير الملغاة، ومجموع النسب 100%، والأسماء في الأسطورة. من غير رحلات بتظهر رسالة &quot;لا توجد رحلات بعد&quot;.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_services_share_sums_to_a_hundred_percent</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;رسم بياني بنسب الخدمات الرئيسية لبعضها المقدمة في الرحلات&quot; + مستند توصيف اللوحة: «على مستوى الرحلات المعتمدة»</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (والرسم نفسه بنطاقه عند كل الأدوار)</dd></div><div class="row"><dt>الخطوات</dt><dd>اعمل رحلات على خدمتين أو تلاتة بحالات مختلفة. بص على دونات «توزيع الخدمات الرئيسية — على مستوى الرحلات المعتمدة». اعتمد رحلة بانتظار العميل (من حساب العميل) وأعد تحميل الصفحة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الدونات بيعدّ الرحلات <strong>المعتمدة من العميل والمكتملة بس</strong> (اللي بانتظار العميل والمرفوضة منه والملغاة برّه). كل خدمة شريحة بنسبتها ومجموع النسب 100%، والأسماء في الأسطورة. بعد الاعتماد الرحلة بتدخل في نسبة خدمتها. من غير رحلات معتمدة بتظهر رسالة «لا توجد رحلات بعد.».</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_services_share_counts_the_approved_trips_only_and_sums_to_a_hundred_percent</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
-    <article class="item" data-id="week-8-dashboard#5" data-title="إحصائيات الموارد">
+    <article class="item" data-id="week-8-dashboard#5" data-title="شرايح الموارد في السلايدر">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
           <span class="num">5</span></label>
-        <h3>إحصائيات الموارد</h3>
+        <h3>شرايح الموارد في السلايدر</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;احصائيات الموارد — السائقين، المركبات، المخزون (حاويات وصهاريج)&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>غيّر حالة مركبة لـ&quot;في الصيانة&quot; وحاوية لـ&quot;معطّل&quot; وسائق لـ&quot;في إجازة&quot;، وافتح اللوحة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>أربع كروت (سائقين، مركبات، حاويات، صهاريج) بالإجمالي وتفصيل الحالات (نشط / في إجازة أو في الصيانة / معطّل). مستخدم المتعهد بيشوف موارد متعهده بس.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_resources_count_by_status</code>, <code>test_a_contractor_user_sees_his_trips_and_his_resources_only</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;احصائيات الموارد — السائقين، المركبات، المخزون (حاويات وصهاريج)&quot; + مستند توصيف اللوحة (شرايح السلايدر برسوماتها)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ومدخل البيانات والمراقب بنفس الأرقام)</dd></div><div class="row"><dt>الخطوات</dt><dd>غيّر حالة مركبة لـ«في الصيانة» وحاوية لـ«معطّل» وسائق لـ«في إجازة»، وادرج حاوية متاحة في مشروع. افتح اللوحة واستنى السلايدر يلف (أو دوس على النقط تحته).</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بعد شريحة رحلات اليوم 4 شرايح، كل واحدة برسمتها و«على مستوى النظام» و«الإجمالي: n …»: <strong>السائقين</strong> (نشط / في إجازة / حساب معطّل)، <strong>المركبات</strong> (نشطة / في الصيانة / معطّلة)، <strong>الحاويات</strong> و<strong>الصهاريج</strong> (متاحة / في مشروعات / معطّلة / في الصيانة). «متاحة» = نشطة ومش في مشروع، و«في مشروعات» = نشطة وجوه مشروع، فالحاوية اللي اتدرجت بتنتقل من متاحة لـ«في مشروعات» والإجمالي ثابت. الأرقام مطابقة لكروت صفحات السائقين والمركبات والأصول.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_resources_count_by_status</code>, <code>test_the_active_assets_split_into_available_and_in_a_project</code>, <code>Dashboard/DashboardPageTest::test_staff_read_their_resources_across_the_system</code>, <code>test_the_slider_illustrations_are_in_place</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
-    <article class="item" data-id="week-8-dashboard#6" data-title="إحصائيات التعاقدات">
+    <article class="item" data-id="week-8-dashboard#6" data-title="كارت التعاقدات بالعدد والتكلفة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
           <span class="num">6</span></label>
-        <h3>إحصائيات التعاقدات</h3>
+        <h3>كارت التعاقدات بالعدد والتكلفة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;احصائيات التعاقدات Pos — سارية / على وشك النفاذ / نفذت&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>بـ<code>admin</code> اعمل تعاقد ببند خدمة حد أقصى رحلتين ونسبة تنبيه 60 واعمل عليه رحلة. افتح اللوحة، وبعدها عطّل التعاقد.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كروت &quot;In force / About to run out / Fully exhausted&quot; بأعداد التعاقدات <strong>النشطة</strong> بس، والحالة بتحسب بنسبة التنبيه الخاصة بكل بند (مش 20% ثابتة) وبتعريف &quot;نفذت&quot; المتفق عليه (كل مكوّنات كل الخدمات). التعاقد المعطّل مابيتحسبش. الدوس على الكارت بيفتح قايمة التعاقدات. مدير مشروعات العميل بيشوف أعداد تعاقدات مشروعاته بس.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_purchase_orders_are_counted_by_their_items_status</code>, <code>test_a_deactivated_purchase_order_is_not_counted</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;احصائيات التعاقدات Pos — سارية / على وشك النفاذ / نفذت&quot; + مستند توصيف اللوحة (العدد الكلي والتكلفة الكلية وتحتهم الحالات التلاتة)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (والمراقب بنفس الأرقام، ومدير مشروعات العميل بتعاقدات مشروعاته)</dd></div><div class="row"><dt>الخطوات</dt><dd>بـ<code>admin</code> اعمل تعاقد ببند خدمة حد أقصى رحلتين ونسبة تنبيه 60 واعمل عليه رحلة واعتمدها نهائيًا. افتح اللوحة وقارن بكروت صفحة التعاقدات. وبعدها عطّل التعاقد وأعد تحميل اللوحة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>«إحصائيات التعاقدات»: العدد الكلي («n تعاقد») وجنبه التكلفة الكلية بالريال، وتحت: «التعاقدات السارية» و«التعاقدات على وشك النفاذ» و«التعاقدات المنتهية» — كل واحدة بعددها وتكلفتها وشريط بنصيبها من العدد الكلي. التكلفة = مجموع الحدود القصوى (نفس كارت «إجمالي التكلفة» في صفحة التعاقدات)، والحالة بنسبة التنبيه الخاصة بكل بند (مش 20% ثابتة)، و«المنتهية» = «نفذت بالكامل» زي صفحة التعاقدات. <strong>النشطة بس</strong>: التعاقد المعطّل بيخرج من العدد والتكلفة.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_purchase_orders_are_counted_by_their_items_status</code>, <code>test_a_deactivated_purchase_order_is_not_counted</code>, <code>test_the_purchase_orders_cost_is_the_po_pages_own_cost</code>, <code>test_a_client_manager_gets_the_cost_of_his_projects_pos_only</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-8-dashboard#7" data-title="آخر 10 إشعارات">
@@ -3725,7 +3825,7 @@
         <h3>آخر 10 إشعارات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;جدول اخر الاشعارات — آخر 10 اشعارات وصلت للمستخدم&quot;</dd></div><div class="row"><dt>الخطوات</dt><dd>بعد ما يحصل أكتر من 10 أحداث تخص حسابك (راجع إشعارات الرحلات)، افتح اللوحة، ودوس على إشعار وعلى &quot;عرض كل الإشعارات&quot;.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>جدول بآخر 10 إشعارات بس (تاريخ ووقت، نوع، تفاصيل) إشعاراتك إنت، الأحدث أولًا، الجديد عليه علامة، وكل إشعار بيفتح صفحته. من غير إشعارات بتظهر رسالة فاضية.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_notifications_are_the_callers_latest_ten</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>&quot;جدول اخر الاشعارات — آخر 10 اشعارات وصلت للمستخدم&quot;</dd></div><div class="row"><dt>الدور</dt><dd>كل الأدوار</dd></div><div class="row"><dt>الخطوات</dt><dd>بعد ما يحصل أكتر من 10 أحداث تخص حسابك (راجع إشعارات الرحلات)، افتح اللوحة، ودوس على إشعار وعلى «عرض كل الإشعارات».</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>جدول «آخر الإشعارات» بآخر 10 إشعارات بس (التاريخ والوقت، نوع الإشعار، تفاصيل الإشعار) إشعاراتك إنت، الأحدث أولًا، الجديد عليه علامة «جديد»، وكل إشعار بيفتح صفحته. من غير إشعارات بتظهر «لا توجد إشعارات بعد.».</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_notifications_are_the_callers_latest_ten</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     <article class="item" data-id="week-8-dashboard#8" data-title="نطاق الرؤية (عميل / سائق / متعهد)">
@@ -3735,7 +3835,137 @@
         <h3>نطاق الرؤية (عميل / سائق / متعهد)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
-      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>رؤية كل دور لبياناته</dd></div><div class="row"><dt>الخطوات</dt><dd>اعمل رحلات في مشروعين من شركتين، وافتح اللوحة بـ<code>client.manager</code> (مشروعات شركته) وبـ<code>driver</code> (وفيه رحلات لسائق تاني) وبمستخدم متعهد ليه رحلات ومتعهد تاني.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>العميل بيعد رحلات مشروعاته بس، والسائق رحلاته هو بس، ومستخدم المتعهد رحلات سائقيه ومركباته بس، وكلهم مايشوفوش رحلات حد تاني حتى في الرسوم.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_a_client_manager_sees_one_project_trip_not_the_other_companys</code>, <code>test_a_driver_counts_only_his_own_trips</code>, <code>test_a_contractor_user_of_another_contractor_sees_nothing</code></dd></div></dl>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>رؤية كل دور لبياناته</dd></div><div class="row"><dt>الدور</dt><dd>مدير مشروعات العميل، السائق، مستخدم المتعهد</dd></div><div class="row"><dt>الخطوات</dt><dd>اعمل رحلات في مشروعين من شركتين، وافتح اللوحة بـ<code>client.manager</code> (مشروعات شركته) وبـ<code>driver</code> (وفيه رحلات لسائق تاني) وبمستخدم متعهد ليه رحلات ومتعهد تاني.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>العميل بيعد رحلات مشروعاته بس، والسائق رحلاته هو بس، ومستخدم المتعهد الرحلات اللي سائقه أو مركبته أو حاويته فيها بس — وكلهم مايشوفوش رحلات حد تاني لا في الكروت ولا في الرسوم ولا في رحلات اليوم.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_a_client_manager_sees_one_project_trip_not_the_other_companys</code>, <code>test_a_driver_counts_only_his_own_trips</code>, <code>test_a_contractor_user_of_another_contractor_sees_nothing</code>, <code>test_staff_count_the_trips_of_every_project</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#9" data-title="التاريخ والوقت في الشريط الأعلى">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">9</span></label>
+        <h3>التاريخ والوقت في الشريط الأعلى</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة (الشريط الأعلى)</dd></div><div class="row"><dt>الدور</dt><dd>كل الأدوار</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة وأي صفحة تانية (مثلًا قايمة الرحلات). بص على التاريخ والوقت في أول الشريط الأعلى، واستنى دقيقة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>التاريخ والوقت بخط <strong>عريض</strong> بلون رمادي غامق وجنبهم <strong>أيقونة تقويم</strong>، في كل الصفحات مش اللوحة بس، والوقت بيتحدّث لوحده. بالعربي بالأرقام العربية زي الأول.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardPageTest::test_the_top_bar_date_carries_its_icon_and_style</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#10" data-title="كارت الترحيب">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">10</span></label>
+        <h3>كارت الترحيب</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة (كارت الترحيب)</dd></div><div class="row"><dt>الدور</dt><dd>كل الأدوار</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة بأي حساب، وبعدين دوس «إدارة الملف الشخصي».</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>أيقونة + «مرحبًا بك» واسمك + سطر «الدور — اسم الشركة» (اسم الدور مقروء: «مدير النظام»، «سائق»… مش الاسم الداخلي) + رابط «إدارة الملف الشخصي» بيفتح صفحة ملفك الشخصي، وتحت الكارت موجة زخرفية ثابتة. اسم الدور في قايمة الحساب (الصورة فوق) مكتوب بنفس الشكل المقروء.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardPageTest::test_the_welcome_card_and_the_account_menu_show_the_role_as_people_read_it</code>, <code>test_every_role_opens_the_dashboard_with_its_blocks</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#11" data-title="كارت «إجمالي رحلات اليوم» وخطه ساعة بساعة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">11</span></label>
+        <h3>كارت «إجمالي رحلات اليوم» وخطه ساعة بساعة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة (كارت إجمالي رحلات اليوم)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (والكارت نفسه بنطاقه للكل ماعدا السائق)</dd></div><div class="row"><dt>الخطوات</dt><dd>اعمل رحلتين تاريخهم النهارده (الساعة 9 الصبح والساعة 2 الضهر مثلًا) ورحلة تاريخها امبارح بس اتسجّلت النهارده. افتح اللوحة ومرّر الماوس على الخط الأخضر تحت الكارت. وبعدين افتح اللوحة بـ<code>driver</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الكارت فيه «إجمالي رحلات اليوم» وتاريخ ووقت اللحظة (<code>2026-12-13 | 5:39 PM</code>) والعدد بالأخضر وتحته «رحلة». العدد = الرحلات اللي <strong>تاريخ الرحلة</strong> فيها النهارده بتوقيت الرياض (بكل حالاتها) — رحلة امبارح مش داخلة حتى لو اتسجّلت النهارده. الخط = 24 ساعة، والتلميح على كل ساعة بعدد رحلاتها (الساعتين اللي فيهم رحلات بـ1 والباقي صفر). السائق <strong>مالوش</strong> الكارت ده (كارت الترحيب بياخد مكانه).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_today_is_the_day_of_the_trip_in_the_apps_zone_hour_by_hour</code>, <code>test_each_role_gets_the_new_keys_it_may_see</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#12" data-title="شريحة «إحصائيات رحلات اليوم» في السلايدر">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">12</span></label>
+        <h3>شريحة «إحصائيات رحلات اليوم» في السلايدر</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة (أول شريحة في السلايدر)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (والشريحة نفسها بنطاقها عند كل الأدوار)</dd></div><div class="row"><dt>الخطوات</dt><dd>اعمل رحلتين تاريخهم النهارده، والغي واحدة منهم وكمّل التانية لحد الاعتماد النهائي. افتح اللوحة وبص على أول شريحة في السلايدر.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>«إحصائيات رحلات اليوم» + تاريخ ووقت اللحظة + «الإجمالي: n رحلة» وتحته الحالات الخمسة بأعدادها (رحلة مكتملة، معتمدة من العميل، رحلة ملغاة، بانتظار موافقة العميل، مرفوضة من العميل) والرسمة على الجنب. الإجمالي نفس رقم كارت «إجمالي رحلات اليوم» والملغاة داخلة فيه. لو السلايدر فيه شريحة واحدة بس (العميل والسائق) مابيلفّش ومفيش نقط.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_today_is_the_day_of_the_trip_in_the_apps_zone_hour_by_hour</code>, <code>test_each_role_gets_the_new_keys_it_may_see</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#13" data-title="ترتيب الكروت على مقاسات الشاشة المختلفة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">13</span></label>
+        <h3>ترتيب الكروت على مقاسات الشاشة المختلفة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة (ترتيب الصفوف)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لكل الأدوار)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة على شاشة عريضة (1600 بكسل أو أكتر)، وبعدين صغّر نافذة المتصفح تدريجيًا لحد مقاس الموبايل.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>على الشاشة العريضة: الترحيب وإجمالي اليوم والسلايدر في صف واحد، وتحتهم كارتي الرحلات جنب بعض، وتحتهم التعاقدات والخدمات جنب بعض، وفي الآخر الإشعارات. على الأصغر: السلايدر في سطر لوحده، وكل كارت من الصفين التانيين بعرض الصفحة، ومفيش حاجة بتتقطع أو تخرج برّه الكارت. والحساب اللي مالوش كارت التعاقدات (زي مدخل البيانات) «توزيع الخدمات الرئيسية» عنده بياخد الصف كله.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd>يدوي فقط (التخطيط في المتصفح)، و<code>Dashboard/DashboardPageTest::test_every_role_opens_the_dashboard_with_its_blocks</code> للكروت نفسها</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#14" data-title="العربي والإنجليزي والوضع الغامق">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">14</span></label>
+        <h3>العربي والإنجليزي والوضع الغامق</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>متطلبات عامة (اللغتين والوضع الغامق) + مستند توصيف اللوحة (الألوان والخطوط)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لكل الأدوار)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة بالإنجليزي، وبدّل للعربي من زرار اللغة. بعدين بدّل بين الوضع الفاتح والغامق من زرار الشكل في الشريط الأعلى، وبص على كل كارت وعلى شرايح السلايدر.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>بالعربي الصفحة من اليمين للشمال (الترحيب يمين والسلايدر شمال) وكل العناوين والحالات والوحدات مترجمة («رحلة»، «سائق»، «تعاقد»…)، وتواريخ الكروت بالشكل <code>2026-12-13 | 5:39 PM</code> بأرقام لاتينية في اللغتين. في الغامق كل النصوص والأرقام واضحة على الخلفية (مفيش نص غامق على خلفية غامقة) والرسوم بتاخد ألوان الوضع. تحت شرايح الموارد «على مستوى النظام» (ولمستخدم المتعهد «على مستوى شركتك»).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardPageTest::test_a_contractor_user_reads_his_resources_as_his_company_s</code>, <code>test_staff_read_their_resources_across_the_system</code> (والباقي يدوي)</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#15" data-title="لوحة مدير النظام">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">15</span></label>
+        <h3>لوحة مدير النظام</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة — مدير النظام</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (<code>admin</code>)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة بـ<code>admin</code> بعد تجهيز الرحلات والتعاقد.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كل الكروت: الترحيب، إجمالي رحلات اليوم، السلايدر بـ5 شرايح بنقط (رحلات اليوم، السائقين، المركبات، الحاويات، الصهاريج — «على مستوى النظام»)، كارتي الرحلات، <strong>التعاقدات</strong> بالعدد والتكلفة، توزيع الخدمات، آخر الإشعارات. الأرقام على كل رحلات وموارد وتعاقدات الشركة. الدوس على «عرض كل الإشعارات» بيفتح صفحة الإشعارات.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_staff_get_every_section</code>, <code>test_each_role_gets_the_new_keys_it_may_see</code>, <code>Dashboard/DashboardPageTest::test_every_role_opens_the_dashboard_with_its_blocks</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#16" data-title="لوحة مدخل البيانات">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">16</span></label>
+        <h3>لوحة مدخل البيانات</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة — مدخل البيانات</dd></div><div class="row"><dt>الدور</dt><dd>مدخل البيانات (<code>dataentry</code>)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة بـ<code>dataentry</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>زي مدير النظام بنفس أرقام الرحلات والموارد (السلايدر بـ5 شرايح «على مستوى النظام»)، <strong>من غير كارت التعاقدات</strong> — ومفيش أي رقم أو تكلفة تعاقد في أي مكان في الصفحة، و«توزيع الخدمات الرئيسية» بعرض الصف كله.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_data_entry_has_no_purchase_orders_section</code>, <code>test_each_role_gets_the_new_keys_it_may_see</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#17" data-title="لوحة المراقب">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">17</span></label>
+        <h3>لوحة المراقب</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة — المراقب</dd></div><div class="row"><dt>الدور</dt><dd>المراقب (<code>auditor</code>)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة بـ<code>auditor</code> وقارن بلوحة مدير النظام.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نفس لوحة مدير النظام بالظبط (كل الكروت والأرقام، <strong>ومعاها كارت التعاقدات</strong> بالعدد والتكلفة)، والصفحة عرض بس — مفيش فيها أي زرار إضافة أو تعديل.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_auditor_gets_the_purchase_orders_section</code>, <code>test_each_role_gets_the_new_keys_it_may_see</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#18" data-title="لوحة السائق وزرار «أضف رحلة جديدة»">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">18</span></label>
+        <h3>لوحة السائق وزرار «أضف رحلة جديدة»</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>§1.14 (&quot;من خلال لوحة التحكم في حساب السائق&quot;) + مستند توصيف اللوحة — السائق</dd></div><div class="row"><dt>الدور</dt><dd>السائق (<code>driver</code>)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة بـ<code>driver</code>، ودوس على «أضف رحلة جديدة».</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>كارت الترحيب <strong>عريض</strong> وجواه زرار «أضف رحلة جديدة» برسمة الشاحنة بيفتح فورم إنشاء رحلة السائق. <strong>مفيش</strong> كارت «إجمالي رحلات اليوم» ولا شرايح موارد ولا تعاقدات: السلايدر شريحة واحدة (رحلات اليوم) من غير نقط، وكارتي الرحلات وتوزيع الخدمات (بعرض الصف) والإشعارات — <strong>رحلاته هو بس</strong>. محدش غير السائق بيشوف الزرار ده.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_driver_gets_his_trips_and_the_create_button_only</code>, <code>test_only_the_driver_can_create_a_trip_from_the_dashboard</code>, <code>Dashboard/DashboardPageTest::test_only_the_driver_gets_the_add_trip_button</code>, <code>test_staff_do_not_get_the_add_trip_button_of_the_driver</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#19" data-title="لوحة مستخدم المتعهد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">19</span></label>
+        <h3>لوحة مستخدم المتعهد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة — مستخدم المتعهد</dd></div><div class="row"><dt>الدور</dt><dd>مستخدم المتعهد (<code>contractor.desert</code>)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة بـ<code>contractor.desert</code> وقارن أرقام الموارد بكروت صفحات السائقين والمركبات والأصول عنده، وأرقام الرحلات بقايمة رحلاته.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الترحيب + إجمالي رحلات اليوم + السلايدر بـ5 شرايح، والموارد فيها <strong>سائقو ومركبات وحاويات وصهاريج متعهده بس</strong> وتحت كل شريحة <strong>«على مستوى شركتك»</strong>. الرحلات = الرحلات اللي سائقه أو مركبته أو أي حاوية/صهريج تبعه فيها. <strong>من غير تعاقدات</strong> («توزيع الخدمات» بعرض الصف كله).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_a_contractor_user_sees_his_trips_and_his_resources_only</code>, <code>test_a_contractor_user_gets_the_split_of_his_own_assets_only</code>, <code>Dashboard/DashboardPageTest::test_a_contractor_user_reads_his_resources_as_his_company_s</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#20" data-title="لوحة مدير مشروعات العميل">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">20</span></label>
+        <h3>لوحة مدير مشروعات العميل</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة — مدير مشروعات العميل</dd></div><div class="row"><dt>الدور</dt><dd>مدير مشروعات العميل (<code>client.manager</code>)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة بـ<code>client.manager</code> وقارن بقايمة رحلاته وصفحة تعاقداته.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الترحيب + إجمالي رحلات اليوم + السلايدر <strong>شريحة واحدة</strong> (رحلات اليوم) من غير نقط — <strong>مفيش شرايح موارد</strong>. كارتي الرحلات وتوزيع الخدمات على <strong>رحلات مشروعاته بس</strong>، و<strong>كارت التعاقدات</strong> بعدد وتكلفة <strong>تعاقدات مشروعاته بس</strong> (مطابق لصفحة التعاقدات عنده).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_clients_project_manager_gets_trips_and_purchase_orders_but_no_resources</code>, <code>test_a_client_manager_gets_the_cost_of_his_projects_pos_only</code>, <code>test_a_client_manager_sees_one_project_trip_not_the_other_companys</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-dashboard#21" data-title="لوحة مراقب مشروعات العميل">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">21</span></label>
+        <h3>لوحة مراقب مشروعات العميل</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>مستند توصيف اللوحة — مراقب مشروعات العميل</dd></div><div class="row"><dt>الدور</dt><dd>مراقب مشروعات العميل (<code>client.auditor</code>)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح اللوحة بـ<code>client.auditor</code>.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>زي مدير مشروعات العميل (الترحيب + إجمالي رحلات اليوم + شريحة رحلات اليوم لوحدها + كارتي الرحلات + الإشعارات) على رحلات مشروعاته بس، <strong>من غير كارت التعاقدات</strong> — و«توزيع الخدمات الرئيسية» بعرض الصف كله.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Dashboard/DashboardApiTest::test_the_clients_project_auditor_has_no_purchase_orders_either</code>, <code>test_each_role_gets_the_new_keys_it_may_see</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>
@@ -4158,7 +4388,147 @@
     </article>
     </details>
   </section>
-  <p class="foot">اتولّد تلقائيًا من ملفات <code>docs/acceptance/week-*.md</code> بتاريخ 2026-12-03 — للتحديث: <code>node docs/acceptance/build-checklist.mjs</code>. متعدّلش الملف ده بإيدك.</p>
+
+  <section class="doc" data-doc="week-8-trip-form-order">
+    <h2 class="doc-title">قبول التنفيذ — فورم رحلة الموظف بالترتيب الجديد وقايمة تعاقدات المشروع والممثلين مع التوقيعات<small>آخر مزامنة: FRD V01.14 (2026-12-14)</small></h2>
+    
+    
+    <details open class="group">
+      <summary>قبول التنفيذ — فورم رحلة الموظف بالترتيب الجديد وقايمة تعاقدات المشروع والممثلين مع التوقيعات <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-8-trip-form-order#1" data-title="ترتيب حقول فورم الرحلة (إضافة وتعديل)">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">1</span></label>
+        <h3>ترتيب حقول فورم الرحلة (إضافة وتعديل)</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 14) — تعديل على ترتيب «إنشاء رحلة جديدة» و«تعديل بيانات الرحلة»</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>Trips ← Add. بص على ترتيب الحقول من فوق لتحت. وبعدين افتح أي رحلة ← Edit.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الترتيب: <strong>التاريخ والوقت ← شركة العميل ← المشروع ← السائق ← المركبة (ونوعها وسعتها) ← الخدمة الأساسية ← الخدمة الفرعية ← «الرحلة تحتاج اعتماد العميل» ← «الرحلة تحتاج إلى تعاقد» ← التعاقد</strong>، وبعدها الحاويات والموقع والصورة، والكمية والتكاليف والمستندات زي ما كانوا، وآخر كارت «الممثلون والتوقيعات» (مفيش كارت معتمدين في النص). في التعديل نفس الترتيب من غير سؤال «اعتماد العميل» (بيتسأل في الإنشاء بس).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripPagesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#2" data-title="قايمة الخدمة الأساسية فيها كل الخدمات المناسبة للمركبة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">2</span></label>
+        <h3>قايمة الخدمة الأساسية فيها كل الخدمات المناسبة للمركبة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 14) — <strong>تعديل على قاعدة الـFRD</strong> (كانت القايمة بتتضيّق بتعاقدات المشروع)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>Trips ← Add. اختار الشركة والمشروع والسائق والمركبة، وافتح قايمة «Main service».</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>القايمة فيها <strong>كل</strong> الخدمات الأساسية النشطة المناسبة لتصنيف المركبة، سواء ليها بند في تعاقدات المشروع أو لأ (في داتا التجربة: خدمة «التوريد» ظاهرة رغم إن مالهاش بند). والخدمة مابقتش بتستنى التعاقد ولا بتتمسح لما تغيّر «تحتاج إلى تعاقد».</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripOptionsTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#3" data-title="قايمة التعاقد بعد الخدمة: تعاقدات المشروع اللي فيها الخدمة دي بحالتها">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">3</span></label>
+        <h3>قايمة التعاقد بعد الخدمة: تعاقدات المشروع اللي فيها الخدمة دي بحالتها</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 14)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>Trips ← Add. اختار المشروع والسائق والمركبة. بص على قايمة «Purchase orders that include the service» قبل ما تختار الخدمة. وبعدين اختار خدمة عليها تعاقد، وافتح القايمة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>قبل الخدمة القايمة مقفولة. بعد الخدمة فيها تعاقدات المشروع <strong>اللي فيها بند للخدمة دي بس</strong> (ماعدا المعطّلة)، وجنب كل رقم <strong>«سارية»</strong> أو <strong>«غير سارية»</strong>، والتعاقد اللي هيتخصم منه متختار لوحده ومكتوب جنبه «(الافتراضي)». تحتها تكلفة الرحلة من البند. لو غيّرت الخدمة لخدمة تانية التعاقد المختار فيها، الاختيار بيفضل.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripOptionsTest</code>, <code>Trips/TripPagesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#4" data-title="كل تعاقدات المشروع تحت القايمة كروابط">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">4</span></label>
+        <h3>كل تعاقدات المشروع تحت القايمة كروابط</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 14)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام</dd></div><div class="row"><dt>الخطوات</dt><dd>Trips ← Add. اختار مشروع فيه أكتر من تعاقد (منهم واحد مايشملش الخدمة اللي هتختارها، أو منتهي). بص على «All purchase orders of the project» تحت قايمة التعاقد، قبل وبعد ما تختار الخدمة، ودوس على رقم.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>من أول ما تختار المشروع بتظهر <strong>كل</strong> تعاقدات المشروع (ماعدا المعطّلة)، والأحدث فوق، كل رقم <strong>رابط</strong> لصفحة تفاصيل التعاقد وجنبه «سارية» أو «غير سارية» (المنتهي أو اللي لسه مابدأش أو اللي رصيده كله خلص = «غير سارية»). بعد اختيار الخدمة، التعاقد اللي مافيهوش بند ليها مكتوب جنبه «لا يشمل هذه الخدمة». مفيش أي أرصدة ولا مبالغ في القايمة. لو المشروع مالوش تعاقدات: «لا توجد تعاقدات لهذا المشروع».</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripOptionsTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#5" data-title="مدخل البيانات بيشوف أرقام التعاقدات من غير روابط">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">5</span></label>
+        <h3>مدخل البيانات بيشوف أرقام التعاقدات من غير روابط</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 14) — مدخل البيانات مالوش صفحات التعاقدات</dd></div><div class="row"><dt>الدور</dt><dd>مدخل البيانات</dd></div><div class="row"><dt>الخطوات</dt><dd>ادخل بـ<code>dataentry</code>. Trips ← Add، واختار مشروع عليه تعاقد، وبص على «All purchase orders of the project».</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>نفس القايمة بالأرقام و«سارية/غير سارية»، بس الأرقام <strong>نص عادي من غير روابط</strong>، ومفيش أرصدة ولا مبالغ.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripOptionsTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#6" data-title="خدمة مالهاش تعاقد في المشروع: الرحلة «بدون تعاقد» لوحدها">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">6</span></label>
+        <h3>خدمة مالهاش تعاقد في المشروع: الرحلة «بدون تعاقد» لوحدها</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 14) + قاعدة «الرحلة بتتسجّل بعد ما بتحصل»</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>Trips ← Add. اختار مشروع عليه تعاقد، وبعدين خدمة <strong>مالهاش بند</strong> في تعاقداته (في داتا التجربة: «التوريد»). اكتب تكلفة الرحلة وكمّل واحفظ. اعمل رحلة تانية: اختار نفس الخدمة، وبعدين غيّرها لخدمة عليها تعاقد.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>قايمة التعاقد بتفضى وتتقفل، و«الرحلة تحتاج إلى تعاقد» بتتحوّل لـ«لا» لوحدها وتحتها «لا يوجد تعاقد يغطي هذا الاختيار…»، وخانة التكلفة بتتفتح للكتابة. الرحلة بتتحفظ «بدون تعاقد» بالتكلفة اللي كتبتها. في الرحلة التانية: لما ترجع لخدمة عليها تعاقد، «تحتاج إلى تعاقد» بترجع «نعم» والتعاقد بيتختار لوحده (إلا لو إنت اللي اخترت «لا» بإيدك).</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripPagesTest</code>, <code>Trips/TripOptionsTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#7" data-title="تعديل رحلة بالترتيب الجديد">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">7</span></label>
+        <h3>تعديل رحلة بالترتيب الجديد</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 14)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح رحلة على تعاقد ← Edit. اتأكد إن كل الحقول متعبّية (الخدمة والفرعية والتعاقد وقايمة تعاقدات المشروع). غيّر الخدمة لخدمة مالهاش تعاقد واكتب التكلفة واحفظ. وبعدين رجّعها لخدمتها الأولى واختار التعاقد واحفظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>الفورم بيفتح بالقيم المحفوظة من غير ما يمسح حاجة. الحفظ الأول: الرحلة «بدون تعاقد» بالتكلفة اليدوية. الحفظ التاني: الرحلة رجعت على التعاقد وتكلفتها من البند.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripPagesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#8" data-title="كارت «الممثلون والتوقيعات» في آخر الفورم بالتوقيع والختم المحفوظين">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">8</span></label>
+        <h3>كارت «الممثلون والتوقيعات» في آخر الفورم بالتوقيع والختم المحفوظين</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل («اختيار الممثلين ينتقل إلى أسفل مع التوقيعات» و«الاستدعاء التلقائي للتوقيع والختم من الملف الشخصي»)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>من الملف الشخصي ارفع توقيع وختم (Signature &amp; Stamp). Trips ← Add: بص على آخر كارت والرحلة محتاجة اعتماد العميل، وبعدين اختار «اعتماد العميل = لا». افتح كمان رحلة معتمدة من العميل ← Edit ← «Final approval».</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>آخر كارت في الفورم «الممثلون والتوقيعات» فيه قسمين جنب بعض (تحت بعض على الموبايل): <strong>ممثل GCM</strong> (إنت الافتراضي) و<strong>ممثل العميل</strong> (ممثل المشروع الافتراضي). والرحلة محتاجة اعتماد العميل بيظهر الاختيارين بس. أول ما الرحلة هتكتمل (من غير اعتماد العميل، أو الاعتماد النهائي، أو رفض الاعتراض) بتتفتح تحت كل واحد مساحة التوقيع والختم: توقيعك وختمك المحفوظين بيظهروا لوحدهم. لو العميل اعتمد الرحلة قبل كده، مكتوب إن توقيعه بيفضل زي ما هو ومابيتطلبش منك حاجة عنه.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripPagesTest</code>, <code>Trips/TripRepresentativesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#9" data-title="اختيار زميل ممثل لـGCM: المستندات باسمه وتوقيعه وختمه">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">9</span></label>
+        <h3>اختيار زميل ممثل لـGCM: المستندات باسمه وتوقيعه وختمه</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 15) — <strong>تعديل على قاعدة «توقيع من اعتمد»</strong></dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>اعمل حساب مدخل بيانات تاني وارفع له توقيع وختم من تعديل حسابه. Trips ← Add، «اعتماد العميل = لا»، واختاره في «ممثل GCM»، وكمّل واحفظ. افتح سند التسليم، وبعدين بص على «Details» وسجل الرحلة.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>أول ما تختاره بيظهر <strong>توقيعه وختمه هو</strong>. سند التسليم وبيان النفايات فيهم اسمه وتوقيعه وختمه (ورقم تليفونه في البيان). في التفاصيل: «أُكملت بواسطة» = إنت، و«الموقّع عن GCM» = زميلك. والسجل فيه سطر «استخدام التوقيع المحفوظ لممثل GCM المختار» باسمه ومين اللي عمله.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripRepresentativesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#10" data-title="ممثل GCM مالوش توقيع محفوظ: توقيع على الشاشة أو رفع صورة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">10</span></label>
+        <h3>ممثل GCM مالوش توقيع محفوظ: توقيع على الشاشة أو رفع صورة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 15)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>اختار في «ممثل GCM» حساب مالوش توقيع محفوظ. جرّب تحفظ من غير توقيع، وبعدين وقّع في المساحة، وبعدين جرّب «رفع صورة» بصورة توقيع وصورة ختم. كرّر وإنت مختار نفسك من غير توقيع محفوظ.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>من غير توقيع الحفظ بيقف برسالة تحت الخانة. التوقيع المرسوم أو الصورة المرفوعة بيتحفظوا على الرحلة دي بس، والختم اختياري. «احفظه في ملفي الشخصي» بتظهر <strong>لما تكون مختار نفسك بس</strong> (مابتكتبش في حساب حد تاني أبدًا). لو غيّرت الشخص، التوقيع المرسوم والصور المرفوعة بيتمسحوا.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripRepresentativesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#11" data-title="ممثل العميل المختار: توقيعه المحفوظ أو صورة مرفوعة">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">11</span></label>
+        <h3>ممثل العميل المختار: توقيعه المحفوظ أو صورة مرفوعة</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 15) + توقيع ممثل المشروع</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>Trips ← Add، «اعتماد العميل = لا». اختار في «ممثل العميل» حساب عميل ليه توقيع محفوظ، وبعدين حساب تاني مالوش. جرّب كمان تفضّي الاختيار.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>اللي له توقيع محفوظ بيظهر توقيعه وختمه، وبيتطبعوا باسمه في المستندات حتى لو مش هو ممثل المشروع. اللي مالوش: لازم ترفع صورة توقيعه (مفيش رسم على الشاشة للعميل) والختم اختياري، والاسم المطبوع اسمه هو. من غير اختيار: بيتاخد توقيع ممثل المشروع لو له توقيع محفوظ، وإلا بترفع صورة وتكتب اسم الموقّع.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripRepresentativesTest</code>, <code>Trips/ProjectRepresentativeSignatureTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#12" data-title="رحلة مكتملة قديمة: مستنداتها زي ما هي">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">12</span></label>
+        <h3>رحلة مكتملة قديمة: مستنداتها زي ما هي</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 15)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام (ونفس الكلام لمدخل البيانات)</dd></div><div class="row"><dt>الخطوات</dt><dd>افتح رحلة مكتملة ← Edit، وغيّر «ممثل GCM» أو «ممثل العميل» واحفظ. افتح سند التسليم قبل وبعد.</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>فوق الكارت مكتوب إن الرحلة مكتملة ومستنداتها محتفظة بالتوقيعات اللي اكتملت بيها، وباسم مين. بعد الحفظ السند بنفس الاسم والتوقيع والختم. والرحلات المكتملة قبل التعديل ده بتطبع نفس اللي كانت بتطبعه بالظبط.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripRepresentativesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    <article class="item" data-id="week-8-trip-form-order#13" data-title="مدخل البيانات ومدير النظام في «ممثل GCM»">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">13</span></label>
+        <h3>مدخل البيانات ومدير النظام في «ممثل GCM»</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>ملاحظات العميل (صف 15) + «مدخل البيانات مابيشوفش حساب مدير النظام»</dd></div><div class="row"><dt>الدور</dt><dd>مدخل البيانات</dd></div><div class="row"><dt>الخطوات</dt><dd>ادخل بـ<code>dataentry</code>. Trips ← Add وافتح قايمة «ممثل GCM». وبعدين افتح رحلة عملها مدير النظام ومعتمدة من العميل ← Edit ← «Final approval».</dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>القايمة فيها مدخلي البيانات النشطين بس (مدير النظام مش فيها). الرحلة اللي مدير النظام ممثلها بتفضل باسمه وبيظهر توقيعه وختمه في الفورم ده بس، وتقدر تعتمدها بيهم أو تختار نفسك أو زميل؛ وحساب مدير النظام نفسه لسه مابيتفتحش.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Trips/TripRepresentativesTest</code></dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+  </section>
+  <p class="foot">اتولّد تلقائيًا من ملفات <code>docs/acceptance/week-*.md</code> بتاريخ 2026-12-14 — للتحديث: <code>node docs/acceptance/build-checklist.mjs</code>. متعدّلش الملف ده بإيدك.</p>
 </div>
 
 <script>

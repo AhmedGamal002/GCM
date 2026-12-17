@@ -26,11 +26,12 @@ use Illuminate\Validation\ValidationException;
  * when either side changes.
  *
  * Nothing here looks at the PO: a trip is recorded after it happened, so it
- * is never refused on the PO side (ب6, product owner 2026-11-09 / 11-22). A
- * driver's main-service LIST is the FRD's (what the project's POs cover —
- * TripOptions::mainServices), but a driver's trip on a service no PO covers
- * is not refused: it is recorded "without PO" (TripPurchaseOrderLine::defaultFor
- * finds no line) and GCM enters its cost.
+ * is never refused on the PO side (ب6, product owner 2026-11-09 / 11-22). The
+ * main-service lists offer every service of the vehicle (TripOptions::mainServices,
+ * PH03 row 14) and the PO list follows the service; a staff trip "needs a PO"
+ * with no line for its service is refused by TripInput::pricing (422),
+ * and a driver's trip on a service no PO covers is recorded "without PO"
+ * (TripPurchaseOrderLine::defaultFor finds no line) and GCM enters its cost.
  */
 final class TripChoiceCheck
 {

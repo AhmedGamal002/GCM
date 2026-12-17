@@ -92,7 +92,8 @@ trait TripRequestRules
 
     /**
      * The completing step's signatures (TripSignatures::forCompletion): the client's uploaded by staff when
-     * the trip has none (د4) and GCM's representative's — saved or drawn now (د5).
+     * the trip has none (د4) and GCM's chosen representative's — their saved one (`use_saved_gcm_signature`), or
+     * one drawn / uploaded now, with an optional stamp (د5 as revised by PH03 row 15).
      */
     protected function completionRules(): array
     {
@@ -103,6 +104,7 @@ trait TripRequestRules
             'client_stamp' => $image,
             'client_signer_name' => ['nullable', 'string', 'max:255'],
             'gcm_signature' => $image,
+            'gcm_stamp' => $image,
             'use_saved_gcm_signature' => ['sometimes', 'boolean'],
             'save_gcm_signature' => ['sometimes', 'boolean'],
         ];
@@ -156,6 +158,7 @@ trait TripRequestRules
             'client_stamp' => $this->file('client_stamp'),
             'client_signer_name' => $this->input('client_signer_name'),
             'gcm_signature' => $this->file('gcm_signature'),
+            'gcm_stamp' => $this->file('gcm_stamp'),
             'use_saved_gcm_signature' => (bool) $this->input('use_saved_gcm_signature', false),
             'save_gcm_signature' => (bool) $this->input('save_gcm_signature', false),
         ], fn ($v) => $v !== null);

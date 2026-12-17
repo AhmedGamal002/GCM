@@ -66,6 +66,8 @@ class ContractorResource extends JsonResource
             'vehicles_count' => (int) ($this->vehicles_count ?? 0),
             'containers_count' => (int) ($this->containers_count ?? 0),
             'tanks_count' => (int) ($this->tanks_count ?? 0),
+            // The trips it took part in (TripStatistics::forContractor) — set by the show endpoint only, never a list row.
+            'trip_stats' => $this->when(isset($this->trip_stats), fn () => $this->trip_stats),
 
             'updated_by_name' => $this->whenLoaded('updatedBy', fn () => $this->updatedBy?->name),
             'updated_at' => $this->updated_at,

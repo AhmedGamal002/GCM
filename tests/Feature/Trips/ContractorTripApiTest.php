@@ -11,8 +11,8 @@ use App\Models\Vehicle;
 use Illuminate\Testing\TestResponse;
 
 /**
- * Part 7.7 — the contractor user's side of the trips API: the trips whose driver OR vehicle is his contractor's (not
- * the containers — ج19), what he sees of one (ج18: no costs, no PO number, no history; the facility and the delivery
+ * Part 7.7 — the contractor user's side of the trips API: the trips his contractor took part in — driver, vehicle or
+ * container/tank (ج19 as revised by PH03 row 7), what he sees of one (ج18: no costs, no PO number, no history; the facility and the delivery
  * note number yes), the delivery note document (8.1) but never the waste manifest or the combined PDF, his export,
  * and nothing he can change. One actor per test (the sanctum guard caches the first user).
  */
@@ -65,14 +65,16 @@ class ContractorTripApiTest extends TripTestCase
         $this->assertSame([$trip->id], collect($this->read('trips')->assertOk()->json('data'))->pluck('id')->all());
     }
 
-    public function test_the_containers_do_not_count(): void
+    /** ج19 as revised by PH03 row 7: a trip his container or tank took part in is his too, as is. */
+    public function test_he_sees_a_trip_of_his_container(): void
     {
         $trip = $this->createAwaiting();
         Asset::whereKey($this->goingAsset->id)->update(['affiliation' => 'contractor', 'contractor_id' => $this->contractor->id]);
-        Asset::whereKey($this->returningAsset->id)->update(['affiliation' => 'contractor', 'contractor_id' => $this->contractor->id]);
 
-        $this->assertSame([], $this->read('trips')->assertOk()->json('data'));
-        $this->read("trips/{$trip->id}")->assertNotFound();
+        $this->assertSame([$trip->id], collect($this->read('trips')->assertOk()->json('data'))->pluck('id')->all());
+        $this->read("trips/{$trip->id}")->assertOk()
+            ->assertJsonPath('data.driver.name', $this->driver->user->name)
+            ->assertJsonMissingPath('data.trip_cost');
     }
 
     public function test_another_contractors_trip_is_a_404_and_not_in_the_list_or_the_counters(): void

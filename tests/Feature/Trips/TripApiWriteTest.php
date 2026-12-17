@@ -64,7 +64,7 @@ class TripApiWriteTest extends TripTestCase
         $this->assertSame('awaiting_client_approval', $response->json('data.status'));
         $this->assertSame('ALN-T0001', $response->json('data.code'));
         $this->assertSame($this->dataEntry->id, $response->json('data.gcm_approver.id'), 'FRD: the default GCM approver is the creator.');
-        $this->assertSame(1, $this->tripsUsed(), 'The quota is charged at creation (ج1).');
+        $this->assertSame(0, $this->tripsUsed(), 'Deducted when the client approves, not at creation (ج1 as revised).');
     }
 
     public function test_a_trip_created_completed_needs_the_signatures_but_no_code(): void

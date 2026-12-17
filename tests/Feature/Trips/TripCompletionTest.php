@@ -223,13 +223,14 @@ class TripCompletionTest extends TripTestCase
         ));
     }
 
+    /** Chosen on the trip (TripRepresentativesTest has the trips where somebody else is — PH03 row 15). */
     public function test_the_completing_staff_member_signs_with_the_saved_signature_and_own_stamp(): void
     {
         $this->dataEntry->forceFill([
             'signature_image' => $this->image('sig.png')->store('user-signatures/'.$this->dataEntry->id, 'local'),
             'stamp_image' => $this->image('stamp.png')->store('user-stamps/'.$this->dataEntry->id, 'local'),
         ])->save();
-        $trip = $this->clientApprove($this->createAwaiting());
+        $trip = $this->clientApprove($this->createAwaiting(['gcm_approver_id' => $this->dataEntry->id]));
 
         $this->assertArrayHasKey('gcm_signature', $this->errorsOf(
             fn () => app(\App\Domain\Trips\Actions\FinalApproveTripAction::class)->execute($trip, $this->dataEntry, []),

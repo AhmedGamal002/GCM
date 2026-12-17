@@ -10,8 +10,10 @@ use App\Domain\Settings\Mail\MailTenant;
 use App\Domain\Settings\Mail\TenantMailManager;
 use App\Domain\Reports\Sustainability\Listeners\KeepTripDocumentsReady;
 use App\Domain\Trips\Events\TripEventRecorded;
+use App\Domain\Users\Mail\PasswordResetMail;
 use App\Models\PersonalAccessToken;
 use App\Support\SafeExcelValueBinder;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
@@ -53,6 +55,13 @@ class AppServiceProvider extends ServiceProvider
     Event::listen(TripEventRecorded::class, NotifyAboutTripEvent::class);
     Event::listen(TripEventRecorded::class, KeepTripDocumentsReady::class);
     Event::listen(PurchaseOrderLineStatusChanged::class, NotifyAboutContractLineStatus::class);
+
+    // The "forgot password" e-mail in our layout and language (see PasswordResetMail); the link is Laravel's own.
+    ResetPassword::toMailUsing(fn ($user, #[\SensitiveParameter] string $token) => (new PasswordResetMail(
+      $user,
+      url(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false)),
+      (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60),
+    ))->to($user->getEmailForPasswordReset()));
 
     // Excel exports must not turn user-typed "=..." text into formulas — see SafeExcelValueBinder.
     config()->set('excel.value_binder.default', SafeExcelValueBinder::class);

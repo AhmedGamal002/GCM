@@ -33,6 +33,7 @@
     .doc-title { font-size: 13pt; font-weight: bold; color: #1b2a5c; text-align: right; letter-spacing: 0.5pt; }
     .doc-number { font-size: 11pt; font-weight: bold; color: #b3261e; text-align: right; }
     .doc-trip { font-size: 7pt; color: #5b6478; text-align: right; }
+    .doc-preview { font-size: 8pt; font-weight: bold; color: #b3261e; text-align: right; letter-spacing: 0.4pt; }
 
     /* Label / value grids. */
     table.grid { margin-bottom: 6pt; }
@@ -61,9 +62,12 @@
     table.signs td { border: 0.6pt solid #8592b8; padding: 4pt 5pt; width: 50%; }
     .sign-title { font-weight: bold; color: #1b2a5c; margin-bottom: 4pt; }
     .sign-line { margin-bottom: 3pt; white-space: nowrap; }
-    .sign-images { height: 48pt; }
+    /* _sign-images: undoes what the table around it (signs / grid) gives its cells. */
+    table.signs table.sign-images, table.grid table.sign-images { width: auto; margin: 0; }
+    table.signs table.sign-images td, table.grid table.sign-images td { width: auto; height: 48pt; border: none; padding: 0 8pt 0 0; background: none; }
+    .sign-images img { display: block; }
     .sign-images img.signature { max-height: 44pt; max-width: 140pt; }
-    .sign-images img.stamp { max-height: 48pt; max-width: 70pt; margin-left: 8pt; }
+    .sign-images img.stamp { max-height: 48pt; max-width: 70pt; }
     .blank { height: 22pt; }
     .certification { border: 0.6pt solid #8592b8; border-top: none; padding: 4pt 5pt; font-size: 7.5pt; }
 

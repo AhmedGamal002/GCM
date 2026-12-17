@@ -70,7 +70,12 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('dv-code').textContent = d.code;
     document.getElementById('dv-email').textContent = d.email;
     document.getElementById('dv-phone').textContent = d.phone;
-    document.getElementById('dv-affiliation').textContent = d.affiliation === 'gcm' ? 'GCM' : d.entity_name || d.affiliation;
+    // A contractor's driver: the contractor's name links to its page (PH03 row 9) for whoever may open it.
+    window.gcmSetLink(
+      document.getElementById('dv-affiliation'),
+      d.affiliation === 'gcm' ? 'GCM' : d.entity_name || d.affiliation,
+      d.affiliation === 'contractor' && d.contractor && t.contractor_view_url_base ? t.contractor_view_url_base + '/' + d.contractor.id : null
+    );
     document.getElementById('dv-default-vehicle').textContent = d.default_vehicle
       ? d.default_vehicle.plate + (d.default_vehicle.category ? ' — ' + d.default_vehicle.category : '')
       : (t.not_set || '—');

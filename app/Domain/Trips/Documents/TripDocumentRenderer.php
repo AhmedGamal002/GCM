@@ -23,8 +23,9 @@ final class TripDocumentRenderer
     /**
      * @param  list<string>  $kinds  TripDocuments kinds, in page order
      * @param  bool  $forReport  the sustainability report's copy: the receipt photo scaled down (TripDocumentData::forReport)
+     * @param  bool  $preview  the layout preview: no numbers, names, signatures or stamps (TripDocumentData::forPreview)
      */
-    public static function pdf(Trip $trip, array $kinds, bool $forReport = false): string
+    public static function pdf(Trip $trip, array $kinds, bool $forReport = false, bool $preview = false): string
     {
         // The middle pages of a long list are drawn on the canvas (TripDocumentListPages): the view registers
         // them while it renders, the callback draws them while DomPDF renders.
@@ -34,7 +35,7 @@ final class TripDocumentRenderer
 
         return $wrapper
             ->setPaper('a4')
-            ->loadView('tenant.trips.documents.pdf', ['pages' => [self::pages($trip, $kinds, $forReport)]])
+            ->loadView('tenant.trips.documents.pdf', ['pages' => [self::pages($trip, $kinds, $forReport, $preview)]])
             ->output();
     }
 
@@ -45,9 +46,13 @@ final class TripDocumentRenderer
      * @param  list<string>  $kinds
      * @return array{doc: array<string, mixed>, kinds: list<string>}
      */
-    public static function pages(Trip $trip, array $kinds, bool $forReport = false): array
+    public static function pages(Trip $trip, array $kinds, bool $forReport = false, bool $preview = false): array
     {
-        $doc = $forReport ? TripDocumentData::forReport($trip) : TripDocumentData::for($trip);
+        $doc = match (true) {
+            $preview => TripDocumentData::forPreview($trip),
+            $forReport => TripDocumentData::forReport($trip),
+            default => TripDocumentData::for($trip),
+        };
 
         $kinds = array_values(array_filter($kinds, fn (string $kind) => match ($kind) {
             TripDocuments::RECYCLE_RECEIPT => $doc['receipt']['image'] !== null,

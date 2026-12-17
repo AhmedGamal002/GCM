@@ -4,9 +4,13 @@ namespace Tests\Feature\Trips;
 
 use App\Domain\Services\Actions\UpdateMainServiceStatusAction;
 use App\Domain\Services\Exceptions\MainServiceInUseException;
+use App\Models\Contractor;
+use App\Models\Driver;
 use App\Models\MainService;
 use App\Models\SubService;
 use App\Models\Trip;
+use App\Models\User;
+use App\Models\Vehicle;
 
 /**
  * Part 7.7 — what the other modules know about trips: the "used" locks of the services (ج5: any trip that wasn't
@@ -155,16 +159,16 @@ class TripLinksTest extends TripTestCase
     public function test_a_contractor_user_gets_the_table_without_the_pickers_he_may_not_read(): void
     {
         $this->withoutVite();
-        $contractor = \App\Models\Contractor::factory()->create();
-        \App\Models\Vehicle::whereKey($this->vehicle->id)->update(['affiliation' => 'contractor', 'contractor_id' => $contractor->id]);
-        \App\Models\Driver::whereKey($this->driver->id)->update(['contractor_id' => $contractor->id]);
+        $contractor = Contractor::factory()->create();
+        Vehicle::whereKey($this->vehicle->id)->update(['affiliation' => 'contractor', 'contractor_id' => $contractor->id]);
+        Driver::whereKey($this->driver->id)->update(['contractor_id' => $contractor->id]);
 
-        $this->actingAs(\App\Models\User::factory()->contractorUser($contractor)->create(), 'web');
+        $this->actingAs(User::factory()->contractorUser($contractor)->create(), 'web');
 
         foreach (["/app/vehicle/view/{$this->vehicle->id}", "/app/driver/view/{$this->driver->id}"] as $url) {
             $this->get($url)->assertOk()
                 ->assertSee('id="et-table"', false)
-                ->assertSee('refFilters: false', false)
+                ->assertSee('pickers: []', false)
                 ->assertSee('contractor-trip\/view', false)
                 ->assertDontSee('id="et-company"', false)
                 ->assertDontSee('id="et-project"', false);
@@ -186,7 +190,7 @@ class TripLinksTest extends TripTestCase
     public function test_the_trips_list_narrows_to_one_vehicle_or_one_driver(): void
     {
         $this->createAwaiting();
-        $other = \App\Models\Driver::factory()->create();
+        $other = Driver::factory()->create();
         $this->makeCompatible($other, $this->vehicle);
         $this->createAwaiting(['driver_id' => $other->id]);
 

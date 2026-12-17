@@ -66,8 +66,13 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('vv-embedded').textContent = v.has_embedded_container
       ? `${t[v.embedded_container_type] || v.embedded_container_type}${v.embedded_capacity_category ? ' — ' + v.embedded_capacity_category.name : ''}`
       : '—';
-    document.getElementById('vv-affiliation').textContent = v.affiliation === 'gcm' ? t.gcm || 'GCM' : v.entity_name || t.contractor || v.affiliation;
-    document.getElementById('vv-entity').textContent = v.entity_name || '';
+    // Affiliation = GCM or "Contractor"; the entity = GCM's name, or the contractor's linking to its page (PH03 row 10).
+    document.getElementById('vv-affiliation').textContent = v.affiliation === 'gcm' ? t.gcm || 'GCM' : t.contractor || v.affiliation;
+    window.gcmSetLink(
+      document.getElementById('vv-entity'),
+      v.entity_name,
+      v.affiliation === 'contractor' && v.contractor && t.contractor_view_url_base ? t.contractor_view_url_base + '/' + v.contractor.id : null
+    );
 
     if (v.updated_by_name && t.last_updated_by) {
       const at = v.updated_at ? new Date(v.updated_at).toLocaleString() : '';

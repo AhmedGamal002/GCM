@@ -11,6 +11,7 @@ import './gcm-affiliation';
 import './gcm-prefix-check';
 import './expiry-bar';
 import './gcm-attachment';
+import './gcm-link';
 import './gcm-confirm';
 import './gcm-geo';
 import './gcm-camera';
@@ -42,7 +43,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // Navbar current date & time (FRD: topbar shows the current date and time
-// live) — see navbar.blade.php's #navbar-datetime.
+// live) — see navbar.blade.php's #navbar-datetime: the text only, the calendar
+// icon beside it and the colour/weight (.gcm-navbar-datetime) stay put.
 document.addEventListener('DOMContentLoaded', function () {
   const el = document.getElementById('navbar-datetime');
   if (!el) return;
@@ -50,10 +52,14 @@ document.addEventListener('DOMContentLoaded', function () {
   // Platform (Super Admin) pages stay English regardless of the tenant-side
   // session locale — see PROJECT_NOTES.md's Platform-pages-are-always-English rule.
   const isPlatform = window.location.pathname.startsWith('/platform');
-  const locale = !isPlatform && document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-US';
+  const arabic = !isPlatform && document.documentElement.lang === 'ar';
 
+  // The same shape in both languages: day/month/year, then the time (17/12/2026, 12:08 PM).
   function render() {
-    el.textContent = new Date().toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
+    const now = new Date();
+    el.textContent = arabic
+      ? now.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })
+      : now.toLocaleDateString('en-GB') + ', ' + now.toLocaleTimeString('en-US', { timeStyle: 'short' });
   }
 
   render();

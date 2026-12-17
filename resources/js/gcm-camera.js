@@ -6,6 +6,8 @@
  *   photo.blob      Blob (image/jpeg)        photo.file   File ('trip-photo-….jpg')
  *   photo.takenAt   Date                     photo.width / photo.height
  *
+ * The GCM logo (window.gcmLogoUrl) sits at the other end of the stamp band, on a white disc because its letters are navy.
+ *
  * It opens a full-screen camera view (rear camera when there is one), "Take photo" freezes the frame with the
  * stamp on it, then "Use photo" resolves or "Retake" goes back to the live view. There is deliberately no
  * <input type="file"> anywhere in it. (A browser cannot prove a picture came from the camera — the server keeps
@@ -84,8 +86,33 @@ function button(label, classes, icon) {
   return b;
 }
 
+/** Starts loading the logo. `crossOrigin` so it can never taint the canvas (toBlob would throw): if it can't load, the photo has no logo. */
+function loadLogo() {
+  if (!window.gcmLogoUrl) return null;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.src = window.gcmLogoUrl;
+
+  return img;
+}
+
+/** The logo at the right end of the band (the text is at the left), in a white disc. */
+function drawLogo(ctx, logo, w, h, band, pad) {
+  if (!logo || !logo.complete || !logo.naturalWidth) return;
+  const margin = Math.round(pad * 0.4);
+  const d = band - margin * 2;
+  const x = w - pad - d;
+  const y = h - band + margin;
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(x + d / 2, y + d / 2, d / 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.drawImage(logo, x, y, d, d);
+}
+
 /** Draws the frame, then the stamp band along its bottom edge. */
-function drawStamped(video, takenAt, opts) {
+function drawStamped(video, takenAt, opts, logo) {
   const sourceW = video.videoWidth;
   const sourceH = video.videoHeight;
   const ratio = Math.min(1, MAX_SIDE / Math.max(sourceW, sourceH));
@@ -118,6 +145,7 @@ function drawStamped(video, takenAt, opts) {
   lines.forEach(function (line, i) {
     ctx.fillText(line, pad, h - band + pad + i * size * 1.25);
   });
+  drawLogo(ctx, logo, w, h, band, pad);
 
   return canvas;
 }
@@ -166,6 +194,7 @@ window.gcmCamera = {
       const previousOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
 
+      const logo = loadLogo();
       let stream = null;
       let photo = null;
       let settled = false;
@@ -213,7 +242,7 @@ window.gcmCamera = {
         if (!video.videoWidth) return; // the first frame has not arrived yet
 
         const takenAt = new Date();
-        const canvas = drawStamped(video, takenAt, opts);
+        const canvas = drawStamped(video, takenAt, opts, logo);
         shoot.disabled = true;
 
         canvas.toBlob(

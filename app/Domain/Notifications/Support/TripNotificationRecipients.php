@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  *  - GCM staff: the System Admin and Data Entry (the FRD names no one else; the Auditor is not a recipient);
  *  - the client: the project's manager / auditor accounts — the default approver for "needs your approval"
  *    (ج6/ج17, ClientApproverResolver), every account that sees the project for the rest;
- *  - the contractor: the contractor users of the contractor whose driver OR vehicle is on the trip (ج19).
+ *  - the contractor: the contractor users of every contractor that took part in the trip — driver, vehicle or container (ج19 as revised, PH03 row 7).
  */
 final class TripNotificationRecipients
 {
@@ -59,11 +59,19 @@ final class TripNotificationRecipients
             ->get();
     }
 
-    /** Contractor users of the contractor(s) owning the trip's driver or vehicle. @return Collection<int, User> */
+    /**
+     * Contractor users of the contractor(s) that took part in the trip — its driver, vehicle, going or returning
+     * container/tank: the same trips they see (Trip::scopeInvolvingContractor). @return Collection<int, User>
+     */
     public function contractorUsers(Trip $trip): Collection
     {
-        $trip->loadMissing('driver', 'vehicle');
-        $contractors = array_values(array_filter([$trip->driver?->contractor_id, $trip->vehicle?->contractor_id]));
+        $trip->loadMissing('driver', 'vehicle', 'goingAsset', 'returningAsset');
+        $contractors = array_values(array_unique(array_filter([
+            $trip->driver?->contractor_id,
+            $trip->vehicle?->contractor_id,
+            $trip->goingAsset?->contractor_id,
+            $trip->returningAsset?->contractor_id,
+        ])));
 
         if ($contractors === []) {
             return new Collection;

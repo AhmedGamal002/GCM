@@ -15,10 +15,11 @@ use App\Models\User;
 /**
  * FRD §1.14 — GCM rejects the client's objection and completes the trip
  * without the client's approval. Like every path to `completed`
- * (CompleteTrip): the completion requirements, the client's signature
- * uploaded by staff (the client never signed — د4) and the acting staff
- * member's own (د5); optional last corrections on the way. The client's
- * comment stays on the trip. OTP on the route (7.3).
+ * (CompleteTrip): the completion requirements, the client's signature (the
+ * client never signed: the chosen representative's saved one, or one staff
+ * upload — د4) and that of GCM's chosen representative (PH03 row 15);
+ * optional last corrections on the way. The client's comment stays on the
+ * trip. OTP on the route (7.3).
  */
 class RejectClientObjectionAction
 {

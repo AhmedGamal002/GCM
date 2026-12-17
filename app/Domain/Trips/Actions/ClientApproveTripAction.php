@@ -22,8 +22,9 @@ use Illuminate\Validation\ValidationException;
  * manager or auditor of the project's company who sees the project (ج6).
  *
  * On the way they may change the sub-service under the same main service
- * (the FRD; the quota is on the main service, so nothing is re-charged).
- * If the trip's facility doesn't serve the new sub-service it is cleared,
+ * (the FRD; the quota is on the main service, so the line stays the same).
+ * The approval deducts nothing from the PO line: the trip is deducted when it is
+ * completed (TripConsumesQuota). If the trip's facility doesn't serve the new sub-service it is cleared,
  * and GCM picks a fitting one before the final approval — the client's
  * approval isn't blocked by it (decision ج7); the history records the
  * change. The new sub-service must suit the trip's container like on the
@@ -64,6 +65,7 @@ class ClientApproveTripAction
 
             $trip->status = Trip::STATUS_CLIENT_APPROVED;
             $trip->client_approved_by = $client->id;
+            $trip->client_approver_id = $client->id; // whoever approved IS the client's representative from now on (locked: TripInput)
             $trip->client_approved_at = now();
             $trip->updated_by = $client->id;
             $trip->save();
@@ -74,6 +76,8 @@ class ClientApproveTripAction
                 'reason' => $trip->client_comment,
                 'changes' => TripChanges::diff($before, TripChanges::snapshot($trip)),
             ]);
+
+            // No PO deduction here: a trip is deducted only when it is completed (ج1 as revised, TripConsumesQuota).
 
             return $trip;
         });

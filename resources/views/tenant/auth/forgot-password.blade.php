@@ -3,7 +3,7 @@ $customizerHidden = 'customizer-hide';
 @endphp
 @extends('layouts/layoutMaster')
 
-@section('title', 'Forgot Password Basic - Pages')
+@section('title', __('Forgot Password'))
 
 @section('page-style')
 @vite([

@@ -45,11 +45,12 @@ class OwnerOffOpenTripsTest extends TripTestCase
         $this->companyOff();
 
         $this->assertSame(Trip::STATUS_AWAITING_CLIENT_APPROVAL, $trip->fresh()->status);
-        $this->assertSame(1, $this->tripsUsed());
+        $this->assertSame(0, $this->tripsUsed(), 'Not deducted before the client approves.');
 
         $trip = $this->finalApprove($trip->fresh(), ['client_signature' => $this->image('c.png'), 'client_signer_name' => 'Site Supervisor'], ['quantity_ton' => 2]);
 
         $this->assertSame(Trip::STATUS_COMPLETED, $trip->status);
+        $this->assertSame(1, $this->tripsUsed(), 'Deducted at completion without the client.');
         // The going container still enters the project it was left in.
         $this->assertSame($this->project->id, $this->goingAsset->fresh()->project_id);
     }

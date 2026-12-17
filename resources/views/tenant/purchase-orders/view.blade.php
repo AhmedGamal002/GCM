@@ -3,7 +3,21 @@
 @section('title', __('Purchase Order Details'))
 
 @section('vendor-style')
-@vite(['resources/assets/vendor/scss/pages/page-user-view.scss'])
+@vite([
+  'resources/assets/vendor/scss/pages/page-user-view.scss',
+  'resources/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.scss',
+  'resources/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.scss',
+  'resources/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.scss',
+  'resources/assets/vendor/libs/select2/select2.scss'
+])
+@endsection
+
+@section('vendor-script')
+@vite([
+  'resources/assets/vendor/libs/moment/moment.js',
+  'resources/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js',
+  'resources/assets/vendor/libs/select2/select2.js'
+])
 @endsection
 
 @section('page-script')
@@ -39,7 +53,7 @@
   };
   window.poViewId = {{ $purchaseOrderId }};
 </script>
-@vite(['resources/assets/js/app-po-view.js'])
+@vite(['resources/assets/js/datatables-server-side.js', 'resources/assets/js/app-po-view.js'])
 @endsection
 
 @section('content')
@@ -126,6 +140,9 @@
     {{-- "تفاصيل بنود التعاقد": one card per main service with how its quota is counted and what is left of each part. --}}
     <h5 class="mb-4">{{ __('Contract Services') }}</h5>
     <div id="pov-services"></div>
+
+    {{-- PH03 row 12: the trips on this PO's items --}}
+    @include('tenant.trips._entity-trips', ['kind' => 'purchase_order', 'entityId' => $purchaseOrderId])
   </div>
 </div>
 

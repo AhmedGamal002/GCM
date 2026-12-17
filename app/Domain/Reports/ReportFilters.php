@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
  *  period       today | week | month | quarter | year | custom (date_from / date_to) — the date of the trip;
  *  company_id   the client company;            project_id   the project;
  *  sub_service_id                              status       the trip's approval status (any of the five);
- *  vehicle_id   driver_id                      contractor_id  whose driver OR vehicle it is (like the trips list);
+ *  vehicle_id   driver_id                      contractor_id  the trips it took part in (Trip::scopeInvolvingContractor, like the trips list);
  *  facility_id  the recycling facility (the trip's intermediate facility).
  *
  * Always on top of Trip::scopeVisibleTo — a client never reaches another project's trip, whatever he sends.
@@ -48,9 +48,7 @@ final class ReportFilters
             ->when(in_array($request->string('status')->toString(), Trip::STATUSES, true), fn ($q) => $q->where('trips.status', $request->string('status')->toString()))
             ->when($request->filled('vehicle_id'), fn ($q) => $q->where('trips.vehicle_id', $int('vehicle_id')))
             ->when($request->filled('driver_id'), fn ($q) => $q->where('trips.driver_id', $int('driver_id')))
-            ->when($request->filled('contractor_id'), fn ($q) => $q->where(fn ($w) => $w
-                ->whereHas('driver', fn ($d) => $d->where('drivers.contractor_id', $int('contractor_id')))
-                ->orWhereHas('vehicle', fn ($v) => $v->where('vehicles.contractor_id', $int('contractor_id')))))
+            ->when($request->filled('contractor_id'), fn ($q) => $q->involvingContractor($int('contractor_id')))
             ->when($request->filled('facility_id'), fn ($q) => $q->where('trips.intermediate_facility_id', $int('facility_id')));
     }
 

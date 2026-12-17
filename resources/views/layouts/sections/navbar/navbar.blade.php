@@ -44,7 +44,7 @@ $navbarUserPhotoUrl = (Auth::check() && Auth::user() instanceof \App\Models\User
       <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
 
         <!-- Current date & time — pinned to the opposite end of the bar from the icon cluster (client preference; the FRD just lists it first) -->
-        <small id="navbar-datetime" class="text-muted text-nowrap"></small>
+        <small class="gcm-navbar-datetime text-nowrap"><i class="ti ti-calendar-time" aria-hidden="true"></i><span id="navbar-datetime"></span></small>
 
        <ul class="navbar-nav flex-row align-items-center ms-auto">
           <!-- Language -->

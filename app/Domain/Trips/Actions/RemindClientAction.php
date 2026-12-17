@@ -66,7 +66,7 @@ class RemindClientAction
                 }
 
                 $trip->loadMissing('project');
-                $url = url('/app/trip/view/'.$trip->id);
+                $url = route('app-client-trip-view', $trip->id); // the client's page: /app/trip/* is GCM staff only (403)
 
                 // Written in the same transaction as the e-mails: a failure sends nothing and records nothing.
                 TripHistory::record($trip, TripEvent::CLIENT_REMINDED, $actor, [

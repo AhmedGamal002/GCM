@@ -6,13 +6,17 @@
 @vite([
   'resources/assets/vendor/scss/pages/page-user-view.scss',
   'resources/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.scss',
-  'resources/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.scss'
+  'resources/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.scss',
+  'resources/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.scss',
+  'resources/assets/vendor/libs/select2/select2.scss'
 ])
 @endsection
 
 @section('vendor-script')
 @vite([
-  'resources/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js'
+  'resources/assets/vendor/libs/moment/moment.js',
+  'resources/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js',
+  'resources/assets/vendor/libs/select2/select2.js'
 ])
 @endsection
 
@@ -48,7 +52,7 @@
   };
   window.subServiceViewId = {{ $serviceId }};
 </script>
-@vite('resources/assets/js/app-sub-service-view.js')
+@vite(['resources/assets/js/datatables-server-side.js', 'resources/assets/js/app-sub-service-view.js'])
 @endsection
 
 @section('content')
@@ -141,6 +145,9 @@
         </table>
       </div>
     </div>
+
+    {{-- PH03 row 11: the sub service's trips --}}
+    @include('tenant.trips._entity-trips', ['kind' => 'sub_service', 'entityId' => $serviceId])
   </div>
 </div>
 

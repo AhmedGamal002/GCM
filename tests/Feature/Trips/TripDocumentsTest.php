@@ -286,16 +286,133 @@ class TripDocumentsTest extends TripTestCase
 
         $documents = $this->read($this->clientAuditor, "trips/{$trip->id}")->assertOk()->json('data.documents');
 
-        $this->assertSame(['delivery_note', 'waste_manifest', 'export_url'], array_keys($documents));
+        $this->assertSame(['delivery_note', 'waste_manifest', 'export_url', 'preview'], array_keys($documents));
         $this->assertSame('DN-100001', $documents['delivery_note']['number'], 'reserved at completion, before anyone opens it');
         $this->assertNull($documents['export_url']);
+        $this->assertSame([], $documents['preview'], 'a completed trip has the real documents, not a preview');
     }
 
-    public function test_an_unfinished_trip_lists_no_documents(): void
+    public function test_an_unfinished_trip_lists_no_documents_only_their_previews(): void
     {
         $trip = $this->createAwaiting();
 
-        $this->assertSame(['export_url' => null], $this->read($this->admin, "trips/{$trip->id}")->assertOk()->json('data.documents'));
+        $documents = $this->read($this->admin, "trips/{$trip->id}")->assertOk()->json('data.documents');
+
+        $this->assertSame(['export_url', 'preview'], array_keys($documents));
+        $this->assertNull($documents['export_url']);
+        $this->assertSame(['delivery_note', 'waste_manifest'], array_keys($documents['preview']));
+        $this->assertStringEndsWith("/api/v1/trips/{$trip->id}/documents/delivery-note/preview", $documents['preview']['delivery_note']);
+    }
+
+    // ------------------------------------------------------------ the layout preview (client request 2026-12-13)
+
+    public function test_the_preview_opens_inline_before_completion_and_reserves_no_number(): void
+    {
+        $trip = $this->clientApprove($this->createAwaiting());
+
+        foreach (['delivery-note', 'waste-manifest'] as $kind) {
+            $response = $this->read($this->admin, "trips/{$trip->id}/documents/{$kind}/preview")->assertOk();
+
+            $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
+            $this->assertSame('inline; filename="'.$trip->code.'-'.$kind.'-preview.pdf"', $response->headers->get('Content-Disposition'));
+            $this->assertStringStartsWith('%PDF', $response->getContent());
+        }
+
+        $this->assertNull($trip->fresh()->document_number, 'previewing must never reserve the document number');
+    }
+
+    public function test_the_preview_keeps_the_trips_data_but_blanks_numbers_names_signatures_and_stamps(): void
+    {
+        $this->admin->forceFill(['name' => 'Gamal Admin', 'phone' => '+966500000001'])->save();
+        $trip = $this->completed();
+        $trip->forceFill(['recycle_receipt_number' => 'RR-77'])->save();
+
+        $doc = TripDocumentData::forPreview($trip->fresh());
+
+        $this->assertTrue($doc['preview']);
+        $this->assertSame($trip->code, $doc['trip_code']);
+        $this->assertNotNull($doc['company']);
+        $this->assertNotNull($doc['project']);
+        $this->assertNotNull($doc['vehicle']);
+        $this->assertNull($doc['delivery_note_number']);
+        $this->assertNull($doc['waste_manifest_number']);
+        $this->assertSame(['name' => null, 'signature' => null, 'stamp' => null], $doc['client']);
+        $this->assertSame(['name' => null, 'phone' => null, 'signature' => null, 'stamp' => null], $doc['gcm']);
+        $this->assertSame(['number' => null, 'image' => null], $doc['receipt']);
+    }
+
+    public function test_a_completed_or_cancelled_trip_has_no_preview(): void
+    {
+        $completed = $this->completed();
+        $this->read($this->admin, "trips/{$completed->id}/documents/delivery-note/preview")->assertStatus(409);
+
+        $cancelled = $this->cancel($this->createAwaiting());
+        $this->read($this->admin, "trips/{$cancelled->id}/documents/delivery-note/preview")->assertStatus(409);
+    }
+
+    public function test_a_supplying_trip_previews_the_delivery_note_only(): void
+    {
+        $water = MainService::factory()->create(['name' => 'Water supply', 'service_type' => 'supplying']);
+        $sweet = SubService::factory()->forService($water)->create(['name' => 'Sweet water']);
+        $this->makeCompatible($this->driver, $this->vehicle, $water);
+        $sweet->capacities()->syncWithoutDetaching([$this->capacity->id]);
+
+        $trip = $this->createAwaiting([
+            'main_service_id' => $water->id, 'sub_service_id' => $sweet->id, 'intermediate_facility_id' => null,
+            'requires_purchase_order' => false, 'purchase_order_id' => null, 'trip_cost' => 80,
+        ]);
+
+        $this->read($this->admin, "trips/{$trip->id}/documents/delivery-note/preview")->assertOk();
+        $this->read($this->admin, "trips/{$trip->id}/documents/waste-manifest/preview")->assertNotFound();
+    }
+
+    #[DataProvider('staffAndClients')]
+    public function test_staff_and_the_client_preview_both_documents_but_the_export_stays_staff_only(string $who, int $note, int $manifest, int $export): void
+    {
+        $trip = $this->createAwaiting();
+        $user = $this->{$who};
+
+        $this->read($user, "trips/{$trip->id}/documents/delivery-note/preview")->assertStatus($note);
+        $this->read($user, "trips/{$trip->id}/documents/waste-manifest/preview")->assertStatus($manifest);
+    }
+
+    public function test_the_driver_previews_the_delivery_note_of_their_trip_only(): void
+    {
+        $trip = $this->createAwaiting();
+        $driver = $this->driver->user;
+
+        $this->read($driver, "trips/{$trip->id}/documents/delivery-note/preview")->assertOk();
+        $this->read($driver, "trips/{$trip->id}/documents/waste-manifest/preview")->assertForbidden();
+    }
+
+    public function test_another_drivers_or_companys_account_does_not_find_the_trip_to_preview(): void
+    {
+        $trip = $this->createAwaiting();
+        $other = \App\Models\Driver::factory()->create();
+
+        $this->read($other->user, "trips/{$trip->id}/documents/delivery-note/preview")->assertNotFound();
+        $this->read(
+            User::factory()->client(Company::factory()->create(['prefix' => 'OTH']), 'client_project_manager')->create(),
+            "trips/{$trip->id}/documents/delivery-note/preview"
+        )->assertNotFound();
+    }
+
+    public function test_the_trip_details_of_the_driver_point_at_the_delivery_note_preview_only(): void
+    {
+        $trip = $this->createAwaiting();
+
+        $preview = $this->read($this->driver->user, "trips/{$trip->id}")->assertOk()->json('data.documents.preview');
+
+        $this->assertSame(['delivery_note'], array_keys($preview));
+    }
+
+    public function test_the_trip_details_of_the_client_point_at_both_previews(): void
+    {
+        $trip = $this->createAwaiting();
+
+        $preview = $this->read($this->clientManager, "trips/{$trip->id}")->assertOk()->json('data.documents.preview');
+
+        $this->assertSame(['delivery_note', 'waste_manifest'], array_keys($preview));
     }
 
     // ------------------------------------------------------------ a supplying trip: delivery note only
@@ -521,5 +638,39 @@ class TripDocumentsTest extends TripTestCase
         $this->assertStringNotContainsString('<b>', $html);
         $this->assertStringNotContainsString('شركة', $html, 'raw Arabic would print unjoined — it goes through ArabicText::forPdf');
         $this->assertStringContainsString(e(\App\Support\ArabicText::forPdf('شركة <b>النخيل</b>')), $html);
+    }
+
+    /** A tall signature or stamp used to be lifted over the representative's name (DomPDF and inline images). */
+    #[DataProvider('signatureShapes')]
+    public function test_the_signature_and_stamp_never_cover_the_text_above_them(int $width, int $height): void
+    {
+        $image = UploadedFile::fake()->image('s.png', $width, $height);
+        $person = ['name' => 'Ahmed Gamal', 'phone' => '0500', 'signature' => 'data:image/png;base64,'.base64_encode($image->getContent())];
+        $person['stamp'] = $person['signature'];
+        $doc = array_merge(TripDocumentData::for($this->completed()), ['client' => $person, 'gcm' => $person]);
+
+        $boxes = [];
+        TripDocumentListPages::reset();
+        $pdf = app('dompdf.wrapper');
+        $pdf->getDomPDF()->setCallbacks([['event' => 'end_frame', 'f' => function ($frame) use (&$boxes) {
+            $node = $frame->get_node();
+            if ($node->nodeName === 'img' && in_array($node->getAttribute('class'), ['signature', 'stamp'], true)) {
+                // it must stay inside its own cell: what is above it (the name, the row before) ends where the cell starts
+                for ($cell = $frame; $cell->get_node()->nodeName !== 'td'; $cell = $cell->get_parent());
+                $boxes[] = [$frame->get_position('y'), $cell->get_position('y'), $frame->get_position('y') + $frame->get_margin_height(), $cell->get_position('y') + $cell->get_margin_height()];
+            }
+        }]]);
+        $pdf->setPaper('a4')->loadView('tenant.trips.documents.pdf', ['pages' => [['doc' => $doc, 'kinds' => [TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST]]]])->output();
+
+        $this->assertCount(8, $boxes, 'two images for each of the two people, in both documents');
+        foreach ($boxes as [$top, $boxTop, $bottom, $boxBottom]) {
+            $this->assertGreaterThanOrEqual($boxTop - 0.1, $top);
+            $this->assertLessThanOrEqual($boxBottom + 0.1, $bottom);
+        }
+    }
+
+    public static function signatureShapes(): array
+    {
+        return ['wide' => [600, 150], 'square' => [400, 400], 'tall' => [200, 500], 'small' => [40, 20]];
     }
 }

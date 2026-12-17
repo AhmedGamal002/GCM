@@ -47,7 +47,7 @@ class TripDemoSeederTest extends TestCase
         $this->assertContains('DMO-R1', TripOptions::returningAssets($project, $hook)->pluck('assets.name')->all(), 'The containers at the project are the returning ones.');
         $this->assertNotContains('DMO-R1', TripOptions::goingAssets($hook)->pluck('assets.name')->all(), 'An asset at a project is not in the pool.');
 
-        $this->assertNotEmpty(TripOptions::mainServices($hook, $project)->get());
+        $this->assertNotEmpty(TripOptions::mainServices($hook)->get());
     }
 
     public function test_running_it_twice_adds_nothing(): void

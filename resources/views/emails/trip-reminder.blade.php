@@ -21,7 +21,7 @@
   </table>
 
   <p style="margin:18px 0;text-align:center;">
-    <a href="{{ $url }}" style="display:inline-block;background:#1b2a4a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:bold;">{{ __('Open the trip') }}</a>
+    <a href="{{ $url }}" style="display:inline-block;background:#12346a;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:bold;font-size:15px;">{{ __('Open the trip') }}</a>
   </p>
 
   <p style="margin:0;color:#7b7f8f;font-size:13px;">{{ __('Approving needs a confirmation code that will be e-mailed to you, and it uses your signature and stamp — make sure they are the legal ones.') }}</p>

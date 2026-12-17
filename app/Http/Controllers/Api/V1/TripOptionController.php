@@ -9,7 +9,9 @@ use App\Domain\Trips\Options\TripOptions;
 use App\Domain\Trips\Quota\TripPurchaseOrderLine;
 use App\Domain\Trips\Support\ClientApproverResolver;
 use App\Domain\Trips\Support\TripCapacity;
+use App\Domain\Trips\Support\TripSigners;
 use App\Domain\Trips\Support\WasteQuantityConverter;
+use App\Domain\Users\Actions\StoreUserImages;
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Models\AssetCapacityCategory;
@@ -29,6 +31,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -152,8 +155,14 @@ class TripOptionController extends Controller
     /**
      * The project's POs that are not deactivated — running or not (ب6) — newest first. With
      * `main_service_id`: only those covering it, each with the line's per-trip costs and status, and the
-     * one a trip would default to. `trip_at` (default now) dates the statuses. No balances (security
-     * checklist 7.2). An empty list means the trip can only go without a PO.
+     * one a trip would default to, and `in_force` (PurchaseOrderStatus::inForce — the word the form shows). `trip_at`
+     * (default now) dates the statuses. No balances (security checklist 7.2). An empty list means the trip can only go
+     * without a PO.
+     *
+     * Next to it, `project_purchase_orders` (client notes PH03 row 14 — the form lists every PO of the project under
+     * the select, covering the service or not): number, in force or not (PurchaseOrderStatus::inForce, on `trip_at`),
+     * whether it covers the chosen service, and the link to its page only for whom PurchaseOrderPolicy::view allows —
+     * Data Entry, who has no PO pages, gets the number as plain text (ق0هـ). No balances and no amounts either.
      */
     public function purchaseOrders(Request $request): JsonResponse
     {
@@ -167,11 +176,19 @@ class TripOptionController extends Controller
             ->with(['services' => fn ($q) => $mainService === null ? $q->whereRaw('1 = 0') : $q->where('main_service_id', $mainService->id)])
             ->get();
 
-        $lines = $orders->map(fn (PurchaseOrder $po) => $po->services->first()?->setRelation('purchaseOrder', $po))->filter();
-        $balances = $lines->isEmpty() ? [] : QuotaBalances::forMany($lines, $at);
+        // Every line of every PO of the project, its balance read once for both lists.
+        $projectOrders = TripOptions::purchaseOrders($project)->with('services')->get();
+        $allLines = $projectOrders->flatMap(fn (PurchaseOrder $po) => $po->services->each->setRelation('purchaseOrder', $po));
+        $balances = $allLines->isEmpty() ? [] : QuotaBalances::forMany($allLines, $at);
         $default = $mainService === null ? null : TripPurchaseOrderLine::defaultFor($project, $mainService->id, $at);
 
-        $data = $orders->map(function (PurchaseOrder $po) use ($balances, $default, $at) {
+        // "In force / not in force" of a whole PO (every line of it), the same word in the select and in the list.
+        $inForce = $projectOrders->mapWithKeys(fn (PurchaseOrder $po) => [$po->id => PurchaseOrderStatus::inForce(
+            PurchaseOrderStatus::order($po->services->map(fn ($line) => $balances[$line->id])->all()),
+            QuotaBalances::dates($po->starts_on, $po->ends_on, $at)['timeline'],
+        )]);
+
+        $data = $orders->map(function (PurchaseOrder $po) use ($balances, $default, $at, $inForce) {
             $dates = QuotaBalances::dates($po->starts_on, $po->ends_on, $at);
             $line = $po->services->first();
             $state = $line === null ? null : PurchaseOrderStatus::line($balances[$line->id]);
@@ -184,6 +201,8 @@ class TripOptionController extends Controller
                 'timeline' => $dates['timeline'],
                 'timeline_label' => PurchaseOrderStatus::timelineLabel($dates['timeline']),
                 'days_label' => PurchaseOrderStatus::daysLabel($dates['timeline'], $dates['days_remaining'], $dates['days_until_start'], $dates['days_since_end']),
+                'in_force' => $inForce[$po->id],
+                'in_force_label' => PurchaseOrderStatus::inForceLabel($inForce[$po->id]),
                 'line' => $line === null ? null : [
                     'quota_method' => $line->quota_method,
                     'trip_cost' => (float) $line->trip_cost,
@@ -195,7 +214,17 @@ class TripOptionController extends Controller
             ];
         })->values();
 
-        return response()->json(['data' => $data, 'meta' => [
+        $viewer = $request->user();
+        $projectList = $projectOrders->map(fn (PurchaseOrder $po) => [
+            'id' => $po->id,
+            'number' => $po->number,
+            'in_force' => $inForce[$po->id],
+            'in_force_label' => PurchaseOrderStatus::inForceLabel($inForce[$po->id]),
+            'covers_main_service' => $mainService === null ? null : $po->services->contains('main_service_id', $mainService->id),
+            'url' => $viewer->can('view', $po) ? route('app-po-view', $po->id) : null,
+        ])->values();
+
+        return response()->json(['data' => $data, 'project_purchase_orders' => $projectList, 'meta' => [
             'trip_at' => $at->toIso8601String(),
             'default_purchase_order_id' => $default?->purchase_order_id,
             // ب6 / FRD: no PO (not deactivated) for the service → the trip goes "without PO", with a hand-entered cost.
@@ -213,16 +242,14 @@ class TripOptionController extends Controller
         $vehicle = $this->required($request, 'vehicle_id', Vehicle::class);
         $project = $this->required($request, 'project_id', Project::class);
 
-        // The driver names no PO: his list is what the project's POs cover (FRD). Staff choose.
-        $isStaff = Gate::allows('pickStaffOptions', Trip::class);
-        $requires = ! $isStaff || $request->boolean('requires_purchase_order', true);
-        $purchaseOrder = $isStaff && $requires ? $this->optional($request, 'purchase_order_id', PurchaseOrder::class) : null;
-
-        if ($purchaseOrder !== null && ((int) $purchaseOrder->project_id !== $project->id || ! $purchaseOrder->isActive())) {
-            throw ValidationException::withMessages(['purchase_order_id' => __('Choose a purchase order of the trip\'s project.')]);
-        }
-
-        $query = TripOptions::mainServices($vehicle, $project, $requires, $purchaseOrder)
+        // Every active service that suits the vehicle, covered by a PO of the project or not. The driver (client notes PH03
+        // row 14 — the FRD limited him to what the POs cover): his trip records what happened, and a wrong entry is
+        // corrected by the staff later; a service with a PO line still deducts from it (TripPurchaseOrderLine::defaultFor),
+        // one without goes "without PO" (CreateTripByDriverAction). The staff (the same row): their form now asks the
+        // service BEFORE the PO, so the PO list is narrowed by the service (purchaseOrders) and no longer the other way
+        // round; a service no PO covers turns the form to "without PO" (`without_purchase_order_only`). The old
+        // `requires_purchase_order` / `purchase_order_id` parameters are ignored.
+        $query = TripOptions::mainServices($vehicle)
             ->when($this->search($request), fn (Builder $q, string $s) => $q->where('main_services.name', 'like', "%{$s}%"))
             ->orderBy('main_services.name');
 
@@ -330,7 +357,7 @@ class TripOptionController extends Controller
         ]);
     }
 
-    // The default approvers (staff form, "approvals & services" card)
+    // The two representatives (staff form, "representatives and signatures" card)
 
     public function clientApprovers(Request $request, ClientApproverResolver $resolver): JsonResponse
     {
@@ -347,14 +374,87 @@ class TripOptionController extends Controller
         ]);
     }
 
+    /**
+     * Whose signature stands for the client if the trip completes without them (PH03 rows 18 and 15): the chosen
+     * `client_approver_id` — with its saved images, or null urls when one must be uploaded —, else the project's
+     * representative if they have a saved signature, else null. The rules are TripSigners', the ones
+     * TripSignatures::forCompletion() applies.
+     */
+    public function clientSignature(Request $request): JsonResponse
+    {
+        $person = $this->signer($request, 'client');
+
+        return response()->json(['data' => ['representative' => $person === null ? null : $this->signerImages($request, 'client', $person)]]);
+    }
+
+    /** The same for GCM: the chosen `gcm_approver_id`, else the signed-in user. `is_me` = "save it in my profile" applies. */
+    public function gcmSignature(Request $request): JsonResponse
+    {
+        $person = $this->signer($request, 'gcm');
+
+        return response()->json(['data' => ['signer' => [
+            ...$this->signerImages($request, 'gcm', $person),
+            'is_me' => $person->is($request->user()),
+        ]]]);
+    }
+
+    /**
+     * The saved signature / stamp behind the two answers above, from the private disk. Narrower than
+     * GET /users/{id}/images/{type} (UserPolicy::view): only whoever fills the staff form, only of a person who is a
+     * choice of that form — the same check on every request, the url by itself opens nothing.
+     */
+    public function signatureImage(Request $request, string $side, string $type)
+    {
+        $person = $this->signer($request, $side);
+        $path = $person === null ? null : $this->savedImage($request, $side, $person, $type);
+
+        abort_if($path === null || ! Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, null, ['Cache-Control' => 'private, no-store']);
+    }
+
+    /** The person the form asks about on `$side`, refused (422) when he is no valid choice there (TripSigners). */
+    private function signer(Request $request, string $side): ?User
+    {
+        Gate::authorize('pickStaffOptions', Trip::class);
+
+        $editing = $this->optional($request, 'trip_id', Trip::class);
+
+        return $side === 'gcm'
+            ? TripSigners::gcmForPreview($request->user(), $this->optional($request, 'gcm_approver_id', User::class), $editing)
+            : TripSigners::clientForPreview($this->required($request, 'project_id', Project::class), $this->optional($request, 'client_approver_id', User::class), $editing);
+    }
+
+    private function savedImage(Request $request, string $side, User $person, string $type): ?string
+    {
+        if ($side === 'client' && $request->filled('client_approver_id')
+            && ! TripSigners::clientImagesUsable($person, $this->required($request, 'project_id', Project::class))) {
+            return null;
+        }
+
+        return $person->{StoreUserImages::COLUMNS[$type]};
+    }
+
+    /** @return array{id: int, name: string, signature_url: ?string, stamp_url: ?string} */
+    private function signerImages(Request $request, string $side, User $person): array
+    {
+        $url = fn (string $type) => $this->savedImage($request, $side, $person, $type) === null ? null
+            : route('api.trips.options.signature-image', array_filter([
+                'side' => $side,
+                'type' => $type,
+                'project_id' => $side === 'client' ? $request->integer('project_id') : null,
+                $side.'_approver_id' => $request->integer($side.'_approver_id') ?: null,
+                'trip_id' => $request->integer('trip_id') ?: null,
+            ]));
+
+        return ['id' => $person->id, 'name' => $person->name, 'signature_url' => $url('signature'), 'stamp_url' => $url('stamp')];
+    }
+
     public function gcmApprovers(Request $request): JsonResponse
     {
         Gate::authorize('pickStaffOptions', Trip::class);
 
-        // Data Entry never sees the System Admin's account (User::scopeVisibleTo).
-        $query = User::query()->visibleTo($request->user())->with('roles')
-            ->where('users.status', 'active')
-            ->whereHas('roles', fn (Builder $r) => $r->whereIn('name', ['system_admin', 'data_entry']))
+        $query = TripSigners::gcmChoices($request->user())->with('roles')
             ->when($this->search($request), fn (Builder $q, string $s) => $q->where('users.name', 'like', "%{$s}%"))
             ->orderBy('users.name');
 

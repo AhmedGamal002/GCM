@@ -165,6 +165,21 @@ final class PurchaseOrderStatus
         ];
     }
 
+    /**
+     * "سارية / غير سارية" — the one word the staff trip form shows next to each PO of the project (client notes PH03
+     * row 14). Reading of ours: in force = running on the day (TIMELINE_RUNNING) and not fully exhausted (some line
+     * still has a balance); a PO that hasn't started, has ended, or whose every line ran out is not.
+     */
+    public static function inForce(string $orderStatus, string $timeline): bool
+    {
+        return $timeline === QuotaBalance::TIMELINE_RUNNING && $orderStatus !== self::EXHAUSTED;
+    }
+
+    public static function inForceLabel(bool $inForce): string
+    {
+        return $inForce ? __('In force') : __('Not in force');
+    }
+
     public static function orderLabel(string $status): string
     {
         return match ($status) {

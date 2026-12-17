@@ -1,13 +1,13 @@
 /**
- * The "Trips" table of a vehicle's and a driver's details page (FRD V01.14 §1.5 / §1.6: "جدول يشمل الرحلات …
- * قابل للـ (البحث / التصفية / التصدير)") — the trips of ONE vehicle or ONE driver, from /api/v1/trips with
- * `vehicle_id` / `driver_id` fixed, so the rows, the scope (Trip::scopeVisibleTo: a contractor user only sees his
- * own) and the fields (TripFieldVisibility) are exactly the trips list's. Filters: status, time range and — for the
- * roles that may read the lists behind them — driver (vehicle page) / service (driver page), client and project.
- * The export is the same list: gcmExport with the same params.
+ * The "Trips" table of a details page — the trips of ONE vehicle, driver or contractor (FRD V01.14 §1.5 / §1.6:
+ * "جدول يشمل الرحلات … قابل للـ (البحث / التصفية / التصدير)"; PH03 for the contractor) or of one client company,
+ * project, main service, sub service or PO (rows 5, 7, 10, 11, 12 of the 12-12 PH03 sheet) — from /api/v1/trips with that entity's id
+ * fixed (`fixedParam`), so the rows, the scope (Trip::scopeVisibleTo) and the fields (TripFieldVisibility) are exactly
+ * the trips list's. Filters: status, time range and — for GCM staff, who may read the lists behind them — the pickers
+ * the page names (company, project, driver, main service). The export is the same list: gcmExport with the same params.
  *
- * `window.entityTripsConfig` (set by tenant/trips/_entity-trips.blade.php): {kind: 'vehicle'|'driver', entityId,
- * viewUrlBase, refFilters, t}.
+ * `window.entityTripsConfig` (set by tenant/trips/_entity-trips.blade.php): {kind, entityId, fixedParam,
+ * columns: {driver, vehicle, client, project}, pickers: [...], viewUrlBase, t}.
  */
 'use strict';
 
@@ -25,7 +25,6 @@ export function initEntityTrips() {
     completed: 'bg-label-success',
     cancelled: 'bg-label-secondary'
   };
-  const byVehicle = cfg.kind === 'vehicle';
 
   const filters = { status: '', company_id: '', project_id: '', driver_id: '', main_service_id: '' };
   const dateFrom = document.getElementById('et-date-from');
@@ -33,10 +32,10 @@ export function initEntityTrips() {
 
   // One list of params feeds the table and the export (PROJECT_NOTES.md: the export must match the screen).
   const listParams = () => {
-    const params = { [byVehicle ? 'vehicle_id' : 'driver_id']: cfg.entityId, date_from: (dateFrom && dateFrom.value) || undefined, date_to: (dateTo && dateTo.value) || undefined };
+    const params = { [cfg.fixedParam]: cfg.entityId, date_from: (dateFrom && dateFrom.value) || undefined, date_to: (dateTo && dateTo.value) || undefined };
     Object.keys(filters).forEach((key) => {
-      // on the driver page the driver is fixed; the picker below only exists on the vehicle page
-      if (key === 'driver_id' && !byVehicle) return;
+      // the page's own entity stays fixed (a picker for it is never shown)
+      if (key === cfg.fixedParam) return;
       params[key] = filters[key] || undefined;
     });
 
@@ -44,38 +43,41 @@ export function initEntityTrips() {
   };
 
   const link = (full) => cfg.viewUrlBase + '/' + full.id;
-  const other = byVehicle
-    ? { key: 'driver', title: t.driver, render: (full) => escapeHtml(full.driver && full.driver.name) }
-    : { key: 'vehicle', title: t.vehicle, render: (full) => '<span dir="ltr">' + escapeHtml(full.vehicle && full.vehicle.plate) + '</span>' };
+  const plain = (data, value) => ({ data, orderable: false, render: (d, type, full) => escapeHtml(value(full)) });
+
+  // Same order as the partial's headers.
+  const columns = [
+    { data: 'code', responsivePriority: 1, render: (d, type, full) => '<a href="' + link(full) + '" class="fw-medium" dir="ltr">' + escapeHtml(full.code) + '</a>' },
+    {
+      data: 'trip_at',
+      render: (d, type, full) => (type === 'display' ? '<span dir="ltr">' + escapeHtml(full.trip_at ? moment(full.trip_at).format('YYYY-MM-DD HH:mm') : '') + '</span>' : full.trip_at)
+    },
+    ...(cfg.columns.driver ? [plain('driver', (full) => full.driver && full.driver.name)] : []),
+    ...(cfg.columns.vehicle
+      ? [{ data: 'vehicle', orderable: false, render: (d, type, full) => '<span dir="ltr">' + escapeHtml(full.vehicle && full.vehicle.plate) + '</span>' }]
+      : []),
+    ...(cfg.columns.client ? [plain('company', (full) => full.company && full.company.name)] : []),
+    ...(cfg.columns.project ? [plain('project', (full) => full.project && full.project.name)] : []),
+    {
+      data: 'status',
+      render: (d, type, full) =>
+        type === 'display' ? '<span class="badge ' + (statusClass[full.status] || 'bg-label-secondary') + '">' + escapeHtml(full.status_label) + '</span>' : full.status
+    },
+    {
+      data: 'id',
+      searchable: false,
+      orderable: false,
+      render: (d, type, full) =>
+        '<a href="' + link(full) + '" class="btn btn-icon btn-text-secondary waves-effect waves-light rounded-pill" title="' + escapeHtml(t.view) + '"><i class="ti ti-eye ti-md"></i></a>'
+    }
+  ];
 
   table.DataTable({
     processing: true,
     serverSide: true,
     searchDelay: 500,
     ajax: window.gcmServerSideAjax('/api/v1/trips', listParams, t.no_permission),
-    columns: [{ data: 'code' }, { data: 'trip_at' }, { data: other.key }, { data: 'company' }, { data: 'project' }, { data: 'status' }, { data: 'id' }],
-    columnDefs: [
-      { targets: 0, responsivePriority: 1, render: (data, type, full) => '<a href="' + link(full) + '" class="fw-medium" dir="ltr">' + escapeHtml(full.code) + '</a>' },
-      {
-        targets: 1,
-        render: (data, type, full) => (type === 'display' ? '<span dir="ltr">' + escapeHtml(full.trip_at ? moment(full.trip_at).format('YYYY-MM-DD HH:mm') : '') + '</span>' : full.trip_at)
-      },
-      { targets: 2, orderable: false, render: (data, type, full) => other.render(full) },
-      { targets: 3, orderable: false, render: (data, type, full) => escapeHtml(full.company && full.company.name) },
-      { targets: 4, orderable: false, render: (data, type, full) => escapeHtml(full.project && full.project.name) },
-      {
-        targets: 5,
-        render: (data, type, full) =>
-          type === 'display' ? '<span class="badge ' + (statusClass[full.status] || 'bg-label-secondary') + '">' + escapeHtml(full.status_label) + '</span>' : full.status
-      },
-      {
-        targets: -1,
-        searchable: false,
-        orderable: false,
-        render: (data, type, full) =>
-          '<a href="' + link(full) + '" class="btn btn-icon btn-text-secondary waves-effect waves-light rounded-pill" title="' + escapeHtml(t.view) + '"><i class="ti ti-eye ti-md"></i></a>'
-      }
-    ],
+    columns,
     order: [[1, 'desc']],
     language: {
       sLengthMenu: '_MENU_',
@@ -140,11 +142,13 @@ export function initEntityTrips() {
         return $el;
       };
 
-      // Only the roles that may read those lists get the pickers (a contractor user can't read clients, projects or
-      // services). Set up after the page loader is gone, like the trips list does (PROJECT_NOTES.md).
+      // Only GCM staff get the pickers (the partial renders none for the others). Set up after the page loader is
+      // gone, like the trips list does (PROJECT_NOTES.md).
       const setUp = () => {
-        if (!cfg.refFilters) return;
-        const project = live('#et-project', t.all_projects, 'project_id', '/api/v1/projects', (p) => p.name, () => ({ company_id: filters.company_id || undefined }));
+        if (!cfg.pickers || !cfg.pickers.length) return;
+        // the projects of the company picked — or of the page's company
+        const companyOfProjects = () => (cfg.kind === 'company' ? cfg.entityId : filters.company_id) || undefined;
+        const project = live('#et-project', t.all_projects, 'project_id', '/api/v1/projects', (p) => p.name, () => ({ company_id: companyOfProjects() }));
         live('#et-company', t.all_clients, 'company_id', '/api/v1/companies', (c) => c.name, null, () => {
           filters.project_id = '';
           if (project) project.val(null).trigger('change');

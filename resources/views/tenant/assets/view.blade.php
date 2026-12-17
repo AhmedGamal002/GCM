@@ -26,6 +26,8 @@
     generic_error: @json(__('Something went wrong. Please try again.')),
     last_updated_by: @json(__('Last updated by :name — :at')),
     edit_url_base: @json(url('/app/asset/edit')),
+    contractor_view_url_base: @json(auth()->user()->can('viewAny', \App\Models\Contractor::class) ? url('/app/contractor/view') : null),
+    contractor: @json(__('Contractor')),
     remove_from_project: @json(__('Remove from project')),
     remove_confirm_title: @json(__('Remove this asset from the project?')),
     remove_confirm_message: @json(__('The asset leaves :project and goes back to the available assets.')),

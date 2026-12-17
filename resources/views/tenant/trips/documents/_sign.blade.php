@@ -5,8 +5,4 @@
 @if (! empty($withPhone))
   <div class="sign-line">Tel. No.: {{ $person['phone'] ?: '—' }}</div>
 @endif
-<div class="sign-images">
-  @if ($person['signature'])<img class="signature" src="{{ $person['signature'] }}" alt="">@endif
-  @if ($person['stamp'])<img class="stamp" src="{{ $person['stamp'] }}" alt="">@endif
-  @if (! $person['signature'] && ! $person['stamp'])<span class="muted">—</span>@endif
-</div>
+@include('tenant.trips.documents._sign-images')

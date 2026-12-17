@@ -4,7 +4,19 @@
 
 @section('vendor-style')
 @vite([
-  'resources/assets/vendor/scss/pages/page-user-view.scss'
+  'resources/assets/vendor/scss/pages/page-user-view.scss',
+  'resources/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.scss',
+  'resources/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.scss',
+  'resources/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.scss',
+  'resources/assets/vendor/libs/select2/select2.scss'
+])
+@endsection
+
+@section('vendor-script')
+@vite([
+  'resources/assets/vendor/libs/moment/moment.js',
+  'resources/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js',
+  'resources/assets/vendor/libs/select2/select2.js'
 ])
 @endsection
 
@@ -23,7 +35,7 @@
   };
   window.contractorViewId = {{ $contractorId }};
 </script>
-@vite('resources/assets/js/app-contractor-view.js')
+@vite(['resources/assets/js/datatables-server-side.js', 'resources/assets/js/app-contractor-view.js'])
 @endsection
 
 @section('content')
@@ -106,6 +118,17 @@
       @endforeach
     </div>
 
+    {{-- PH03 row 7: the trips its drivers, vehicles and containers took part in (TripStatistics::forContractor). --}}
+    <div class="card mb-6">
+      <h5 class="card-header">{{ __('Trip statistics') }}</h5>
+      <div class="card-body">
+        <div class="row g-4 text-center">
+          <div class="col-sm-6"><h4 class="mb-1" id="cv-stat-trips">0</h4><span>{{ __('Total trips') }}</span></div>
+          <div class="col-sm-6"><h4 class="mb-1" id="cv-stat-tons">0</h4><span>{{ __('Waste moved (ton)') }}</span></div>
+        </div>
+      </div>
+    </div>
+
     {{-- Client notes: the contract part sits in its own card under the statistics. Shown once the page has loaded. --}}
     <div class="card mb-6 d-none" id="cv-contract-card">
       <h5 class="card-header">{{ __('Contract') }}</h5>
@@ -119,6 +142,10 @@
         </div>
       </div>
     </div>
+
+    @can('viewAny', \App\Models\Trip::class)
+      @include('tenant.trips._entity-trips', ['kind' => 'contractor', 'entityId' => $contractorId])
+    @endcan
   </div>
 </div>
 

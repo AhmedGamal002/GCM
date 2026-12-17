@@ -1,6 +1,6 @@
 /**
  * The contractor user's trips list (FRD V01.14 §1.14 "من منظور دور مستخدم المتعهد", part 7.7) — view and export only:
- * /api/v1/trips, which sends only the trips whose driver or vehicle belongs to his contractor (Trip::scopeVisibleTo)
+ * /api/v1/trips, which sends only the trips his contractor took part in — driver, vehicle or container (Trip::scopeVisibleTo)
  * with what a field-side user may see (no costs, no PO number — "linked / not linked" only). The five counters from
  * /stats, filters (time range, status, both affiliations), the search box and the export of the same list.
  */

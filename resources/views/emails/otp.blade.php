@@ -12,7 +12,7 @@
   </p>
 
   <p style="margin:18px 0;text-align:center;">
-    <span dir="ltr" style="display:inline-block;background:#eef1f7;border-radius:6px;padding:12px 22px;font-size:30px;letter-spacing:8px;font-weight:bold;color:#1b2a4a;">{{ $code }}</span>
+    <span dir="ltr" style="display:inline-block;background:#eef1f7;border-radius:6px;padding:12px 22px;font-size:30px;letter-spacing:8px;font-weight:bold;color:#12346a;">{{ $code }}</span>
   </p>
 
   <p style="margin:0 0 12px;">{{ trans_choice('{1} The code is valid for :count minute and can be used once.|[2,*] The code is valid for :count minutes and can be used once.', $ttlMinutes) }}</p>

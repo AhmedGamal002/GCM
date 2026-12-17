@@ -71,7 +71,7 @@
       <h5 class="card-header">{{ __('Trip documents') }}</h5>
       <div class="card-body">
         <ul class="list-unstyled mb-0" id="cv-generated"></ul>
-        <p class="text-muted small mb-0 d-none" id="cv-generated-hint">{{ __('The trip\'s documents are generated once the trip is completed.') }}</p>
+        <p class="text-muted small mb-0 d-none" id="cv-generated-hint">{{ __('The trip\'s final documents are generated once the trip is completed.') }}</p>
       </div>
     </div>
   </div>

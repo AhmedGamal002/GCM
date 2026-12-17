@@ -21,6 +21,14 @@ final class Brand
         return request()->is('platform', 'platform/*') ? self::NAME : __(self::NAME);
     }
 
+    /** One line about the product for the page's <meta name="description"> and link previews (og:description). */
+    public static function description(): string
+    {
+        $text = 'GLOBAL CLEAR MISSION portal: waste transport and recycling trips, contracts, fleet and sustainability reports.';
+
+        return request()->is('platform', 'platform/*') ? $text : __($text);
+    }
+
     public static function logoUrl(): string
     {
         return asset('assets/img/branding/logo-light.png');
@@ -30,5 +38,15 @@ final class Brand
     public static function logoPath(): string
     {
         return public_path('assets/img/branding/logo-light.png');
+    }
+
+    /**
+     * The logo for e-mails: the same mark with its padding trimmed, 144px (shown at 72px), ~10KB. It is embedded in
+     * the message (cid:) by emails/layout rather than linked, so it shows without "load remote images" and without
+     * depending on APP_URL being reachable.
+     */
+    public static function emailLogoPath(): string
+    {
+        return public_path('assets/img/branding/logo-email.png');
     }
 }

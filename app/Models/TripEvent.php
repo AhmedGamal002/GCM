@@ -46,6 +46,18 @@ class TripEvent extends Model
 
     public const CLIENT_SIGNATURE_UPLOADED = 'client_signature_uploaded';
 
+    // PH03 row 18: completed without the client — the project representative's saved signature was used.
+    public const CLIENT_SIGNATURE_FROM_REPRESENTATIVE = 'client_signature_from_representative';
+
+    // PH03 row 15: the same, when the form's chosen client representative is not the project's — their name in `reason`.
+    public const CLIENT_SIGNATURE_FROM_CHOSEN = 'client_signature_from_chosen';
+
+    // PH03 row 15: whoever completed the trip (the row's actor) put ANOTHER staff member's signature on it — the name
+    // in `reason`: their saved one, or one drawn / uploaded at that moment. Not written when they signed themselves.
+    public const GCM_SIGNATURE_FROM_CHOSEN = 'gcm_signature_from_chosen';
+
+    public const GCM_SIGNATURE_ADDED_FOR = 'gcm_signature_added_for';
+
     public const QUOTA_RECHARGED = 'quota_recharged';
 
     // Part 7.3: GCM sent the client an e-mail reminder to approve (ج17) — what the one-hour gap between reminders reads.
@@ -69,6 +81,10 @@ class TripEvent extends Model
         self::CANCELLED => 'Trip cancelled',
         self::RECYCLE_RECEIPT_ATTACHED => 'Recycle receipt attached',
         self::CLIENT_SIGNATURE_UPLOADED => 'Client signature uploaded',
+        self::CLIENT_SIGNATURE_FROM_REPRESENTATIVE => "The project representative's saved signature used",
+        self::CLIENT_SIGNATURE_FROM_CHOSEN => "The chosen client representative's saved signature used",
+        self::GCM_SIGNATURE_FROM_CHOSEN => "The saved signature of GCM's chosen representative used",
+        self::GCM_SIGNATURE_ADDED_FOR => "Signature added for GCM's chosen representative",
         self::QUOTA_RECHARGED => 'Quota re-charged',
         self::CLIENT_REMINDED => 'Client reminded to approve',
         self::ASSET_MOVED => 'Container moved',

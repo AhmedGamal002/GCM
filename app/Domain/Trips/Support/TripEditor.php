@@ -38,7 +38,7 @@ final class TripEditor
         $before = TripChanges::snapshot($trip);
         $tolerated = $trip->isCompleted() ? $this->alreadyUnmet($trip) : [];
 
-        TripInput::apply($trip, $data, false);
+        TripInput::apply($trip, $actor, $data, false);
         TripInput::pricing($trip, $data, false);
         TripInput::files($trip, $files, $store);
 

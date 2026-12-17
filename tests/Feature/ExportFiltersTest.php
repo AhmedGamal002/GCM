@@ -10,8 +10,11 @@ use App\Models\Contractor;
 use App\Models\IntermediateFacility;
 use App\Models\MainService;
 use App\Models\Project;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderService;
 use App\Models\SubService;
 use App\Models\Tenant;
+use App\Models\Trip;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
@@ -65,8 +68,8 @@ class ExportFiltersTest extends TestCase
 
     public function test_trip_export_honours_search_and_filters(): void
     {
-        $kept = \App\Models\Trip::factory()->create(['trip_at' => '2026-03-02 10:00']);
-        $other = \App\Models\Trip::factory()->status(\App\Models\Trip::STATUS_CANCELLED)->create(['trip_at' => '2026-01-05 10:00']);
+        $kept = Trip::factory()->create(['trip_at' => '2026-03-02 10:00']);
+        $other = Trip::factory()->status(Trip::STATUS_CANCELLED)->create(['trip_at' => '2026-01-05 10:00']);
 
         $codes = fn (string $query) => $this->exported('/api/v1/trips/export?format=xlsx&'.$query, 'trips.xlsx')->pluck('code')->all();
 
@@ -74,6 +77,14 @@ class ExportFiltersTest extends TestCase
         $this->assertSame([$other->code], $codes('date_from=2026-01-01&date_to=2026-01-31'));
         $this->assertSame([$kept->code], $codes('search='.urlencode($kept->code)));
         $this->assertCount(2, $codes(''));
+
+        // a PO's details page (PH03 row 12): the trips on its items
+        $line = PurchaseOrderService::factory()->create([
+            'purchase_order_id' => PurchaseOrder::factory()->forProject($kept->project)->create()->id,
+            'main_service_id' => $kept->main_service_id,
+        ]);
+        $kept->forceFill(['requires_purchase_order' => true, 'purchase_order_service_id' => $line->id])->save();
+        $this->assertSame([$kept->code], $codes('purchase_order_id='.$line->purchase_order_id));
     }
 
     public function test_vehicle_export_honours_search_and_every_filter(): void

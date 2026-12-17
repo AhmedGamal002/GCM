@@ -27,7 +27,8 @@ use Illuminate\Validation\ValidationException;
  *
  * The driver picks no PO: the trip is charged to the newest PO of the
  * project that still has balance for the service (ب5, TripPurchaseOrderLine),
- * with that line's costs; a project with no PO for the service gives a trip
+ * with that line's costs — deducted when the trip is completed (ج1
+ * as revised, TripConsumesQuota); a project with no PO for the service gives a trip
  * "without PO" whose cost GCM enters later. The quantity defaults to the
  * container's capacity. After this the driver can't edit the trip — only
  * attach the recycle receipt photo (AttachRecycleReceiptByDriverAction).
@@ -36,8 +37,6 @@ class CreateTripByDriverAction
 {
     /** What the driver's form may send (plus company_id / project_id). */
     public const FIELDS = ['vehicle_id', 'going_asset_id', 'returning_asset_id', 'main_service_id', 'sub_service_id', 'location_url', 'additional_data'];
-
-    public function __construct(private readonly TripQuota $quota) {}
 
     public function execute(User $actor, array $data, ?UploadedFile $livePhoto, ?UploadedFile $otherAttachment = null): Trip
     {
@@ -62,7 +61,7 @@ class CreateTripByDriverAction
             $trip->created_by = $actor->id;
             $trip->updated_by = $actor->id;
 
-            TripInput::apply($trip, Arr::only($data, ['company_id', 'project_id', ...self::FIELDS]), true, self::FIELDS);
+            TripInput::apply($trip, $actor, Arr::only($data, ['company_id', 'project_id', ...self::FIELDS]), true, self::FIELDS);
 
             $line = TripPurchaseOrderLine::defaultFor($trip->project, (int) $trip->main_service_id, $trip->trip_at);
             $trip->requires_purchase_order = $line !== null;
@@ -80,8 +79,6 @@ class CreateTripByDriverAction
             }
 
             $trip->save();
-
-            $this->quota->charge($trip, $actor);
 
             TripHistory::record($trip, TripEvent::CREATED, $actor, ['to' => $trip->status]);
 

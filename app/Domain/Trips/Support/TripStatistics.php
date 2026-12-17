@@ -51,6 +51,17 @@ final class TripStatistics
     }
 
     /**
+     * The trips a contractor took part in — its driver, vehicle or container/tank (Trip::scopeInvolvingContractor;
+     * PH03 row 7). A trip with two of its resources counts once.
+     *
+     * @return array{trips: int, waste_tons: float}
+     */
+    public static function forContractor(int $contractorId): array
+    {
+        return self::summary(self::counted()->involvingContractor($contractorId));
+    }
+
+    /**
      * The driver's tracker (FRD §1.6): his trips by outcome — completed, ongoing (not completed and not
      * cancelled) and cancelled. Unlike every other figure here the cancelled are shown, as their own slice.
      *

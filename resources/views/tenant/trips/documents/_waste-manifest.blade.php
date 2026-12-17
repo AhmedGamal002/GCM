@@ -38,10 +38,7 @@
     <tr>
       <td class="label">Sign / Stamp</td>
       <td>
-        <div class="sign-images">
-          @if ($doc['client']['signature'])<img class="signature" src="{{ $doc['client']['signature'] }}" alt="">@endif
-          @if ($doc['client']['stamp'])<img class="stamp" src="{{ $doc['client']['stamp'] }}" alt="">@endif
-        </div>
+        @include('tenant.trips.documents._sign-images', ['person' => $doc['client']])
       </td>
     </tr>
   </table>
@@ -65,10 +62,7 @@
     <tr>
       <td class="label">Sign / Stamp</td>
       <td colspan="3">
-        <div class="sign-images">
-          @if ($doc['gcm']['signature'])<img class="signature" src="{{ $doc['gcm']['signature'] }}" alt="">@endif
-          @if ($doc['gcm']['stamp'])<img class="stamp" src="{{ $doc['gcm']['stamp'] }}" alt="">@endif
-        </div>
+        @include('tenant.trips.documents._sign-images', ['person' => $doc['gcm']])
       </td>
     </tr>
   </table>

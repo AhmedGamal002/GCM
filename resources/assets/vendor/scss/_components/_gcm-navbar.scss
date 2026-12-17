@@ -1,0 +1,30 @@
+// GCM — the top bar's date and time (client notes PH03, dashboard spec «الشريط الأعلى»): #6d6b77 and bold with a
+// calendar icon. #6d6b77 is the light theme's own body colour, so the dark theme takes its body colour instead and
+// the text never disappears on the dark bar. Imported by _components.scss and _components-dark.scss.
+// *******************************************************************************
+
+.gcm-navbar-datetime {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: $body-color;
+  font-weight: $font-weight-bold;
+
+  .ti {
+    font-size: 1.25rem;
+  }
+
+  // on a phone the date goes above the time: on one line it pushed the account's picture out of the bar
+  @include media-breakpoint-down(sm) {
+    flex-shrink: 0;
+    gap: 0.25rem;
+
+    #navbar-datetime {
+      flex-shrink: 0;
+      width: 4.75rem; // the date on one line, the time under it
+      font-size: 0.6875rem;
+      line-height: 1.25;
+      white-space: normal;
+    }
+  }
+}

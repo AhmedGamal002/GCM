@@ -43,6 +43,31 @@ class BrandingTest extends TestCase
         $this->assertMatchesRegularExpression('#<title>[^<]*\| GLOBAL CLEAR MISSION</title>#', $html);
     }
 
+    public function test_the_head_carries_the_clients_meta_and_icon_not_the_templates(): void
+    {
+        $html = $this->get('/login')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<title>Login | GLOBAL CLEAR MISSION</title>', $html);
+        $this->assertStringContainsString('<meta name="description" content="GLOBAL CLEAR MISSION portal:', $html);
+        $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow" />', $html);
+        $this->assertStringContainsString('<meta property="og:image" content="'.asset(self::LOGO).'" />', $html);
+        $this->assertStringContainsString(asset('assets/img/favicon/favicon.ico'), $html);
+        $this->assertFileExists(public_path('assets/img/favicon/favicon.ico'));
+        $this->assertFileEquals(public_path('assets/img/favicon/favicon.ico'), public_path('favicon.ico'));
+        // the template's leftovers: its Bootstrap description/keywords and a canonical to the vendor's site
+        foreach (['Dashboard for Bootstrap', 'bootstrap 5 dashboard', 'rel="canonical"', 'name="keywords"', 'digitswat', 'Basic - Pages'] as $leftover) {
+            $this->assertStringNotContainsStringIgnoringCase($leftover, $html);
+        }
+    }
+
+    public function test_the_meta_description_follows_the_language(): void
+    {
+        $html = $this->withSession(['locale' => 'ar'])->get('/login')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<meta name="description" content="بوابة الرسالة الواضحة العالمية', $html);
+        $this->assertStringContainsString('<meta property="og:locale" content="ar_SA" />', $html);
+    }
+
     public function test_the_name_follows_the_language_switcher(): void
     {
         $html = $this->withSession(['locale' => 'ar'])->get('/login')->assertOk()->getContent();

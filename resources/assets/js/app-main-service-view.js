@@ -6,6 +6,8 @@
  */
 'use strict';
 
+import { initEntityTrips } from './trip/entity-trips.js';
+
 document.addEventListener('DOMContentLoaded', function () {
   const t = window.mainServiceViewTranslations || {};
   const id = window.mainServiceViewId;
@@ -67,6 +69,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     loading.classList.add('d-none');
     content.classList.remove('d-none');
+    // the trips table (PH03): after the page shows, like the vehicle's, driver's and contractor's
+    initEntityTrips();
   }
 
   window.axios

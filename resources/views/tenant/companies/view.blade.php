@@ -7,14 +7,16 @@
   'resources/assets/vendor/scss/pages/page-user-view.scss',
   'resources/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.scss',
   'resources/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.scss',
-  'resources/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.scss'
+  'resources/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.scss',
+  'resources/assets/vendor/libs/select2/select2.scss'
 ])
 @endsection
 
 @section('vendor-script')
 @vite([
   'resources/assets/vendor/libs/moment/moment.js',
-  'resources/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js'
+  'resources/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js',
+  'resources/assets/vendor/libs/select2/select2.js'
 ])
 @endsection
 
@@ -161,6 +163,9 @@
 
     {{-- FRD V01.14 §1.11.3 "قسم التعاقدات التابعة للعميل في مختلف مشاريعه" — only for a role that may view POs. --}}
     @include('tenant.purchase-orders._related-card', ['showProject' => true])
+
+    {{-- PH03 row 5: the company's trips --}}
+    @include('tenant.trips._entity-trips', ['kind' => 'company', 'entityId' => $companyId])
   </div>
 </div>
 

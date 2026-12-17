@@ -34,6 +34,7 @@
     saved: @json(__('Changes saved successfully.')),
     generic_error: @json(__('Something went wrong. Please try again.')),
     edit_url_base: @json(url('/app/driver/edit')),
+    contractor_view_url_base: @json(auth()->user()->can('viewAny', \App\Models\Contractor::class) ? url('/app/contractor/view') : null),
     last_updated_by: @json(__('Last updated by :name — :at')),
     no_attachment: @json(__('No attachment')),
     no_documents: @json(__('No documents recorded for this driver.')),

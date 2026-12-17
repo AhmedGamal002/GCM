@@ -12,21 +12,27 @@
  *                main_service_id: el, sub_service_id: el, going_asset_id: el, returning_asset_id: el,
  *                intermediate_facility_id: el, client_approver_id: el, gcm_approver_id: el },
  *     onCapacity: (data|null) => {},     // {capacity, source, default_quantity:{ton,cbm}, converter}
- *     onPurchaseOrders: (response) => {},// the PO list with each line's costs / status and meta
+ *     onPurchaseOrders: (response|null) => {}, // the PO list with each line's costs / status, `project_purchase_orders`
+ *                                        // (every PO of the project — PH03 row 14) and meta; null = no project yet
  *     onChange: (field, item|null) => {},
  *     onInvalidated: (field) => {},      // a choice was cleared because it no longer fits (a recheck, not a plain clear)
  *     onError: (field, error) => {}
  *   });
  *   lists.set('project_id', { id, text }, { silent: true })   // prefill (edit): no clearing, no defaults
  *   lists.setExtra('trip_at', '2026-11-18T10:30')              // dates the PO statuses
- *   lists.setExtra('requires_purchase_order', false)           // "without PO": no PO list, services of the vehicle
+ *   lists.setExtra('requires_purchase_order', false)           // "without PO": the PO select closes (the service stays)
  *   lists.get('vehicle_id'), lists.item('vehicle_id'), lists.destroy()
+ *
+ * The staff form's order (client notes PH03 row 14): date → company → project → driver → vehicle → main service →
+ * sub-service → client approval? → needs a PO? → the PO. The main services are every one of the vehicle (the PO no
+ * longer narrows them), and the PO select is the project's POs that include the chosen service — it opens once the
+ * service is chosen, while the list of EVERY PO of the project (`project_purchase_orders`) comes with the project.
  *
  * Which choice clears which (the same pairs the server re-checks — TripChoiceCheck):
  *   driver → vehicle (and picks the driver's default vehicle)      company → project
- *   project → PO, main service, returning container, client approver
- *   vehicle → main service, both containers, sub-service           PO → main service
- *   main service → sub-service (and re-reads the PO list's costs and the capacity)
+ *   project → PO, returning container, client approver
+ *   vehicle → main service, both containers, sub-service
+ *   main service → sub-service (and re-reads the PO list — the PO stays when it still includes the service — and the capacity)
  *   sub-service → facility
  * Two changes only RE-CHECK instead of clearing (the choice stays when it still fits, and is cleared when it no longer
  * does): a going / returning container → the sub-service, and the PO → the main service.
@@ -78,7 +84,7 @@ const LISTS = {
     endpoint: 'projects',
     needs: () => ['company_id'],
     params: (v) => ({ company_id: v.company_id }),
-    clears: ['purchase_order_id', 'main_service_id', 'returning_asset_id', 'client_approver_id'],
+    clears: ['purchase_order_id', 'returning_asset_id', 'client_approver_id'],
     refresh: ['purchase_order_id'],
     label: (p) => join(p.name, p.code)
   },
@@ -86,25 +92,18 @@ const LISTS = {
     endpoint: 'purchase-orders',
     staff: true,
     paged: false,
-    needs: (v) => (v.requires_purchase_order === false ? ['never'] : ['project_id']),
+    // the select opens with the service (PH03 row 14: the PO follows the service); the list is still read with the project
+    needs: (v) => (v.requires_purchase_order === false ? ['never'] : ['project_id', 'main_service_id']),
     params: (v) => ({ project_id: v.project_id, main_service_id: v.main_service_id, trip_at: v.trip_at }),
     clears: [],
     recheck: ['main_service_id'],
-    label: (po) => join(po.number, po.timeline_label, po.is_default ? '(' + t('trip_default', 'default') + ')' : '')
+    label: (po) => join(po.number, po.in_force_label, po.is_default ? '(' + t('trip_default', 'default') + ')' : '')
   },
   main_service_id: {
     endpoint: 'main-services',
     needs: () => ['vehicle_id', 'project_id'],
-    params: (v, o) => ({
-      vehicle_id: v.vehicle_id,
-      project_id: v.project_id,
-      ...(o.staff
-        ? {
-            requires_purchase_order: v.requires_purchase_order === false ? 0 : 1,
-            purchase_order_id: v.requires_purchase_order === false ? undefined : v.purchase_order_id
-          }
-        : {})
-    }),
+    // every service of the vehicle, a PO of the project covering it or not (PH03 row 14)
+    params: (v) => ({ vehicle_id: v.vehicle_id, project_id: v.project_id }),
     clears: ['sub_service_id'],
     refresh: ['purchase_order_id', 'capacity'],
     label: (s) => s.name
@@ -375,11 +374,18 @@ window.gcmTripFormLists = function (options) {
       .catch((error) => fail('capacity', error));
   }
 
-  /** The PO list is not paged: it is read whole, and re-read when the service or the date changes (costs, statuses). */
+  /**
+   * The PO list is not paged: it is read whole, and re-read when the project, the service or the date changes (costs,
+   * statuses). It is read as soon as the project is chosen — for the list of every PO of the project — but the select
+   * holds POs only once a service is chosen and the trip needs a PO (`ready`).
+   */
   function refreshPurchaseOrders(silent) {
     const field = 'purchase_order_id';
-    if (!o.staff || !o.selects[field] || !ready(field)) {
-      if (o.selects[field]) setPurchaseOrderOptions([], null);
+    if (!o.staff || !o.selects[field]) return Promise.resolve();
+
+    if (!values.project_id) {
+      setPurchaseOrderOptions([], null);
+      if (typeof o.onPurchaseOrders === 'function') o.onPurchaseOrders(null, null);
 
       return Promise.resolve();
     }
@@ -391,18 +397,19 @@ window.gcmTripFormLists = function (options) {
       .then((response) => {
         if (token !== tokens[field] || destroyed) return;
 
+        const list = ready(field) ? response.data : [];
         const keep = values[field];
-        const stillThere = response.data.some((po) => po.id === keep);
-        setPurchaseOrderOptions(response.data, stillThere ? keep : null);
+        const stillThere = list.some((po) => po.id === keep);
+        setPurchaseOrderOptions(list, stillThere ? keep : null);
 
         if (!stillThere && keep !== null && keep !== undefined) store(field, null, null);
-        if (stillThere) items[field] = response.data.find((po) => po.id === keep);
+        if (stillThere) items[field] = list.find((po) => po.id === keep);
 
         if (!silent && values[field] == null && o.tripId == null && response.meta.default_purchase_order_id && values.main_service_id) {
-          const po = response.data.find((x) => x.id === response.meta.default_purchase_order_id);
+          const po = list.find((x) => x.id === response.meta.default_purchase_order_id);
           if (po) {
             store(field, po.id, po);
-            setPurchaseOrderOptions(response.data, po.id);
+            setPurchaseOrderOptions(list, po.id);
           }
         }
 
@@ -518,11 +525,10 @@ window.gcmTripFormLists = function (options) {
       values[key] = value;
 
       if (key === 'requires_purchase_order') {
-        // "without a PO" widens the services (any of the vehicle's), so the chosen one stays valid; back to "needs a PO"
-        // the chosen service may not be covered, so it is cleared.
+        // The services never depend on the PO (PH03 row 14), so the chosen one stays either way: "without a PO" empties
+        // and closes the PO select, "needs a PO" opens it again with the POs that include the service.
         if (value === false) clearField('purchase_order_id', true);
-        else clearField('main_service_id', true);
-        render('main_service_id');
+        render('purchase_order_id');
         refreshPurchaseOrders(false);
       }
 

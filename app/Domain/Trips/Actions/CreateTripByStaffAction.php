@@ -2,7 +2,6 @@
 
 namespace App\Domain\Trips\Actions;
 
-use App\Domain\Trips\Quota\TripQuota;
 use App\Domain\Trips\Support\CompleteTrip;
 use App\Domain\Trips\Support\TripActors;
 use App\Domain\Trips\Support\TripFiles;
@@ -24,16 +23,16 @@ use Illuminate\Validation\ValidationException;
  * "The trip needs the client's approval" — yes (the default): it waits for
  * the client. No: it is created COMPLETED straight away (no OTP, decision
  * ج15), which means meeting every completion requirement now, with the
- * client's signature uploaded by staff (د4) and the creator's own (د5) —
- * `$completion` carries them (see TripSignatures::forCompletion()).
+ * signatures of the two chosen representatives (TripSigners, PH03 row 15) —
+ * saved ones, or given now in `$completion` (TripSignatures::forCompletion()).
  *
- * The trip is charged to its PO line the moment it exists (ج1), even past
- * the line's balance (ب6).
+ * The PO line and its costs are picked now, but the trip is deducted from
+ * it only when it is completed (CompleteTrip — right away for a trip created
+ * completed; ج1 as revised, TripConsumesQuota) — even past the line's
+ * balance (ب6).
  */
 class CreateTripByStaffAction
 {
-    public function __construct(private readonly TripQuota $quota) {}
-
     /**
      * @param  array<string, mixed>  $data  TripInput::DATA + company_id, project_id, requires_client_approval,
      *                                      requires_purchase_order, purchase_order_id, trip_cost, ancillary_cost
@@ -60,7 +59,7 @@ class CreateTripByStaffAction
             $trip->created_by = $actor->id;
             $trip->updated_by = $actor->id;
 
-            TripInput::apply($trip, $data, true);
+            TripInput::apply($trip, $actor, $data, true);
 
             // The FRD: GCM's default approver is prefilled with the trip's creator.
             if (! array_key_exists('gcm_approver_id', $data)) {
@@ -72,8 +71,6 @@ class CreateTripByStaffAction
 
             TripInput::files($trip, $files, $store);
             $trip->save();
-
-            $this->quota->charge($trip, $actor);
 
             TripHistory::record($trip, TripEvent::CREATED, $actor, [
                 'to' => $needsClient ? Trip::STATUS_AWAITING_CLIENT_APPROVAL : Trip::STATUS_COMPLETED,

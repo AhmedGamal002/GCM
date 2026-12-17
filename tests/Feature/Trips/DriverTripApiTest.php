@@ -56,6 +56,22 @@ class DriverTripApiTest extends TripTestCase
         $this->assertSame(self::LOCATION, $trip->location_url);
     }
 
+    /** Client notes PH03 row 14: a service no PO of the project covers is recorded "without PO", with no deduction. */
+    public function test_a_service_no_po_covers_is_recorded_without_po(): void
+    {
+        $uncovered = \App\Models\MainService::factory()->create(['service_type' => 'non_hazardous']);
+        $this->makeCompatible(null, $this->vehicle, $uncovered);
+
+        $response = $this->send('driver/trips', $this->form(['main_service_id' => $uncovered->id]))->assertCreated();
+
+        $response->assertJsonPath('data.linked_to_purchase_order', false);
+        $trip = Trip::findOrFail($response->json('data.id'));
+        $this->assertFalse($trip->requires_purchase_order);
+        $this->assertNull($trip->purchase_order_service_id);
+        $this->assertNull($trip->trip_cost, 'No PO line, so no price: the staff enter it if needed.');
+        $this->assertSame(0, \App\Models\QuotaLedgerEntry::count());
+    }
+
     public function test_a_driver_cannot_create_without_the_live_photo(): void
     {
         $this->send('driver/trips', $this->form(['live_photo' => null]))

@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 /**
  * Blade shells of the contractor user's trip pages (FRD V01.14 §1.14 "من منظور دور مستخدم المتعهد", part 7.7) — view
- * and export only: the trips whose driver or vehicle belongs to his contractor (ج19), with what a field-side user may
+ * and export only: the trips his contractor took part in — driver, vehicle or container (ج19 as revised, PH03 row 7), with what a field-side user may
  * see (ج18: no costs, no PO number, no history) and the delivery note once the trip is completed. GCM's pages are
  * /app/trip/*, the client's /app/client-trip/*, the driver's /app/driver-trip/*. Everything is read through
  * /api/v1/trips; a trip that isn't his is a 404 here like on the API (Trip::scopeVisibleTo).

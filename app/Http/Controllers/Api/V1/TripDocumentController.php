@@ -39,6 +39,24 @@ class TripDocumentController extends Controller
         return $this->pdf($pdf, TripDocuments::code($model, $kind).'.pdf', 'inline');
     }
 
+    /**
+     * The layout preview of a document of a trip that is not completed yet: the trip's data, but no numbers,
+     * names, signatures or stamps. Who may open it = who may open the real document (viewDocument); a completed
+     * or cancelled trip has none (409 — the completed one has the real documents).
+     */
+    public function preview(Request $request, int $trip, string $kind): Response
+    {
+        abort_unless(array_key_exists($kind, TripDocuments::PREFIXES), 404);
+
+        $model = TripController::find($request, $trip);
+        Gate::authorize('viewDocument', [$model, $kind]);
+
+        abort_if(TripDocuments::previewable($model) === [], 409, __('A preview is available only while the trip is not completed or cancelled.'));
+        abort_unless(in_array($kind, TripDocuments::previewable($model), true), 404, __('This trip has no waste manifest.'));
+
+        return $this->pdf(TripDocuments::renderPreview($model, $kind), $model->code.'-'.$kind.'-preview.pdf', 'inline');
+    }
+
     public function export(Request $request, int $trip): Response
     {
         $model = TripController::find($request, $trip);
@@ -54,7 +72,7 @@ class TripDocumentController extends Controller
     {
         $available = TripDocuments::available($trip);
 
-        abort_if($available === [], 409, __('The trip\'s documents are generated once the trip is completed.'));
+        abort_if($available === [], 409, __('The trip\'s final documents are generated once the trip is completed.'));
         abort_unless(in_array($kind, $available, true), 404, __('This trip has no waste manifest.'));
     }
 

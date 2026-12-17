@@ -5,16 +5,19 @@ namespace App\Domain\Trips\Quota;
 use App\Domain\PurchaseOrders\Quota\DeductQuotaAction;
 use App\Domain\PurchaseOrders\Quota\ReleaseQuotaAction;
 use App\Models\PurchaseOrderService;
+use App\Models\QuotaLedgerEntry;
 use App\Models\Trip;
 use App\Models\User;
 
 /**
  * The trip side of the quota ledger (6.1):
  *
- *  - a trip that is not cancelled (TripConsumesQuota, ج1) and is charged to
- *    a PO line holds ONE consume row of +1 trip and its own costs — written
- *    the moment it is created (the FRD: "deducted as soon as it is chosen"),
- *    even if that turns the line's balance negative (ب6);
+ *  - a COMPLETED trip charged to a PO line (TripConsumesQuota, ج1 as revised
+ *    2026-12-13) holds ONE consume row of +1 trip and its own costs — written
+ *    when it is completed (CompleteTrip → settle()), even if that turns the
+ *    line's balance negative (ب6). The line and the costs are picked when the
+ *    trip is created; a trip awaiting the client, rejected by them or only
+ *    approved by them holds nothing;
  *  - cancelling gives it back (a release row) — "as if it never was";
  *  - changing the trip's date, project, main service or PO line gives the
  *    old consumption back and charges again with the line's CURRENT costs
@@ -58,7 +61,7 @@ final class TripQuota
         return $trip->isDirty(self::RECHARGE_ON);
     }
 
-    /** Writes the trip's consumption if it should hold one. Call after the trip is saved. */
+    /** Writes the trip's consumption if it should hold one (it must hold none yet — see settle()). */
     public function charge(Trip $trip, User $actor): void
     {
         if (! TripConsumesQuota::trip($trip) || $trip->purchase_order_service_id === null) {
@@ -74,6 +77,24 @@ final class TripQuota
     public function release(Trip $trip, User $actor): int
     {
         return $this->release->execute($trip->id, $actor);
+    }
+
+    /**
+     * Brings the ledger in line with the trip's status: charges a trip that should hold its quota and holds
+     * none (the client's approval, or completion without it), gives back one that shouldn't. Call after the
+     * status is saved, on the locked row (today only CompleteTrip calls it).
+     */
+    public function settle(Trip $trip, User $actor): void
+    {
+        if (! TripConsumesQuota::trip($trip)) {
+            $this->release($trip, $actor);
+
+            return;
+        }
+
+        if (! QuotaLedgerEntry::openConsumptionsOf($trip->id)->exists()) {
+            $this->charge($trip, $actor);
+        }
     }
 
     /** Release, then charge again as the trip now stands (ب7). */

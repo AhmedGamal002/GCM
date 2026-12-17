@@ -13,14 +13,26 @@ $contentLayout = (isset($container) ? (($container === 'container-xxl') ? "layou
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
   <title>@yield('title') | {{ \App\Support\Brand::name() }}</title>
-  <meta name="description" content="{{ config('variables.templateDescription') ? config('variables.templateDescription') : '' }}" />
-  <meta name="keywords" content="{{ config('variables.templateKeyword') ? config('variables.templateKeyword') : '' }}">
+  {{-- The client's own meta (the template's Bootstrap description/keywords and its canonical to the vendor's site are
+       gone). A private portal behind a login: kept out of search engines; og:* give WhatsApp/Teams link previews
+       the GCM name and logo. --}}
+  <meta name="description" content="{{ \App\Support\Brand::description() }}" />
+  <meta name="application-name" content="{{ \App\Support\Brand::name() }}" />
+  <meta name="author" content="{{ \App\Support\Brand::name() }}" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#12346a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{ \App\Support\Brand::name() }}" />
+  <meta property="og:title" content="{{ \App\Support\Brand::name() }}" />
+  <meta property="og:description" content="{{ \App\Support\Brand::description() }}" />
+  <meta property="og:image" content="{{ \App\Support\Brand::logoUrl() }}" />
+  <meta property="og:locale" content="{{ app()->getLocale() === 'ar' ? 'ar_SA' : 'en_US' }}" />
+  <meta name="twitter:card" content="summary" />
   <!-- laravel CRUD token -->
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <!-- Canonical SEO -->
-  <link rel="canonical" href="{{ config('variables.productPage') ? config('variables.productPage') : '' }}">
-  <!-- Favicon -->
-  <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon/favicon.ico') }}" />
+  <!-- Favicon: the client's GCM-logo.ico (2026-12-10); ?v= busts the browser's favicon cache when it changes -->
+  <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon/favicon.ico') }}?v=gcm2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/img/favicon/apple-touch-icon.png') }}?v=gcm2" />
 
 
   <!-- Include Styles -->
@@ -42,6 +54,7 @@ $contentLayout = (isset($container) ? (($container === 'container-xxl') ? "layou
 
   {{-- Wording for resources/js/gcm-errors.js (clear error messages) and resources/js/required-marks.js (the * legend). --}}
   <script>
+    window.gcmLogoUrl = @json(\App\Support\Brand::logoUrl()); // stamped on the trip photos (gcm-camera.js)
     window.gcmI18n = {
       network: @json(__('Cannot reach the server. Check your internet connection and try again.')),
       session_expired: @json(__('Your session has expired. Please sign in again.')),
@@ -59,6 +72,7 @@ $contentLayout = (isset($container) ? (($container === 'container-xxl') ? "layou
       confirm_ok: @json(__('Confirm')),
       confirm_cancel: @json(__('Cancel')),
       view: @json(__('View')),
+      document_preview: @json(__('Preview only, not final document')),
       geo_unsupported: @json(__('Location is not supported on this device.')),
       geo_insecure: @json(__('Location only works on a secure (HTTPS) connection.')),
       geo_denied: @json(__('Location access was denied. Allow it in the browser settings and try again.')),
