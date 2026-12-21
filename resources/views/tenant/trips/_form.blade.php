@@ -180,7 +180,7 @@
   {{-- 3. The representatives and their signatures (PH03 row 15): always the last card. The two selects are always there (the
           approval request, notifications and reminders follow them); the signature and stamp spaces show only when the step
           completes the trip — a trip created without the client's approval (add), the final approval / rejecting the client's
-          objection (edit). --}}
+          objection (edit). Before that the chosen people's saved images are shown read only. --}}
   <div class="card mb-6" id="tf-signatures-card" style="scroll-margin-top: 90px">
     <h5 class="card-header">{{ __('Representatives & signatures') }}</h5>
     <div class="card-body">

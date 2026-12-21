@@ -381,8 +381,11 @@ $(function () {
   const chosenId = (side) => Number(el(side + '_approver_id').value) || null;
   /** The client approved the trip: the signature they gave stays, nothing is asked for here. */
   const clientSigned = () => !!state.trip && state.trip.status === 'client_approved';
-  /** Editing a trip that is still to be completed: whose signature it will carry is shown before "Final approval" is pressed. */
-  const previewing = () => editing && !state.completing && !!state.trip && !signaturesGiven() && state.trip.status !== 'cancelled';
+  /**
+   * The trip is still to be completed: whose signature it will carry is shown (read only) before "Final approval" is pressed —
+   * on an edit, and on a create that waits for the client's approval.
+   */
+  const previewing = () => !state.completing && (editing ? !!state.trip && !signaturesGiven() && state.trip.status !== 'cancelled' : true);
   /** A completed trip carries both signatures already. */
   const signaturesGiven = () => !!state.trip && state.trip.status === 'completed';
   /** The account that approved the trip for the client: it stays their representative, the list gives way to the name. */
@@ -420,7 +423,7 @@ $(function () {
       resetSigner(side);
     }
 
-    // An open trip being edited shows the chosen person's saved images too (read only), not just the completing step.
+    // A trip still to be completed shows the chosen person's saved images too (read only), not just the completing step.
     if ((!state.completing && !previewing()) || (side === 'client' && (!project || clientSigned()))) {
       s.person = null;
       s.ready = Promise.resolve();
