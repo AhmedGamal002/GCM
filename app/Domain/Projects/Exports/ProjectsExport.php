@@ -41,7 +41,7 @@ class ProjectsExport implements FromCollection, WithCustomStartCell, WithEvents,
             $project->operational_region,
             // Blank for a role without access to purchase orders (Data Entry), like the list's "—".
             $this->canSeeContracts() ? $project->purchase_orders_count : null,
-            0,
+            (int) $project->users_count,
             $project->operational_status,
             $project->created_at,
         ];

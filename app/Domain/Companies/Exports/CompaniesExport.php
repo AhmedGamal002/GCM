@@ -33,9 +33,8 @@ class CompaniesExport implements FromCollection, WithCustomStartCell, WithEvents
             $company->name,
             $company->prefix,
             $company->business_sector,
-            // Client users don't exist yet (FRD §1.4).
             $company->projects_count,
-            0,
+            (int) $company->users_count,
             $company->operational_status,
             $company->created_at,
         ];

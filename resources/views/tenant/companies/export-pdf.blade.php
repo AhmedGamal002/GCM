@@ -7,9 +7,8 @@
     $c->name,
     $c->prefix,
     $c->business_sector,
-    // Client users don't exist yet (FRD §1.4).
     $c->projects_count,
-    0,
+    (int) $c->users_count,
     PdfLabels::of($c->operational_status),
     $c->created_at,
   ]),

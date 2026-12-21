@@ -12,7 +12,7 @@
     $p->operational_region,
     // Blank for a role without access to purchase orders (Data Entry), like the list's "—".
     $canSeeContracts ? $p->purchase_orders_count : null,
-    0,
+    (int) $p->users_count,
     PdfLabels::of($p->operational_status),
     $p->created_at,
   ]),
