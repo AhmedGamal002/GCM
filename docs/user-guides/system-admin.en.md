@@ -11,6 +11,7 @@ The System Admin has full control **within a single company** (Tenant). They can
 ## 1. Sign in
 
 - URL: `/login`
+- **How long a sign-in lasts:** one full day from the moment you sign in, even while you are working. Ten minutes before the end a notice shows at the bottom of every page. If the time runs out while you are filling in a form, sign in from the new tab the notice opens and come back: what you typed is still there. The verification code stays accepted for the same time.
 - Email + password.
 - There is no password change from the Profile for GCM staff and drivers (per the FRD) — if you forget yours use **Forgot Password** on the login page. Only the System Admin / Data Entry change an account's email (from its edit page).
 

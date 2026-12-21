@@ -16,9 +16,9 @@ return [
     'max_attempts' => (int) env('OTP_MAX_ATTEMPTS', 5),
     'resend_after_seconds' => (int) env('OTP_RESEND_AFTER_SECONDS', 60),
 
-    // How long an accepted code keeps the session / token verified. A reading of ours (the FRD only says "once
-    // per session"): a working day, capped so a token that lives for 30 days doesn't stay verified that long.
-    'verified_for_minutes' => (int) env('OTP_VERIFIED_FOR_MINUTES', 480),
+    // How long an accepted code keeps the session / token verified: as long as the sign-in lasts (product owner,
+    // 2026-12-21; the FRD: "once per session"), and no longer for a token that lives for 30 days.
+    'verified_for_minutes' => (int) env('OTP_VERIFIED_FOR_MINUTES', env('SESSION_LIFETIME', 1440)),
 
     // Codes that can be sent to one account per hour (on top of the one-minute gap and the per-IP limit).
     'send_per_hour' => (int) env('OTP_SEND_PER_HOUR', 6),

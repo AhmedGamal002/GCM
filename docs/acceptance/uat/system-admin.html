@@ -112,7 +112,7 @@
       <span>تم: <b id="s-pass">0</b></span>
       <span>فشل: <b id="s-fail" style="color:var(--bad)">0</b></span>
       <span>متبقي: <b id="s-left">0</b></span>
-      <span>من <b>263</b> بند</span>
+      <span>من <b>264</b> بند</span>
     </div>
     <div class="prog"><i class="p" id="b-pass"></i><i class="f" id="b-fail"></i></div>
     <div class="tools">
@@ -2752,7 +2752,7 @@
     </article>
     </details>
     <details open class="group">
-      <summary>حالة الحساب (تعطيل فوري / إجازة) <span class="count"></span></summary>
+      <summary>حالة الحساب (تعطيل فوري / إجازة) ومدة الدخول <span class="count"></span></summary>
       
     <article class="item" data-id="week-5-account-status#2" data-title="مفيش تغيير حالة للحساب الشخصي">
       <header>
@@ -2784,6 +2784,16 @@
       <dl><div class="row"><dt>مرجع الـFRD</dt><dd>سياسات الحسابات (&quot;في إجازة: يفقد الحساب أي قدرة على التفاعل — يستعرض الأقسام المسموح له بها فقط&quot;)</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>بحسابك حوّل <code>dataentry</code> لـ&quot;في إجازة&quot;.</li><li>سجّل دخول بـ<code>dataentry</code> وافتح صفحات مختلفة: Dashboard، قوايم (Users / Vehicles / Companies)، صفحة تفاصيل، وصفحة إنشاء (مثلًا Add Company)، والملف الشخصي.</li><li>في القايمة جرّب أزرار &quot;Add&quot; وأيقونات التعديل، وفي صفحة الإنشاء جرّب تكتب في أي خانة وتدوس Submit.</li><li>جرّب البحث والفلاتر والتنقل، وزرار <strong>Export</strong> في أي قايمة (مستخدمين / مركبات / سائقين / أصول / منشآت / شركات / متعهدين / مشروعات…) وكمان لو فتحت رابط التصدير مباشرة (<code>/api/v1/vehicles/export?format=xlsx</code>).</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>شريط تحذير أصفر &quot;حسابك في إجازة&quot; ظاهر أعلى <strong>كل</strong> صفحة. أزرار الإضافة وأيقونات التعديل ورابط &quot;Add&quot; في القايمة الجانبية <strong>مقفولة</strong> (رمادي + تلميح)، وأي فورم (إنشاء/تعديل/حالة/ملف شخصي) كله مقفول — الخانات والزرار ومحرر النص. مفيش حاجة بتتملأ وبعدين تترفض. البحث والفلاتر والترقيم والتنقل بيشتغلوا عادي. <strong>زرار Export مقفول</strong> (رمادي + تلميح) في كل القوايم، والتصدير (Excel وPDF) بيترفض من السيرفر (403) برسالة &quot;حسابك في إجازة — يمكنك عرض البيانات فقط دون تصديرها…&quot;. وشريط التحذير بيقول &quot;يمكنك عرض البيانات فقط، ولا يمكنك التصدير أو الإنشاء أو التعديل…&quot;. ولو حد بعت طلب كتابة بطريقة تانية بيترفض (403) برسالة واضحة. لما ترجّع الحساب &quot;نشط&quot; كل ده بيختفي.</dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
+    <article class="item" data-id="week-5-account-status#5" data-title="الدخول يوم كامل من وقت التسجيل، وتنبيه قبل الخروج">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">251</span></label>
+        <h3>الدخول يوم كامل من وقت التسجيل، وتنبيه قبل الخروج</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>رمز التحقق «مرة واحدة على مستوى الـsession» + قرار صاحب المنتج (2026-12-21): الجلسة يوم من وقت الدخول والرمز بنفس المدة</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح صفحة الدخول: مفيش خانة «تذكّرني».</li><li>سجّل دخول، وارجع تاني يوم بعد نفس الساعة. (للتجربة السريعة: <code>SESSION_LIFETIME=2</code> في <code>.env</code> وإعادة تشغيل السيرفر.)</li><li>قبل الخروج بأقل من 10 دقايق افتح فورم إضافة واكتب فيه، واستنى الوقت يخلص، وبعدها دوس حفظ.</li><li>من التنبيه الأحمر دوس «تسجيل الدخول»، ادخل في النافذة الجديدة، وارجع للفورم ودوس حفظ تاني.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>تنبيه تحت الصفحة بالدقايق الباقية، وبعد انتهاء الوقت بيبقى أحمر ومعاه زرار الدخول، واللي اتكتب بيفضل ويتحفظ بعد الدخول. الشغل المستمر مابيمدّش الوقت، ورمز التحقق اللي اتأكد بيفضل مقبول لحد الخروج.</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
     </details>
     <details open class="group">
       <summary>التوقيع والختم لموظفي GCM وتعديل الحسابات <span class="count"></span></summary>
@@ -2791,7 +2801,7 @@
     <article class="item" data-id="week-1-2-auth-users-roles#22" data-title="توقيع وختم موظفي GCM (اختياري)">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">251</span></label>
+          <span class="num">252</span></label>
         <h3>توقيع وختم موظفي GCM (اختياري)</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2801,7 +2811,7 @@
     <article class="item" data-id="week-5-export-header-and-category-defaults#5" data-title="تعديل كل بيانات أي حساب بما فيها البريد وحسابك أنت">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">252</span></label>
+          <span class="num">253</span></label>
         <h3>تعديل كل بيانات أي حساب بما فيها البريد وحسابك أنت</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2815,7 +2825,7 @@
     <article class="item" data-id="week-3-frd-gap-review#23" data-title="التصدير (خصوصًا PDF) بيوضّح إنه شغّال">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">253</span></label>
+          <span class="num">254</span></label>
         <h3>التصدير (خصوصًا PDF) بيوضّح إنه شغّال</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2825,7 +2835,7 @@
     <article class="item" data-id="week-3-frd-gap-review#24" data-title="تصدير PDF بالعربي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">254</span></label>
+          <span class="num">255</span></label>
         <h3>تصدير PDF بالعربي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2835,7 +2845,7 @@
     <article class="item" data-id="week-3-frd-gap-review#25" data-title="التصدير بيطابق الفلاتر والبحث اللي على الشاشة">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">255</span></label>
+          <span class="num">256</span></label>
         <h3>التصدير بيطابق الفلاتر والبحث اللي على الشاشة</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2845,7 +2855,7 @@
     <article class="item" data-id="week-5-export-header-and-category-defaults#1" data-title="ملف Excel بيفتح بلوجو GCM و&quot;صدّر بواسطة&quot; والتاريخ والوقت">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">256</span></label>
+          <span class="num">257</span></label>
         <h3>ملف Excel بيفتح بلوجو GCM و&quot;صدّر بواسطة&quot; والتاريخ والوقت</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2855,7 +2865,7 @@
     <article class="item" data-id="week-5-export-header-and-category-defaults#2" data-title="ملف PDF بنفس الرأس">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">257</span></label>
+          <span class="num">258</span></label>
         <h3>ملف PDF بنفس الرأس</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2869,7 +2879,7 @@
     <article class="item" data-id="week-3-frd-gap-review#21" data-title="الحفظ البطيء بملفات كبيرة مش شكله معلّق">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">258</span></label>
+          <span class="num">259</span></label>
         <h3>الحفظ البطيء بملفات كبيرة مش شكله معلّق</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2879,7 +2889,7 @@
     <article class="item" data-id="week-3-frd-gap-review#22" data-title="ملف أكبر من الحد يترفض فورًا من غير رفع">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">259</span></label>
+          <span class="num">260</span></label>
         <h3>ملف أكبر من الحد يترفض فورًا من غير رفع</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2889,7 +2899,7 @@
     <article class="item" data-id="week-3-frd-gap-review#29" data-title="نفس شاشة &quot;جاري الحفظ&quot; في كل صفحات الإنشاء والتعديل">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">260</span></label>
+          <span class="num">261</span></label>
         <h3>نفس شاشة &quot;جاري الحفظ&quot; في كل صفحات الإنشاء والتعديل</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2899,7 +2909,7 @@
     <article class="item" data-id="week-3-frd-gap-review#30" data-title="شاشة التحميل واللوجو والاسم">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">261</span></label>
+          <span class="num">262</span></label>
         <h3>شاشة التحميل واللوجو والاسم</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2913,7 +2923,7 @@
     <article class="item" data-id="week-3-vehicles-drivers-assets#22" data-title="تبديل اللغة يترجم كل الصفحات">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">262</span></label>
+          <span class="num">263</span></label>
         <h3>تبديل اللغة يترجم كل الصفحات</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
@@ -2923,7 +2933,7 @@
     <article class="item" data-id="week-3-frd-gap-review#20" data-title="المحتوى بعرض الشاشة كله (Wide) كوضع افتراضي">
       <header>
         <label class="check"><input type="checkbox" class="pass" aria-label="تم">
-          <span class="num">263</span></label>
+          <span class="num">264</span></label>
         <h3>المحتوى بعرض الشاشة كله (Wide) كوضع افتراضي</h3>
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>

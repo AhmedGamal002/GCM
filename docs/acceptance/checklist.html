@@ -102,7 +102,7 @@
       <span>تم: <b id="s-pass">0</b></span>
       <span>فشل: <b id="s-fail" style="color:var(--bad)">0</b></span>
       <span>متبقي: <b id="s-left">0</b></span>
-      <span>من <b>385</b> بند</span>
+      <span>من <b>386</b> بند</span>
     </div>
     <div class="prog"><i class="p" id="b-pass"></i><i class="f" id="b-fail"></i></div>
     <div class="tools">
@@ -1274,6 +1274,20 @@
         <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
       </header>
       <dl><div class="row"><dt>مرجع الـFRD</dt><dd>سياسات الحسابات (&quot;في إجازة: يفقد الحساب أي قدرة على التفاعل — يستعرض الأقسام المسموح له بها فقط&quot;)</dd></div><div class="row"><dt>الدور</dt><dd>مدير النظام + مدخل البيانات</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>بـ<code>admin</code> حوّل <code>dataentry</code> لـ&quot;في إجازة&quot;.</li><li>سجّل دخول بـ<code>dataentry</code> وافتح صفحات مختلفة: Dashboard، قوايم (Users / Vehicles / Companies)، صفحة تفاصيل، وصفحة إنشاء (مثلًا Add Company)، والملف الشخصي.</li><li>في القايمة جرّب أزرار &quot;Add&quot; وأيقونات التعديل، وفي صفحة الإنشاء جرّب تكتب في أي خانة وتدوس Submit.</li><li>جرّب البحث والفلاتر والتنقل، وزرار <strong>Export</strong> في أي قايمة (مستخدمين / مركبات / سائقين / أصول / منشآت / شركات / متعهدين / مشروعات…) وكمان لو فتحت رابط التصدير مباشرة (<code>/api/v1/vehicles/export?format=xlsx</code>).</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>شريط تحذير أصفر &quot;حسابك في إجازة&quot; ظاهر أعلى <strong>كل</strong> صفحة. أزرار الإضافة وأيقونات التعديل ورابط &quot;Add&quot; في القايمة الجانبية <strong>مقفولة</strong> (رمادي + تلميح)، وأي فورم (إنشاء/تعديل/حالة/ملف شخصي) كله مقفول — الخانات والزرار ومحرر النص. مفيش حاجة بتتملأ وبعدين تترفض. البحث والفلاتر والترقيم والتنقل بيشتغلوا عادي. <strong>زرار Export مقفول</strong> (رمادي + تلميح) في كل القوايم، والتصدير (Excel وPDF) بيترفض من السيرفر (403) برسالة &quot;حسابك في إجازة — يمكنك عرض البيانات فقط دون تصديرها…&quot;. وشريط التحذير بيقول &quot;يمكنك عرض البيانات فقط، ولا يمكنك التصدير أو الإنشاء أو التعديل…&quot;. ولو حد بعت طلب كتابة بطريقة تانية بيترفض (403) برسالة واضحة. لما ترجّع الحساب &quot;نشط&quot; كل ده بيختفي.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Auth/AccountStatusAccessTest::test_an_account_on_vacation_sees_the_banner_on_every_page</code>, <code>test_an_active_account_does_not_see_the_banner</code>, <code>Auth/OnVacationReadOnlyTest</code> (كلها، ومنها رفض التصدير بكل الصيغ لكل الموديولات بجلسة وبتوكن)</dd></div></dl>
+      <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
+    </article>
+    </details>
+    <details open class="group">
+      <summary>هـ) مدة تسجيل الدخول <span class="count"></span></summary>
+      
+    <article class="item" data-id="week-5-account-status#5" data-title="الدخول يوم كامل من وقت التسجيل، وتنبيه قبل الخروج">
+      <header>
+        <label class="check"><input type="checkbox" class="pass" aria-label="تم">
+          <span class="num">5</span></label>
+        <h3>الدخول يوم كامل من وقت التسجيل، وتنبيه قبل الخروج</h3>
+        <button type="button" class="failbtn" title="علّم إن البند فشل">فشل</button>
+      </header>
+      <dl><div class="row"><dt>مرجع الـFRD</dt><dd>رمز التحقق «مرة واحدة على مستوى الـsession» + قرار صاحب المنتج (2026-12-21): الجلسة يوم من وقت الدخول والرمز بنفس المدة</dd></div><div class="row"><dt>الدور</dt><dd>أي حساب</dd></div><div class="row"><dt>الخطوات</dt><dd><ul><li>افتح صفحة الدخول: مفيش خانة «تذكّرني».</li><li>سجّل دخول، وارجع تاني يوم بعد نفس الساعة. (للتجربة السريعة: <code>SESSION_LIFETIME=2</code> في <code>.env</code> وإعادة تشغيل السيرفر.)</li><li>قبل الخروج بأقل من 10 دقايق افتح فورم إضافة واكتب فيه، واستنى الوقت يخلص، وبعدها دوس حفظ.</li><li>من التنبيه الأحمر دوس «تسجيل الدخول»، ادخل في النافذة الجديدة، وارجع للفورم ودوس حفظ تاني.</li></ul></dd></div><div class="row"><dt>النتيجة المتوقعة</dt><dd>تنبيه تحت الصفحة بالدقايق الباقية، وبعد انتهاء الوقت بيبقى أحمر ومعاه زرار الدخول، واللي اتكتب بيفضل ويتحفظ بعد الدخول. الشغل المستمر مابيمدّش الوقت، ورمز التحقق اللي اتأكد بيفضل مقبول لحد الخروج.</dd></div><div class="row"><dt>يغطيه آليًا</dt><dd><code>Auth/SignInWindowTest</code> (كلها), <code>Otp/OtpTest::test_the_verification_lasts_as_long_as_the_sign_in_not_forever</code></dd></div></dl>
       <textarea class="note" rows="2" placeholder="ملاحظات — لو فشل: اكتب اللي حصل فعليًا"></textarea>
     </article>
     </details>

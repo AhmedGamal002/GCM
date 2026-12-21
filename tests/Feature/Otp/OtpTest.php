@@ -330,13 +330,14 @@ class OtpTest extends TestCase
         $this->actingAs($b, 'web')->postJson('/api/v1/_otp-probe')->assertForbidden()->assertJsonPath('code', 'otp_required');
     }
 
-    public function test_the_verification_lasts_a_working_day_not_forever(): void
+    public function test_the_verification_lasts_as_long_as_the_sign_in_not_forever(): void
     {
+        config(['otp.verified_for_minutes' => 60]); // shorter than the sign-in, to see it end on its own
         $user = $this->user();
         $this->send($user);
         $this->verify($user, $this->lastCode())->assertOk();
 
-        $this->travel(479)->minutes();
+        $this->travel(59)->minutes();
         $this->actingAs($user, 'web')->postJson('/api/v1/_otp-probe')->assertOk();
 
         $this->travel(2)->minutes();

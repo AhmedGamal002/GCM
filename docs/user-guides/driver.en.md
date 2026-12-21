@@ -13,6 +13,7 @@ The driver uses the web pages (mobile-first) — a native mobile app comes in a 
 - **Sidebar shows Dashboard and Trips.** (Users / Vehicles / Drivers / Assets and the whole template scaffold are **hidden**.)
 - If they try to open any other page manually (e.g. `/app/user/list`) it returns 403 and the table shows "You don't have permission to view this data."
 - They **can use the Profile** (My Profile): change their profile photo **and their own password** (the "Security" tab). Name and email are read-only and are changed by the System Admin or Data Entry.
+- **How long a sign-in lasts:** one full day from signing in. A notice shows ten minutes before the end. If the time runs out while they record a trip, they sign in from the new tab and come back: what they entered is still there.
 - They can read the roles list (reference data) — with no practical effect for them.
 
 ## Dashboard — `/dashboard`

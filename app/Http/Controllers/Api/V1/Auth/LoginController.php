@@ -62,7 +62,8 @@ class LoginController extends Controller
         }
 
         if (EnsureFrontendRequestsAreStateful::fromFrontend($request)) {
-            Auth::guard('web')->login($user, $request->boolean('remember'));
+            // No "remember me": the sign-in lasts a fixed time for everybody (SignInWindow).
+            Auth::guard('web')->login($user);
             $request->session()->regenerate();
 
             return response()->json(['user' => $this->userPayload($user)]);

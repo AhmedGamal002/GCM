@@ -1479,5 +1479,7 @@
   ":name has no saved signature: it is asked for at the final approval.": ":name has no saved signature: it is asked for at the final approval.",
   "The saved signature of :name: used only if the trip is completed without the client's approval.": "The saved signature of :name: used only if the trip is completed without the client's approval.",
   ":name has no saved signature: it is asked for only if the trip is completed without the client's approval.": ":name has no saved signature: it is asked for only if the trip is completed without the client's approval.",
-  "The client's representative cannot be changed: they have already approved and signed the trip.": "The client's representative cannot be changed: they have already approved and signed the trip."
+  "The client's representative cannot be changed: they have already approved and signed the trip.": "The client's representative cannot be changed: they have already approved and signed the trip.",
+  "You will be signed out in :m min. Save your work and sign in again.": "You will be signed out in :m min. Save your work and sign in again.",
+  "Your session has ended. Sign in from the new tab, then come back to this page and continue: what you typed is still here.": "Your session has ended. Sign in from the new tab, then come back to this page and continue: what you typed is still here."
 }

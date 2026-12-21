@@ -27,8 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .then(function () {
         return window.axios.post('/api/v1/auth/login', {
           email: form.querySelector('#email').value,
-          password: form.querySelector('#password').value,
-          remember: form.querySelector('#remember-me').checked
+          password: form.querySelector('#password').value
         });
       })
       .then(function () {

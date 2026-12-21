@@ -35,7 +35,12 @@ $customizerHidden = 'customizer-hide';
           <h4 class="mb-1">{{ __('Welcome to :name', ['name' => \App\Support\Brand::name()]) }} 👋</h4>
           <p class="mb-6">{{ __('Please sign-in to your account and start the adventure') }}</p>
 
-          <div id="login-error" class="alert alert-danger {{ request()->boolean('deactivated') ? '' : 'd-none' }}">{{ request()->boolean('deactivated') ? __('auth.deactivated') : '' }}</div>
+          @php($notice = match (true) {
+            request()->boolean('deactivated') => __('auth.deactivated'),
+            request()->boolean('ended') => __('Your session has expired. Please sign in again.'),
+            default => null,
+          })
+          <div id="login-error" class="alert alert-danger {{ $notice ? '' : 'd-none' }}">{{ $notice }}</div>
 
           <form id="formAuthentication" class="mb-4">
             <div class="mb-6">
@@ -50,13 +55,7 @@ $customizerHidden = 'customizer-hide';
               </div>
             </div>
             <div class="my-8">
-              <div class="d-flex justify-content-between">
-                <div class="form-check mb-0 ms-2">
-                  <input class="form-check-input" type="checkbox" id="remember-me" name="remember">
-                  <label class="form-check-label" for="remember-me">
-                    {{ __('Remember Me') }}
-                  </label>
-                </div>
+              <div class="d-flex justify-content-end">
                 <a href="{{ route('password.request') }}">
                   <p class="mb-0">{{ __('Forgot Password?') }}</p>
                 </a>

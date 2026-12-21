@@ -55,9 +55,16 @@ $contentLayout = (isset($container) ? (($container === 'container-xxl') ? "layou
   {{-- Wording for resources/js/gcm-errors.js (clear error messages) and resources/js/required-marks.js (the * legend). --}}
   <script>
     window.gcmLogoUrl = @json(\App\Support\Brand::logoUrl()); // stamped on the trip photos (gcm-camera.js)
+    @php($signInEndsIn = \App\Support\SignInWindow::secondsLeft(request()))
+    @if ($signInEndsIn !== null)
+    window.gcmSignInEndsIn = {{ $signInEndsIn }}; // seconds until this sign-in is over (gcm-session.js)
+    @endif
     window.gcmI18n = {
       network: @json(__('Cannot reach the server. Check your internet connection and try again.')),
       session_expired: @json(__('Your session has expired. Please sign in again.')),
+      session_ends_in: @json(__('You will be signed out in :m min. Save your work and sign in again.')),
+      session_over: @json(__('Your session has ended. Sign in from the new tab, then come back to this page and continue: what you typed is still here.')),
+      session_sign_in: @json(__('Login')),
       forbidden: @json(__("You don't have permission to do this.")),
       not_found: @json(__('This item was not found — it may have been deleted, or you may not have access to it.')),
       too_large: @json(__('The files you are uploading are too large. Choose smaller files and try again.')),

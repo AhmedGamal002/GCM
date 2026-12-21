@@ -19,6 +19,7 @@ import './gcm-signature-pad';
 import './gcm-trip-lists';
 import './gcm-otp';
 import './gcm-notifications';
+import './gcm-session';
 /*
   Add custom scripts here
 */

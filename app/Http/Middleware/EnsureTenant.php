@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\PersonalAccessToken;
 use App\Models\Tenant;
+use App\Support\SignInWindow;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -74,6 +75,17 @@ class EnsureTenant
             }
 
             return redirect()->route('login', ['deactivated' => 1]);
+        }
+
+        // A sign-in on the website lasts a fixed time from the sign-in itself (SignInWindow), however active the user is.
+        if ($user && SignInWindow::secondsLeft($request) === 0) {
+            $this->revokeAuthentication($request, $user);
+
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => __('Your session has expired. Please sign in again.'), 'code' => 'session_ended'], 401);
+            }
+
+            return redirect()->route('login', ['ended' => 1]);
         }
 
         // On vacation = look only: every write is refused, and so is every export (the lists' Excel / PDF

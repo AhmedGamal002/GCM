@@ -1479,5 +1479,7 @@
   ":name has no saved signature: it is asked for at the final approval.": "لا يوجد توقيع محفوظ لـ :name، وسيُطلب عند الاعتماد النهائي.",
   "The saved signature of :name: used only if the trip is completed without the client's approval.": "التوقيع المحفوظ لـ :name، ويُستخدم فقط إذا اكتملت الرحلة دون اعتماد العميل.",
   ":name has no saved signature: it is asked for only if the trip is completed without the client's approval.": "لا يوجد توقيع محفوظ لـ :name، وسيُطلب فقط إذا اكتملت الرحلة دون اعتماد العميل.",
-  "The client's representative cannot be changed: they have already approved and signed the trip.": "لا يمكن تغيير ممثل العميل: فقد اعتمد الرحلة ووقّع عليها بالفعل."
+  "The client's representative cannot be changed: they have already approved and signed the trip.": "لا يمكن تغيير ممثل العميل: فقد اعتمد الرحلة ووقّع عليها بالفعل.",
+  "You will be signed out in :m min. Save your work and sign in again.": "سيتم تسجيل خروجك خلال :m دقيقة. احفظ عملك ثم سجّل الدخول من جديد.",
+  "Your session has ended. Sign in from the new tab, then come back to this page and continue: what you typed is still here.": "انتهت مدة الجلسة. سجّل الدخول من النافذة الجديدة ثم ارجع إلى هذه الصفحة وأكمل: ما كتبته ما زال موجودًا."
 }

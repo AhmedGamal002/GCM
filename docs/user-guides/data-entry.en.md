@@ -13,6 +13,7 @@ Dashboard, then an **Accounts** section (Users · Drivers), a **Fleet & Assets**
 ## 1. Sign in and profile
 
 - `/login` with email + password.
+- **How long a sign-in lasts:** one full day from the moment you sign in, even while you are working. Ten minutes before the end a notice shows at the bottom of every page. If the time runs out while you are filling in a form, sign in from the new tab the notice opens and come back: what you typed is still there. The verification code stays accepted for the same time.
 - **My Profile** from the top bar: change your profile photo **and your password** (the "Security" tab — you enter your current password first). You can also upload your own **signature image and operational stamp image** (both optional, PNG/JPG, max 2 MB — private files). Name and email are read-only. If you forget your password use "Forgot Password" on the login page.
 
 ## 2. Users — `/app/user/list`

@@ -13,6 +13,8 @@ use App\Domain\Trips\Events\TripEventRecorded;
 use App\Domain\Users\Mail\PasswordResetMail;
 use App\Models\PersonalAccessToken;
 use App\Support\SafeExcelValueBinder;
+use App\Support\SignInWindow;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -55,6 +57,9 @@ class AppServiceProvider extends ServiceProvider
     Event::listen(TripEventRecorded::class, NotifyAboutTripEvent::class);
     Event::listen(TripEventRecorded::class, KeepTripDocumentsReady::class);
     Event::listen(PurchaseOrderLineStatusChanged::class, NotifyAboutContractLineStatus::class);
+
+    // The website sign-in lasts a fixed time from here (EnsureTenant ends it).
+    Event::listen(Login::class, [SignInWindow::class, 'start']);
 
     // The "forgot password" e-mail in our layout and language (see PasswordResetMail); the link is Laravel's own.
     ResetPassword::toMailUsing(fn ($user, #[\SensitiveParameter] string $token) => (new PasswordResetMail(
