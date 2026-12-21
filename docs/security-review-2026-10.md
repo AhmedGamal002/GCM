@@ -57,12 +57,32 @@
 | symfony/http-foundation / yaml | 7.4.17 | 7.4.21 | CVE-2026-108082 / CVE-2026-109413 |
 | axios، vite، postcss، lodash، moment، katex، glob، ajv، @babel/core | — | آخر نسخة بنفس الـmajor | تنبيهات npm |
 
+#### تحديث 2026-12-14 (تنبيهات اتنشرت بعد المراجعة)
+
+كل التحديثات جوه نفس الـmajor، ومن غير أي package جديد. `composer audit`: **48 ← 0** (منهم 3 high). `npm audit --omit=dev`: **11 ← 6**.
+
+| الحزمة | قبل | بعد | الثغرة |
+|---|---|---|---|
+| laravel/framework | 12.70.1 | 12.77.0 | 29 تنبيه، منهم 2 high: CVE-2026-142610 (فحص رقم بأُس ضخم) وCVE-2026-142612 (DoS بجسم JSON)؛ والباقي تخطي قواعد validation، وXSS في خصائص مكوّنات Blade، وتزوير روابط عبر `X-Forwarded-Prefix` |
+| symfony/http-kernel وباقي symfony/* | 7.4.21 | 7.4.26 | CVE-2026-133743 (high)، وmailer (تخطي `require_tls` وردود STARTTLS)، وrouting |
+| guzzlehttp/guzzle وpsr7 | 7.16.1 / 2.13.2 | 7.18.0 / 2.13.7 | تخطي فحص الـhost والـproxy |
+| nesbot/carbon | 3.15.1 | 3.15.2 | CVE-2026-141398، CVE-2026-140253 (DoS) |
+| league/commonmark | 2.10.4 | 2.10.12 | DoS |
+| masterminds/html5 (بتستخدمها dompdf) | 2.11.0 | 2.13.0 | خصائص خطرة بعد التحليل |
+| laravel/pint (تطوير بس) | 1.30.5 | 1.32.3 | كتابة ملفات برّه المشروع |
+| maennchen/zipstream-php (بتستخدمها Excel) | 3.2.2 | 3.1.2 | مش ثغرة: 3.2 محتاجة PHP 8.3، فالـlock القديم ماكانش بيتسطّب على 8.2 |
+| terser، ws، engine.io، cross-spawn، laravel-vite-plugin 1.3.0، و`simple-update-notifier` 2.0.0 بـ`overrides` | — | — | تنبيهات npm في أدوات البناء (semver/nodemon/terser) |
+
+**التحقق:** 91 ملف (قوايم PDF وExcel بالعربي والإنجليزي، مستندات الرحلة، قايمة 400 خدمة، تقرير استدامة 73 صفحة) اتولّدوا قبل وبعد من نفس الداتا وطلعوا متطابقين بالبايت على PHP 8.3 و8.2؛ وناتج `npm run build` هو نفسه ما عدا ملف `numeral` (صفحات ديمو).
+
+**تحديث 2026-12-21 (تنبيهات اتنشرت 16 و17 ديسمبر):** symfony 7.4.26 ← 7.4.27، guzzle 7.18.0 ← 7.19.1، psr7 2.13.7 ← 2.13.8؛ أهمها CVE-2026-149603 (high: طلب multipart مصنوع بيخلي «ملف مرفوع» يشاور على أي ملف على السيرفر) وتنبيهات الإيميل في symfony/mime وmailer. `composer audit` رجع 0، والتستات كلها نجحت (2188). `npm audit --omit=dev` بقى 7: الجديد `semver` (جوه nodemon) وتنبيه critical في `vite` على الـdev server المفتوح على الشبكة — أداة تطوير مابتشتغلش على السيرفر، **فماتشغّلش `npm run dev` بـ`--host` على شبكة مش موثوقة**؛ إصلاحه ترقية major.
+
 ## المخاطر المتبقية (قرارك)
 
-1. **`swiper` (critical، prototype pollution):** مستخدم في صفحات الديمو بس (`cards-advance`, `dashboards-analytics`, `front-page-landing`, `ui-carousel`) وكلها مش متسجّلة دلوقتي. الترقية لـ14 تغيير كبير ومالهاش داعي طالما الصفحات دي برّه.
+1. **`swiper` (critical، prototype pollution):** مستخدم في صفحات الديمو بس (`cards-advance`, `dashboards-analytics`, `front-page-landing`, `ui-carousel`) وكلها مش متسجّلة في production (لوحة التحكم بتستخدم Bootstrap carousel مش swiper). الترقية لـ14 تغيير كبير ومالهاش داعي طالما الصفحات دي برّه.
 2. **`quill` 1.3.7 (XSS في المحرر نفسه):** الترقية لـ2.x تمس 20+ فورم. الخطر على المخزَّن اتقفل بالمعقّم؛ المتبقي يخص المحرر وهو بيعرض.
-3. **`sweetalert2`:** التحديث لآخر نسخة بيكسر `sweetalert2.scss` (`$swal2-width * 0.5`) — اتسابت على 11.10.8 (التنبيه "low").
-4. **أدوات البناء والتطوير** (`vite` 5.4 وdev-server بتاعه، `esbuild`، `laravel-vite-plugin`، `nodemon`، `semver`، `browser-sync`) — `npm audit` بيعدّها high/moderate لكن كلها بتشتغل على جهاز المطوّر وقت `npm run build`/`vite` فقط؛ المخرَج `public/build` ملفات ثابتة والـserver بتاع الإنتاج مايشغّلهاش. إصلاحها ترقية major لـvite (6+) وإعادة اختبار الـbuild. `katex` (low): الإصلاح في 0.19 (major).
+3. **`sweetalert2`:** مستخدم في صفحات الديمو بس. التحديث لآخر نسخة بيكسر `sweetalert2.scss` (`$swal2-width * 0.5`) — اتسابت على 11.10.8 (التنبيه "low").
+4. **أدوات البناء والتطوير** (`vite` 5.4 وdev-server بتاعه (high)، `esbuild`، `browser-sync`) — `npm audit` بيعدّها high/moderate لكن كلها بتشتغل على جهاز المطوّر وقت `npm run build`/`vite` فقط؛ المخرَج `public/build` ملفات ثابتة والـserver بتاع الإنتاج مايشغّلهاش. إصلاحها ترقية major لـvite (6+) وإعادة اختبار الـbuild. `katex` (low): الإصلاح في 0.19 (major)، ومستخدم في صفحات الديمو بس (معادلات المحرر).
 5. **سياسة كلمة السر:** 8 حروف على الأقل بس. التشديد (حروف كبيرة/أرقام) قرار منتج؛ تستات كتير بتستخدم باسوردات بسيطة.
 6. **تحقق ثنائي (2FA)** لمدير النظام والـSuper Admin — مش موجود.
 7. **CSP من غير `script-src`:** القوالب والصفحات بتعتمد على inline scripts. تفعيل `script-src` محتاج نقلها لملفات أو nonces.
@@ -70,6 +90,7 @@
 9. **`trustProxies`:** لو الاستضافة قدام proxy/CDN لازم يتظبط، وإلا حدود الطلبات بالـIP هتشوف عنوان الـproxy.
 10. **الجلسات بـ`file` driver** مش بتتقفل عن بُعد عند تغيير الباسورد (بتشتغل مع `database` المستخدم حاليًا).
 11. **صور الملف الشخصي والشعارات** على القرص `public` بروابط عشوائية من غير تسجيل دخول — قرار تصميمي قديم؛ المستندات والتوقيع/الختم على القرص الخاص ومحمية بـPolicy.
+12. **`phpoffice/phpspreadsheet` 1.30.9:** مفيش عليها تنبيهات دلوقتي، لكن مطوّرينها أعلنوا إن فرع 1.x خرج من الدعم ومش هينزله إصلاحات أمنية. `maatwebsite/excel` 3.1 مربوطة بيه، فأي ثغرة جديدة حلها ترقية major (أو مكتبة تانية زي OpenSpout) — قرار منفصل.
 
 ## اللي اتراجع ومالقيناش فيه مشكلة
 عزل الـtenants بالـglobal scope (بيرمي استثناء لو مفيش tenant)، Policy على كل endpoint، تنزيل الملفات الخاصة بـ`Gate`، قواعد الرفع (`image` من غير SVG، `mimes:pdf,jpg,jpeg,png` + حدود حجم)، عدم وجود SQL خام بمدخلات مستخدم (أعمدة الترتيب allowlist)، escape في Blade وDataTables والـPDF، DomPDF بـ`enable_remote=false` و`enable_php=false`، `$fillable` على الموديلات، حماية CSRF للـSPA، وملف `.env` مش متتبَّع في git.
