@@ -33,25 +33,7 @@ $(function () {
     box.classList.remove('d-none');
   }
 
-  const share = sharePhoto({ share: $id('dv-share'), web: $id('dv-share-web') }, {
-    t,
-    notify(message, isError, link) {
-      const note = $id('dv-share-note');
-      note.textContent = message;
-      if (link) {
-        const a = document.createElement('a');
-        a.href = link;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.className = 'ms-1';
-        a.textContent = t.share_open;
-        note.appendChild(a);
-      }
-      note.classList.toggle('d-none', !message);
-      note.classList.toggle('text-danger', isError);
-      note.classList.toggle('text-success', !isError);
-    }
-  });
+  const share = sharePhoto();
 
   function render(trip) {
     set('code', trip.code);
@@ -104,10 +86,10 @@ $(function () {
       img.className = 'img-fluid rounded border';
       img.style.maxHeight = '320px';
       $id('dv-photo').appendChild(img);
-      share.load(files['live-photo'], trip.code);
     } else {
       $id('dv-photo').textContent = '—';
     }
+    share.load(files['live-photo'], trip.code);
 
     $id('dv-receipt-current').innerHTML = files['recycle-receipt'] ? window.gcmViewAttachment(files['recycle-receipt']) : '—';
     renderTripDocuments(trip, { card: $id('dv-generated-card'), list: $id('dv-generated'), hint: $id('dv-generated-hint'), exportButton: null, labels: { delivery_note: t.delivery_note, waste_manifest: t.waste_manifest } });

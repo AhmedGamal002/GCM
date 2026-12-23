@@ -1,25 +1,27 @@
 /**
  * Sharing the trip's live photo (client review 2026-12-22, row 7; product owner 2026-12-23): the photo itself is sent, and
- * the driver picks whom to send it to. Nothing leaves the system by itself: no public link, no WhatsApp account of ours,
+ * the user picks whom to send it to. Nothing leaves the system by itself: no public link, no WhatsApp account of ours,
  * and the browser never tells us who received it.
  *
- *   const share = sharePhoto({ share: button, web: button }, { t, notify });   share.load(url, name)
+ *   const share = sharePhoto();   share.load(url, name)   // no url = the trip has no photo
  *
- *  - «مشاركة»: the device's own share list opens with the photo in it, on a phone and on a computer whose browser can.
- *    WhatsApp is one of its choices where its app is installed. It never opens WhatsApp without the photo.
- *  - «واتساب ويب», on a computer only: another site can hand WhatsApp Web no file, so the photo is copied, a window says
- *    to choose the chat and press Ctrl+V, and its button opens WhatsApp Web. Said before the tab opens: a line left on
- *    this page was behind it, and an empty WhatsApp looked like a failure.
+ * Works on _share-photo.blade.php (the button and its texts) and the page's #trip-share-note, in the details page of
+ * every role that may open the photo: GCM staff, the client's accounts and the driver.
+ *
+ * One button, «مشاركة», on every device (product owner, 2026-12-23):
+ *  - on a phone, the phone's own share list opens with the photo in it, and WhatsApp is one of its choices;
+ *  - on a computer, WhatsApp's own app opens, not its site. A link can hand the app no file, so the photo is copied and a
+ *    window says to choose the chat and press Ctrl+V before the app comes to the front. The browser does not tell whether
+ *    the app is installed, so the line left on this page says it must be.
  *  - Where a phone's browser cannot share files, or the copy is refused: the photo is downloaded to be attached.
  *
  * The photo is fetched when the page shows it, not on the click: a browser opens the share list, writes the clipboard or
- * opens a tab only straight from the tap. `notify(message, isError, link)` shows a line under the title; `link` is
- * WhatsApp Web's address when the browser blocked the new tab.
+ * opens an app only straight from the tap.
  */
 'use strict';
 
 const EXTENSIONS = { 'image/jpeg': 'jpg', 'image/png': 'png' };
-const WHATSAPP_WEB = 'https://web.whatsapp.com/';
+const WHATSAPP_APP = 'whatsapp://';
 
 /** A phone or a tablet. Its name is asked first: some phones with a pen answer the pointer question like a mouse would. */
 const onPhone = () =>
@@ -41,13 +43,24 @@ async function asPng(blob) {
   return new Promise((resolve, reject) => canvas.toBlob((png) => (png ? resolve(png) : reject(new Error('No PNG'))), 'image/png'));
 }
 
-export function sharePhoto({ share, web }, { t, notify }) {
+export function sharePhoto() {
+  const box = document.getElementById('trip-share');
+  const button = document.getElementById('trip-share-button');
+  const note = document.getElementById('trip-share-note');
+  const t = JSON.parse(box.dataset.texts);
   let photo = null; // the File, once it is here
   let png = null; // the same photo for the clipboard, on a computer
   let source = null; // { url, name }
 
+  function notify(message, isError) {
+    note.textContent = message;
+    note.classList.toggle('d-none', !message);
+    note.classList.toggle('text-danger', isError);
+    note.classList.toggle('text-success', !isError);
+  }
+
   async function fetchPhoto() {
-    share.disabled = web.disabled = true;
+    button.disabled = true;
     const wanted = source.url;
 
     try {
@@ -64,7 +77,7 @@ export function sharePhoto({ share, web }, { t, notify }) {
     } catch (error) {
       photo = null; // the next press tries again
     } finally {
-      share.disabled = web.disabled = false;
+      button.disabled = false;
     }
   }
 
@@ -82,23 +95,32 @@ export function sharePhoto({ share, web }, { t, notify }) {
     if (!canShare(photo)) {
       download();
 
-      return notify(t.share_downloaded, false);
+      return notify(t.downloaded, false);
     }
 
     try {
       await navigator.share({ files: [photo] });
     } catch (error) {
       if (error.name === 'AbortError' || error.name === 'InvalidStateError') return; // closed the list, or it is already open
-      if (error.name === 'NotAllowedError') return notify(t.share_again, true); // the tap was too long ago: the photo is ready now
+      if (error.name === 'NotAllowedError') return notify(t.again, true); // the tap was too long ago: the photo is ready now
       download();
-      notify(t.share_downloaded, false);
+      notify(t.downloaded, false);
     }
   }
 
-  async function toWhatsappWeb() {
+  /** From a frame of its own: where no app answers the address, some browsers would replace this page with an error. */
+  function openApp() {
+    const frame = document.createElement('iframe');
+    frame.className = 'd-none';
+    frame.src = WHATSAPP_APP;
+    document.body.appendChild(frame);
+    setTimeout(() => frame.remove(), 5000);
+  }
+
+  async function toWhatsappApp() {
     let copied = false;
 
-    // Copy on the press itself: once the new tab is in front, this page may no longer write the clipboard.
+    // Copy on the press itself: once the app is in front, this page may no longer write the clipboard.
     try {
       await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': png })]);
       copied = true;
@@ -106,39 +128,32 @@ export function sharePhoto({ share, web }, { t, notify }) {
       download();
     }
 
-    const message = copied ? t.share_copied : t.share_attach;
-    const title = copied ? t.share_copied_title : t.share_attach_title;
-    if (!(await window.gcmConfirm({ title, message, confirmText: t.share_open }))) return;
+    const message = copied ? t.copied : t.attach;
+    const title = copied ? t.copied_title : t.attach_title;
+    if (!(await window.gcmConfirm({ title, message, confirmText: t.open }))) return;
 
-    const tab = window.open(WHATSAPP_WEB, '_blank');
-    if (tab) tab.opener = null;
-    notify(message, false, tab ? null : WHATSAPP_WEB);
+    openApp();
+    notify(message + ' ' + t.no_app, false);
   }
 
-  const onClick = (send) =>
-    async function () {
-      notify('', false);
+  button.addEventListener('click', async function () {
+    notify('', false);
 
-      if (!photo) {
-        await fetchPhoto();
-        if (!photo) return notify(t.share_failed, true);
-      }
+    if (!photo) {
+      await fetchPhoto();
+      if (!photo) return notify(t.failed, true);
+    }
 
-      return send();
-    };
-
-  share.addEventListener('click', onClick(toDevice));
-  web.addEventListener('click', onClick(toWhatsappWeb));
+    return onPhone() ? toDevice() : toWhatsappApp();
+  });
 
   return {
     load(url, name) {
-      if (source && source.url === url) return;
+      box.classList.toggle('d-none', !url);
+      if (!url || (source && source.url === url)) return;
       source = { url, name };
       photo = null;
       png = null;
-      const phone = onPhone();
-      share.classList.toggle('d-none', !phone && !canShare(new File(['-'], 'photo.jpg', { type: 'image/jpeg' })));
-      web.classList.toggle('d-none', phone);
       fetchPhoto();
     }
   };

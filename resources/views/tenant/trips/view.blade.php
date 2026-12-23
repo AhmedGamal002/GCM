@@ -113,8 +113,14 @@
   {{-- Right: photo, documents, the client's remarks, history --}}
   <div class="col-xl-8 col-lg-7">
     <div class="card mb-6">
-      <h5 class="card-header">{{ __('Live photo from the site') }}</h5>
-      <div class="card-body" id="tv-photo">—</div>
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h5 class="mb-0">{{ __('Live photo from the site') }}</h5>
+        @include('tenant.trips._share-photo')
+      </div>
+      <div class="card-body">
+        <div class="small mb-4 d-none" id="trip-share-note" role="status"></div>
+        <div id="tv-photo">—</div>
+      </div>
     </div>
 
     {{-- Part 8.1: the generated documents, once the trip is completed (GET /trips/{id} → documents). --}}

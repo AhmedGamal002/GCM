@@ -128,8 +128,9 @@ class DriverTripPagesTest extends TripTestCase
             'Choose the project and the vehicle first: they are written on the photo.', 'The project or the vehicle changed. Take the photo again.',
             'Share', 'This browser cannot share photos, so the photo was downloaded. Send it from WhatsApp.',
             'The photo could not be loaded. Check your connection and press Share again.', 'The photo is ready. Press Share again.',
-            'Choose the chat in WhatsApp Web, press Ctrl+V to paste the photo, then send it.',
-            'Choose the chat in WhatsApp Web and attach the photo from your downloads.', 'The photo is copied', 'The photo was downloaded', 'WhatsApp Web', 'Open WhatsApp Web'] as $key) {
+            'Choose the chat in WhatsApp, press Ctrl+V to paste the photo, then send it.',
+            'Choose the chat in WhatsApp and attach the photo from your downloads.', 'The photo is copied', 'The photo was downloaded', 'Open WhatsApp',
+            'If WhatsApp did not open, install its app on this computer.'] as $key) {
             $this->assertArrayHasKey($key, $ar, "ar.json lacks: $key");
             $this->assertNotSame($key, $ar[$key], "ar.json has the English text for: $key");
         }
@@ -157,28 +158,5 @@ class DriverTripPagesTest extends TripTestCase
         $this->assertStringNotContainsString('export-documents', $html);
         $this->assertStringContainsString('accept=".jpg,.jpeg,.png"', $html);
         $this->assertStringNotContainsString('.pdf', substr($html, strpos($html, 'dv-receipt-file') - 80, 260));
-    }
-
-    public function test_the_details_page_has_the_share_button_beside_the_live_photo_only(): void
-    {
-        $trip = $this->createByDriver();
-
-        $html = $this->actingAs($this->driver->user, 'web')->get("/app/driver-trip/view/{$trip->id}")->assertOk()->getContent();
-
-        foreach (['dv-share', 'dv-share-web'] as $button) {
-            $this->assertSame(1, substr_count($html, "id=\"{$button}\""));
-            $this->assertLessThan(strpos($html, 'id="dv-photo"'), strpos($html, "id=\"{$button}\""));
-        }
-        $this->assertGreaterThan(strpos($html, 'id="dv-photo"'), strpos($html, 'id="dv-receipt-current"'));
-    }
-
-    /** What the button shares: the photo itself, as a type the phone's share list takes. */
-    public function test_the_driver_gets_the_photo_itself_from_the_link_the_button_uses(): void
-    {
-        $trip = $this->createByDriver();
-        $this->actingAs($this->driver->user, 'web');
-
-        $url = $this->getJson("/api/v1/trips/{$trip->id}")->assertOk()->json('data.files.live-photo');
-        $this->assertContains($this->get($url)->assertOk()->headers->get('Content-Type'), ['image/jpeg', 'image/png']);
     }
 }

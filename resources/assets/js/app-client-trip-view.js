@@ -14,6 +14,7 @@
 
 import { STATUS_CLASS, confirmBox, submitReview } from './client-trip/review-core.js';
 import { renderTripDocuments } from './trip/documents-card.js';
+import { sharePhoto } from './trip/share-photo.js';
 
 $(function () {
   const t = window.clientTripViewTranslations || {};
@@ -26,6 +27,8 @@ $(function () {
     $id('ctv-status').textContent = flash === 'approved' ? t.approved_flash : t.rejected_flash;
     $id('ctv-status').classList.remove('d-none');
   }
+
+  const share = sharePhoto();
 
   const fileLink = (holder, url) => {
     const el = $id(holder);
@@ -77,6 +80,7 @@ $(function () {
 
     const files = trip.files || {};
     fileLink('ctv-photo', files['live-photo']);
+    share.load(files['live-photo'], trip.code);
     setText('ctv-comment', trip.client_comment);
     fileLink('ctv-attachment', files['client-attachment']);
 

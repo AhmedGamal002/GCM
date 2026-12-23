@@ -9,6 +9,7 @@
 'use strict';
 
 import { renderTripDocuments } from './trip/documents-card.js';
+import { sharePhoto } from './trip/share-photo.js';
 
 $(function () {
   const cfg = window.tripViewConfig;
@@ -30,6 +31,8 @@ $(function () {
     completed: 'bg-label-success',
     cancelled: 'bg-label-secondary'
   };
+
+  const share = sharePhoto();
 
   function showFlash(message) {
     $id('tv-flash').textContent = message;
@@ -134,6 +137,7 @@ $(function () {
     } else {
       $id('tv-photo').textContent = '—';
     }
+    share.load(files['live-photo'], trip.code);
 
     const numbers = { 'delivery-note': trip.delivery_note_number, 'waste-manifest': trip.waste_manifest_number, 'recycle-receipt': trip.recycle_receipt_number };
     document.querySelectorAll('[data-number]').forEach((n) => (n.textContent = numbers[n.dataset.number] || '—'));

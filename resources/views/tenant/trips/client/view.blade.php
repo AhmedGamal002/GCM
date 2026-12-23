@@ -102,6 +102,8 @@
           <li class="mb-2"><span class="h6">{{ __('Quantity moved') }}:</span> <span id="ctv-quantity"></span></li>
           <li class="mb-0"><span class="h6">{{ __('Live photo') }}:</span> <span id="ctv-photo">—</span></li>
         </ul>
+        <div class="mt-4">@include('tenant.trips._share-photo')</div>
+        <div class="small mt-2 d-none" id="trip-share-note" role="status"></div>
       </div>
     </div>
 
