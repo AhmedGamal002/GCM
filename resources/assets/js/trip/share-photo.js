@@ -1,14 +1,16 @@
 /**
- * «مشاركة» beside the trip's live photo (client review 2026-12-22, row 7): the photo itself is sent, and the driver picks
- * whom to send it to. Nothing leaves the system by itself: no public link, no WhatsApp account of ours, and the browser
- * never tells us who received it.
+ * Sharing the trip's live photo (client review 2026-12-22, row 7; product owner 2026-12-23): the photo itself is sent, and
+ * the driver picks whom to send it to. Nothing leaves the system by itself: no public link, no WhatsApp account of ours,
+ * and the browser never tells us who received it.
  *
- *   const share = sharePhoto(button, { t, notify });   share.load(url, name)
+ *   const share = sharePhoto({ share: button, web: button }, { t, notify });   share.load(url, name)
  *
- *  - On a phone: the phone's own share list opens with the photo (WhatsApp is one of its choices).
- *  - On a computer: the photo is copied and WhatsApp Web opens in a new tab — choose the chat and paste (Ctrl+V).
- *    WhatsApp Web cannot be handed a file by another site, so the paste is the user's.
- *  - Where the browser allows neither (an old one, or a page without HTTPS): the photo is downloaded to be attached.
+ *  - «مشاركة»: the device's own share list opens with the photo in it, on a phone and on a computer whose browser can.
+ *    WhatsApp is one of its choices where its app is installed. It never opens WhatsApp without the photo.
+ *  - «واتساب ويب», on a computer only: another site can hand WhatsApp Web no file, so the photo is copied, a window says
+ *    to choose the chat and press Ctrl+V, and its button opens WhatsApp Web. Said before the tab opens: a line left on
+ *    this page was behind it, and an empty WhatsApp looked like a failure.
+ *  - Where a phone's browser cannot share files, or the copy is refused: the photo is downloaded to be attached.
  *
  * The photo is fetched when the page shows it, not on the click: a browser opens the share list, writes the clipboard or
  * opens a tab only straight from the tap. `notify(message, isError, link)` shows a line under the title; `link` is
@@ -19,8 +21,13 @@
 const EXTENSIONS = { 'image/jpeg': 'jpg', 'image/png': 'png' };
 const WHATSAPP_WEB = 'https://web.whatsapp.com/';
 
-/** A phone or a tablet: its main pointer is a finger (a laptop with a touch screen still has a mouse or a touchpad). */
-const onPhone = () => window.matchMedia('(pointer: coarse)').matches;
+/** A phone or a tablet. Its name is asked first: some phones with a pen answer the pointer question like a mouse would. */
+const onPhone = () =>
+  Boolean(navigator.userAgentData && navigator.userAgentData.mobile) ||
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  window.matchMedia('(pointer: coarse)').matches;
+
+const canShare = (file) => Boolean(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
 
 /** The clipboard takes pictures as PNG only. */
 async function asPng(blob) {
@@ -34,13 +41,13 @@ async function asPng(blob) {
   return new Promise((resolve, reject) => canvas.toBlob((png) => (png ? resolve(png) : reject(new Error('No PNG'))), 'image/png'));
 }
 
-export function sharePhoto(button, { t, notify }) {
+export function sharePhoto({ share, web }, { t, notify }) {
   let photo = null; // the File, once it is here
   let png = null; // the same photo for the clipboard, on a computer
   let source = null; // { url, name }
 
   async function fetchPhoto() {
-    button.disabled = true;
+    share.disabled = web.disabled = true;
     const wanted = source.url;
 
     try {
@@ -57,7 +64,7 @@ export function sharePhoto(button, { t, notify }) {
     } catch (error) {
       photo = null; // the next press tries again
     } finally {
-      button.disabled = false;
+      share.disabled = web.disabled = false;
     }
   }
 
@@ -71,8 +78,8 @@ export function sharePhoto(button, { t, notify }) {
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
 
-  async function fromPhone() {
-    if (!navigator.canShare || !navigator.canShare({ files: [photo] })) {
+  async function toDevice() {
+    if (!canShare(photo)) {
       download();
 
       return notify(t.share_downloaded, false);
@@ -88,10 +95,10 @@ export function sharePhoto(button, { t, notify }) {
     }
   }
 
-  async function fromComputer() {
+  async function toWhatsappWeb() {
     let copied = false;
 
-    // Copy first: once the new tab is in front, this page may no longer write the clipboard.
+    // Copy on the press itself: once the new tab is in front, this page may no longer write the clipboard.
     try {
       await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': png })]);
       copied = true;
@@ -99,21 +106,29 @@ export function sharePhoto(button, { t, notify }) {
       download();
     }
 
+    const message = copied ? t.share_copied : t.share_attach;
+    const title = copied ? t.share_copied_title : t.share_attach_title;
+    if (!(await window.gcmConfirm({ title, message, confirmText: t.share_open }))) return;
+
     const tab = window.open(WHATSAPP_WEB, '_blank');
     if (tab) tab.opener = null;
-    notify(copied ? t.share_copied : t.share_attach, false, tab ? null : WHATSAPP_WEB);
+    notify(message, false, tab ? null : WHATSAPP_WEB);
   }
 
-  button.addEventListener('click', async function () {
-    notify('', false);
+  const onClick = (send) =>
+    async function () {
+      notify('', false);
 
-    if (!photo) {
-      await fetchPhoto();
-      if (!photo) return notify(t.share_failed, true);
-    }
+      if (!photo) {
+        await fetchPhoto();
+        if (!photo) return notify(t.share_failed, true);
+      }
 
-    return onPhone() ? fromPhone() : fromComputer();
-  });
+      return send();
+    };
+
+  share.addEventListener('click', onClick(toDevice));
+  web.addEventListener('click', onClick(toWhatsappWeb));
 
   return {
     load(url, name) {
@@ -121,7 +136,9 @@ export function sharePhoto(button, { t, notify }) {
       source = { url, name };
       photo = null;
       png = null;
-      button.classList.remove('d-none');
+      const phone = onPhone();
+      share.classList.toggle('d-none', !phone && !canShare(new File(['-'], 'photo.jpg', { type: 'image/jpeg' })));
+      web.classList.toggle('d-none', phone);
       fetchPhoto();
     }
   };

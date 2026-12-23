@@ -128,8 +128,8 @@ class DriverTripPagesTest extends TripTestCase
             'Choose the project and the vehicle first: they are written on the photo.', 'The project or the vehicle changed. Take the photo again.',
             'Share', 'This browser cannot share photos, so the photo was downloaded. Send it from WhatsApp.',
             'The photo could not be loaded. Check your connection and press Share again.', 'The photo is ready. Press Share again.',
-            'The photo is copied. Choose the chat in WhatsApp Web, then paste it with Ctrl+V.',
-            'The photo was downloaded. Choose the chat in WhatsApp Web and attach it.', 'Open WhatsApp Web'] as $key) {
+            'Choose the chat in WhatsApp Web, press Ctrl+V to paste the photo, then send it.',
+            'Choose the chat in WhatsApp Web and attach the photo from your downloads.', 'The photo is copied', 'The photo was downloaded', 'WhatsApp Web', 'Open WhatsApp Web'] as $key) {
             $this->assertArrayHasKey($key, $ar, "ar.json lacks: $key");
             $this->assertNotSame($key, $ar[$key], "ar.json has the English text for: $key");
         }
@@ -165,8 +165,10 @@ class DriverTripPagesTest extends TripTestCase
 
         $html = $this->actingAs($this->driver->user, 'web')->get("/app/driver-trip/view/{$trip->id}")->assertOk()->getContent();
 
-        $this->assertSame(1, substr_count($html, 'id="dv-share"'));
-        $this->assertLessThan(strpos($html, 'id="dv-photo"'), strpos($html, 'id="dv-share"'));
+        foreach (['dv-share', 'dv-share-web'] as $button) {
+            $this->assertSame(1, substr_count($html, "id=\"{$button}\""));
+            $this->assertLessThan(strpos($html, 'id="dv-photo"'), strpos($html, "id=\"{$button}\""));
+        }
         $this->assertGreaterThan(strpos($html, 'id="dv-photo"'), strpos($html, 'id="dv-receipt-current"'));
     }
 

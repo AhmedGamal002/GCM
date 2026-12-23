@@ -20,8 +20,10 @@
       open_map: @json(__('Open in Google Maps')),
       receipt_saved: @json(__('The recycle receipt photo was saved.')),
       share_downloaded: @json(__('This browser cannot share photos, so the photo was downloaded. Send it from WhatsApp.')),
-      share_copied: @json(__('The photo is copied. Choose the chat in WhatsApp Web, then paste it with Ctrl+V.')),
-      share_attach: @json(__('The photo was downloaded. Choose the chat in WhatsApp Web and attach it.')),
+      share_copied_title: @json(__('The photo is copied')),
+      share_copied: @json(__('Choose the chat in WhatsApp Web, press Ctrl+V to paste the photo, then send it.')),
+      share_attach_title: @json(__('The photo was downloaded')),
+      share_attach: @json(__('Choose the chat in WhatsApp Web and attach the photo from your downloads.')),
       share_open: @json(__('Open WhatsApp Web')),
       share_failed: @json(__('The photo could not be loaded. Check your connection and press Share again.')),
       share_again: @json(__('The photo is ready. Press Share again.')),
@@ -80,7 +82,10 @@
     <div class="card mb-6">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">{{ __('Live photo from the site') }}</h5>
-        <button type="button" class="btn btn-primary d-none" id="dv-share"><i class="ti ti-share me-1"></i>{{ __('Share') }}</button>
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+          <button type="button" class="btn btn-primary d-none" id="dv-share"><i class="ti ti-share me-1"></i>{{ __('Share') }}</button>
+          <button type="button" class="btn btn-label-success d-none" id="dv-share-web"><i class="ti ti-brand-whatsapp me-1"></i>{{ __('WhatsApp Web') }}</button>
+        </div>
       </div>
       <div class="card-body">
         <div class="small mb-4 d-none" id="dv-share-note" role="status"></div>

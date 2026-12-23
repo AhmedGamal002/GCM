@@ -33,7 +33,7 @@ $(function () {
     box.classList.remove('d-none');
   }
 
-  const share = sharePhoto($id('dv-share'), {
+  const share = sharePhoto({ share: $id('dv-share'), web: $id('dv-share-web') }, {
     t,
     notify(message, isError, link) {
       const note = $id('dv-share-note');
