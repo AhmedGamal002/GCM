@@ -8,12 +8,11 @@
  * Works on _share-photo.blade.php (the button and its texts) and the page's #trip-share-note, in the details page of
  * every role that may open the photo: GCM staff, the client's accounts and the driver.
  *
- * One button, «مشاركة», on every device (product owner, 2026-12-23):
- *  - on a phone, the phone's own share list opens with the photo in it, and WhatsApp is one of its choices;
- *  - on a computer, WhatsApp's own app opens, not its site. A link can hand the app no file, so the photo is copied and a
- *    window says to choose the chat and press Ctrl+V before the app comes to the front. The browser does not tell whether
- *    the app is installed, so the line left on this page says it must be.
- *  - Where a phone's browser cannot share files, or the copy is refused: the photo is downloaded to be attached.
+ * One button, «مشاركة», that does the same on every device (product owner, 2026-12-23): the device's own share window
+ * opens with the photo in it, the user picks WhatsApp, then the person. No link and nothing to paste.
+ *  - A browser that cannot share files, or a share window that failed: on a computer the photo is copied, a window says to
+ *    choose the chat and press Ctrl+V, and WhatsApp's app opens (its app, not its site); on a phone it is downloaded.
+ *  - Copying refused: the photo is downloaded to be attached.
  *
  * The photo is fetched when the page shows it, not on the click: a browser opens the share list, writes the clipboard or
  * opens an app only straight from the tap.
@@ -91,21 +90,20 @@ export function sharePhoto() {
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
 
-  async function toDevice() {
-    if (!canShare(photo)) {
-      download();
-
-      return notify(t.downloaded, false);
+  async function send() {
+    if (canShare(photo)) {
+      try {
+        return await navigator.share({ files: [photo] });
+      } catch (error) {
+        if (error.name === 'AbortError' || error.name === 'InvalidStateError') return; // closed the window, or it is already open
+        if (error.name === 'NotAllowedError') return notify(t.again, true); // the tap was too long ago: the photo is ready now
+      }
     }
 
-    try {
-      await navigator.share({ files: [photo] });
-    } catch (error) {
-      if (error.name === 'AbortError' || error.name === 'InvalidStateError') return; // closed the list, or it is already open
-      if (error.name === 'NotAllowedError') return notify(t.again, true); // the tap was too long ago: the photo is ready now
-      download();
-      notify(t.downloaded, false);
-    }
+    if (!onPhone()) return toWhatsappApp();
+
+    download();
+    notify(t.downloaded, false);
   }
 
   /** From a frame of its own: where no app answers the address, some browsers would replace this page with an error. */
@@ -144,7 +142,7 @@ export function sharePhoto() {
       if (!photo) return notify(t.failed, true);
     }
 
-    return onPhone() ? toDevice() : toWhatsappApp();
+    return send();
   });
 
   return {
