@@ -730,6 +730,12 @@ class TripDocumentsTest extends TripTestCase
                 $this->assertGreaterThan($at($manifest, 'Waste Transporter – Representative') + 5, $sign['y']);
             }
         }
+
+        // The stamp stands beside the signature, not over it (product owner, 2026-12-23).
+        foreach ([$signs($note), $signs($manifest)] as [$one, $oneStamp, $two, $twoStamp]) {
+            $this->assertGreaterThan($one['x'] + $one['w'], $oneStamp['x']);
+            $this->assertGreaterThan($two['x'] + $two['w'], $twoStamp['x']);
+        }
     }
 
     public static function signatureShapes(): array

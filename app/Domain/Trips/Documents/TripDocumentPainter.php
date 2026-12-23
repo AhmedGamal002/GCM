@@ -4,6 +4,7 @@ namespace App\Domain\Trips\Documents;
 
 use App\Support\ArabicText;
 use App\Support\Pdf\Code128;
+use App\Support\Pdf\InkPicture;
 use Dompdf\Canvas;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -742,8 +743,10 @@ final class TripDocumentPainter
     }
 
     /**
-     * The representative's signature with the stamp over its end, as designed — but always inside its own area, so a tall
-     * stamp never covers the text above or below it (client note 2026-12-17). "Multiply" keeps the ink under it visible.
+     * The representative's signature with the stamp beside it, never over it, both on clean paper (InkPicture) — the
+     * product owner's note of 2026-12-23; the client's design lays the stamp over the signature's end. Always inside its
+     * own area, so a tall stamp never covers the text above or below it (client note 2026-12-17). "Multiply" lets the
+     * page's watermark show through the white.
      */
     private function signature(array $person, float $x, float $y, float $width, float $height, bool $centred): void
     {
@@ -753,14 +756,14 @@ final class TripDocumentPainter
 
         $sign = $this->fitted($person['signature'], 150, min(60, $height));
         $stamp = $this->fitted($person['stamp'], 92, $height);
-        $overlap = $sign !== null && $stamp !== null ? min(24, $sign[1] / 4) : 0;
-        $total = ($sign[1] ?? 0) + ($stamp[1] ?? 0) - $overlap;
+        $gap = $sign !== null && $stamp !== null ? 12 : 0;
+        $total = ($sign[1] ?? 0) + $gap + ($stamp[1] ?? 0);
         $at = $centred ? $x + ($width - $total) / 2 : $x;
 
         if ($sign !== null) {
             $this->canvas->set_opacity(1, 'Multiply');
             $this->picture($sign[0], $at, $y + ($height - $sign[2]) / 2, $sign[1], $sign[2]);
-            $at += $sign[1] - $overlap;
+            $at += $sign[1] + $gap;
         }
         if ($stamp !== null) {
             $this->canvas->set_opacity(.85, 'Multiply');
@@ -775,7 +778,7 @@ final class TripDocumentPainter
         if ($src === null) {
             return null;
         }
-        $file = $this->file($src);
+        $file = $this->file($src, ink: true);
         [$w, $h] = getimagesize($file);
         $scale = min($width / $w, $height / $h);
 
@@ -1006,14 +1009,15 @@ final class TripDocumentPainter
         }
     }
 
-    /** A data: URI (TripDocumentData) as a file DomPDF can read, once per image; removed after the PDF is made. */
-    private function file(string $src): string
+    /** A data: URI (TripDocumentData) as a file DomPDF can read, once per image; removed after the PDF is made. `$ink`: a signature or a stamp. */
+    private function file(string $src, bool $ink = false): string
     {
-        $key = md5($src);
+        $key = md5($src).($ink ? '-ink' : '');
 
         if (! isset($this->files[$key])) {
             $this->files[$key] = tempnam(sys_get_temp_dir(), 'trip-doc-');
-            file_put_contents($this->files[$key], base64_decode(substr($src, strpos($src, ',') + 1)));
+            $bytes = base64_decode(substr($src, strpos($src, ',') + 1));
+            file_put_contents($this->files[$key], $ink ? InkPicture::clean($bytes) : $bytes);
         }
 
         return $this->files[$key];

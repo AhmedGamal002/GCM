@@ -96,6 +96,7 @@ final class TripDocumentCache
         if (self::$templates === null) {
             $files = [
                 app_path('Domain/Trips/Documents/TripDocumentPainter.php'),
+                app_path('Support/Pdf/InkPicture.php'),
                 ...glob(resource_path('images/trip-documents/*')),
                 ...glob(resource_path('fonts/cairo/*.ttf')),
             ];
