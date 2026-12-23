@@ -229,6 +229,7 @@ return [
         'test_to' => 'recipient e-mail',
         'driver_expiry_warning_days' => 'driver documents warning period',
         'vehicle_expiry_warning_days' => 'vehicle documents warning period',
+        'sign_in_hours' => 'sign-in duration',
         'paper_number' => 'PO number',
         'starts_on' => 'start date',
         'ends_on' => 'end date',

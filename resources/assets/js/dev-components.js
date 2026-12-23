@@ -41,8 +41,8 @@ $('demo-cam-btn').addEventListener('click', async function () {
   this.disabled = true;
 
   try {
-    const location = $('demo-cam-withloc').checked ? await window.gcmLocate() : null;
-    const photo = await window.gcmCamera.capture({ location });
+    const lines = $('demo-cam-lines').value.split('\n').filter((line) => line.trim() !== '');
+    const photo = await window.gcmCamera.capture({ lines });
     $('demo-cam-img').src = URL.createObjectURL(photo.blob);
     $('demo-cam-info').textContent =
       photo.width + ' × ' + photo.height + ' · ' + Math.round(photo.blob.size / 1024) + ' KB · ' + photo.file.name;

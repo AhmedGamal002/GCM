@@ -4,7 +4,7 @@ namespace Tests\Feature\Trips;
 
 use App\Domain\Trips\Actions\UpdateTripAction;
 use App\Domain\Trips\Documents\TripDocumentData;
-use App\Domain\Trips\Documents\TripDocumentListPages;
+use App\Domain\Trips\Documents\TripDocumentPainter;
 use App\Domain\Trips\Documents\TripDocumentNumber;
 use App\Domain\Trips\Documents\TripDocumentRenderer;
 use App\Domain\Trips\Documents\TripDocuments;
@@ -17,9 +17,11 @@ use App\Models\Trip;
 use App\Models\TripEvent;
 use App\Models\User;
 use App\Models\VehicleDocument;
+use App\Support\ArabicText;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\ReadsPdfDrawing;
 
 /**
  * Part 8.1 — a trip's generated documents (FRD V01.14 §1.14 "الوثائق المولدة تلقائياً"):
@@ -29,13 +31,15 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *    generation, for a trip completed before that) and never changes;
  *  - who opens what (د10 and the plan): staff and the client's accounts both documents, the driver and
  *    the contractor user the delivery note, the combined PDF staff only; another's trip is a 404;
- *  - what they print (the FRD's source columns, د5–د9): the data is checked on TripDocumentData, the
- *    PDF bytes only for being a PDF (DomPDF compresses its text).
+ *  - what they print (the FRD's source columns, د5–د9): the data is checked on TripDocumentData, and
+ *    that the client's design prints it, one page a document, on the PDF read back (ReadsPdfDrawing).
  *
  * One actor per test method (the actingAs cache trap, PROJECT_NOTES.md).
  */
 class TripDocumentsTest extends TripTestCase
 {
+    use ReadsPdfDrawing;
+
     private function read(User $user, string $uri): TestResponse
     {
         return $this->actingAs($user, 'web')->get('/api/v1/'.$uri, ['Accept' => 'application/json']);
@@ -337,7 +341,7 @@ class TripDocumentsTest extends TripTestCase
         $this->assertNull($doc['delivery_note_number']);
         $this->assertNull($doc['waste_manifest_number']);
         $this->assertSame(['name' => null, 'signature' => null, 'stamp' => null], $doc['client']);
-        $this->assertSame(['name' => null, 'phone' => null, 'signature' => null, 'stamp' => null], $doc['gcm']);
+        $this->assertSame(['name' => null, 'signature' => null, 'stamp' => null], $doc['gcm']);
         $this->assertSame(['number' => null, 'image' => null], $doc['receipt']);
     }
 
@@ -454,13 +458,13 @@ class TripDocumentsTest extends TripTestCase
         $this->assertSame('Riyadh Hotel', $doc['project']);
         $this->assertSame('2026-03-01', $doc['date']);
         $this->assertSame('Driver One', $doc['driver']);
+        $this->assertSame($trip->driver->user->phone, $doc['driver_phone']);
         $this->assertSame('ABC 1234', $doc['vehicle']);
         $this->assertSame('Riyadh Landfill', $doc['facility']);
         $this->assertSame("Food waste\nSecond line", $doc['remarks']);
 
-        // د5: GCM's representative = who gave the final approval, phone from the account, signature snapshot.
+        // د5: GCM's representative = who gave the final approval, signature snapshot.
         $this->assertSame('Gamal Admin', $doc['gcm']['name']);
-        $this->assertSame('+966500000001', $doc['gcm']['phone']);
         $this->assertStringStartsWith('data:image/png;base64,', $doc['gcm']['signature']);
 
         // د6: the client's signature snapshotted at the approval.
@@ -548,10 +552,12 @@ class TripDocumentsTest extends TripTestCase
         $this->assertSame([TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST, TripDocuments::RECYCLE_RECEIPT], $pages['kinds']);
         $this->assertSame('INV-131004461423', $pages['doc']['receipt']['number']);
 
-        $html = view('tenant.trips.documents.pdf', ['pages' => [$pages]])->render();
-        $this->assertSame(3, substr_count($html, 'class="doc-title"'));
-        $this->assertLessThan(strpos($html, 'WASTE MANAGEMENT MANIFEST'), strpos($html, 'DELIVERY NOTE'));
-        $this->assertLessThan(strpos($html, 'RECYCLE RECEIPT'), strpos($html, 'WASTE MANAGEMENT MANIFEST'));
+        $drawn = $this->drawing(TripDocumentPainter::render([$pages]));
+        $this->assertCount(3, $drawn, 'one page each');
+        foreach (['SERVICE DELIVERY NOTE', 'WASTE MANAGEMENT MANIFEST', 'RECYCLE RECEIPT'] as $i => $title) {
+            $this->assertContains($title, array_column($drawn[$i]['texts'], 'text'));
+        }
+        $this->assertContains('INV-131004461423', array_column($drawn[2]['texts'], 'text'));
     }
 
     public function test_the_combined_pdf_leaves_out_a_missing_receipt(): void
@@ -563,59 +569,111 @@ class TripDocumentsTest extends TripTestCase
         $this->assertSame([TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST], $pages['kinds']);
     }
 
-    // ------------------------------------------------------------ long lists: the middle pages drawn on the canvas
+    // ------------------------------------------------------------ the client's design: one page a document
 
-    /** A trip whose hazardous list holds `$count` sub-services (a manifest list of $count rows). */
-    private function tripWithLongList(int $count): Trip
+    /** The trip's data with lists of these lengths. */
+    private function docWith(int $nonHazardous, int $hazardous, array $overrides = []): array
     {
-        $hazardous = MainService::factory()->create(['name' => 'Hazardous', 'service_type' => 'hazardous']);
-        for ($i = 1; $i <= $count; $i++) {
-            SubService::factory()->forService($hazardous)->create(['name' => sprintf('Item %03d', $i)]);
+        $items = fn (int $count, string $name) => array_map(fn (int $i) => ['label' => sprintf('%s %03d', $name, $i), 'checked' => false], range(1, $count));
+        $doc = TripDocumentData::for($this->completed());
+        $doc['services']['non_hazardous'] = $items($nonHazardous, 'Stream');
+        $doc['services']['hazardous'] = $items($hazardous, 'Hazard');
+
+        return array_replace($doc, $overrides);
+    }
+
+    private function draw(array $doc, string ...$kinds): string
+    {
+        return TripDocumentPainter::render([['doc' => $doc, 'kinds' => $kinds]]);
+    }
+
+    /** @return array<string, array{0: int, 1: int}> */
+    public static function listLengths(): array
+    {
+        return ['a few services' => [6, 3], 'dozens' => [40, 15], 'over a hundred' => [90, 40]];
+    }
+
+    #[DataProvider('listLengths')]
+    public function test_each_document_prints_on_one_page_with_every_service(int $nonHazardous, int $hazardous): void
+    {
+        $doc = $this->docWith($nonHazardous, $hazardous);
+
+        foreach ([TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST] as $kind) {
+            $pdf = $this->draw($doc, $kind);
+            $this->assertSame(1, $this->pageCount($pdf), $kind);
+
+            $printed = $this->printed($pdf);
+            foreach ([...$doc['services']['non_hazardous'], ...$doc['services']['hazardous']] as $item) {
+                $this->assertCount(1, array_keys($printed, $item['label'], true), "{$kind}: {$item['label']}");
+            }
+        }
+    }
+
+    public function test_hundreds_of_services_go_on_to_continued_pages_and_none_is_left_out(): void
+    {
+        $doc = $this->docWith(700, 30, ['remarks' => str_repeat('A very long note about this trip. ', 300)]);
+
+        foreach ([TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST] as $kind) {
+            $pdf = $this->draw($doc, $kind);
+            $this->assertGreaterThan(1, $this->pageCount($pdf));
+
+            $printed = $this->printed($pdf);
+            foreach ($doc['services']['non_hazardous'] as $item) {
+                $this->assertCount(1, array_keys($printed, $item['label'], true), "{$kind}: {$item['label']}");
+            }
         }
 
-        return $this->completed()->fresh();
+        $words = substr_count(implode(' ', $this->printed($this->draw($doc, TripDocuments::DELIVERY_NOTE))), 'trip');
+        $this->assertSame(300, $words, 'the whole note is printed');
     }
 
-    public function test_a_normal_list_is_plain_html(): void
+    public function test_nothing_is_drawn_outside_the_page(): void
     {
-        $trip = $this->completed();
-
-        TripDocuments::render($trip, TripDocuments::WASTE_MANIFEST);
-
-        $this->assertSame([], TripDocumentListPages::registered());
+        foreach ([[6, 3], [90, 40], [700, 30]] as [$a, $b]) {
+            foreach ($this->drawing($this->draw($this->docWith($a, $b), TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST)) as $page) {
+                $this->assertGreaterThan(20, min(array_column($page['texts'], 'y')), 'above the line the report numbers its pages on');
+                $this->assertLessThan(842, max(array_column($page['texts'], 'y')));
+            }
+        }
     }
 
-    public function test_the_middle_pages_of_a_long_list_are_drawn_and_cover_every_row_once(): void
+    public function test_the_documents_print_the_trip_in_the_clients_design(): void
     {
-        $trip = $this->tripWithLongList(150);
+        $trip = $this->completed()->fresh();
+        $trip->driver->user->forceFill(['phone' => '+966500000009'])->save();
+        $doc = TripDocumentData::for($trip);
+        [$note, $manifest] = array_map(fn ($page) => array_column($page['texts'], 'text'), $this->drawing($this->draw($doc, TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST)));
 
-        $pdf = TripDocuments::render($trip, TripDocuments::WASTE_MANIFEST);
-        $pages = array_values(TripDocumentListPages::registered());
-
-        // Manifest: 36 rows under the header, then 44 a page — rows 36–79 and 80–123 drawn, 124–149 HTML.
-        $this->assertSame([[36, 80], [80, 124]], array_map(fn ($p) => [$p['from'], $p['to']], $pages));
-        $this->assertSame('Type of Waste Collected', $pages[0]['caption']);
-        $this->assertCount(150, $pages[0]['columns'][1]['items']);
-
-        $html = view('tenant.trips.documents.pdf', ['pages' => [TripDocumentRenderer::pages($trip, [TripDocuments::WASTE_MANIFEST])]])->render();
-        $this->assertSame(2, substr_count($html, 'class="list-page"'));
-        $this->assertStringContainsString('Item 036', $html, 'the first page ends at row 35 (Item 036 is row 35)');
-        $this->assertStringNotContainsString('Item 037<', $html, 'rows 36–123 are drawn, not HTML');
-        $this->assertStringContainsString('Item 125', $html, 'the last page (rows 124+) is HTML again');
-
-        $this->assertStringStartsWith('%PDF', $pdf);
-        $this->assertGreaterThanOrEqual(4, preg_match_all('#/Type\s*/Page\b(?!s)#', $pdf), 'page 1, two drawn pages, the last list page');
+        foreach (['GCM Waste Management', 'SERVICE DELIVERY NOTE', 'DN-100001', $trip->code, 'M-100001', $doc['company'], $doc['project'], $doc['date'], $doc['driver'], 'HAULER REPRESENTATIVE', 'CONTRACTOR REPRESENTATIVE', $doc['gcm']['name'], $doc['client']['name']] as $text) {
+            $this->assertContains($text, $note);
+        }
+        foreach (['WASTE MANAGEMENT MANIFEST', 'M-100001', 'GENERATOR', 'TRANSPORTER', 'RECEIVER', $doc['company'], $doc['project'], $doc['date'], $doc['driver'], '+966500000009', $doc['client']['name'], 'General collection'] as $text) {
+            $this->assertContains($text, $manifest);
+        }
+        $this->assertNotContains($doc['gcm']['name'], $manifest, 'the transporter is represented by the driver');
+        $this->assertCount(2, array_keys($manifest, $doc['facility'], true), 'the facility is its own owner / operator');
     }
 
-    public function test_a_list_label_too_wide_for_its_cell_is_shortened_the_same_way_on_every_page(): void
+    public function test_the_preview_says_so_in_place_of_the_number(): void
     {
-        $long = ['label' => str_repeat('Contaminated material ', 10), 'checked' => false];
-        $short = ['label' => 'Paper', 'checked' => false];
+        $trip = $this->createAwaiting();
 
-        $this->assertSame('Paper', TripDocumentListPages::label($short, 4));
-        $this->assertStringEndsWith('…', TripDocumentListPages::label($long, 4));
-        $this->assertLessThan(mb_strlen($long['label']), mb_strlen(TripDocumentListPages::label($long, 4)));
-        $this->assertGreaterThan(mb_strlen(TripDocumentListPages::label($long, 4)), mb_strlen(TripDocumentListPages::label($long, 2)), 'a wider cell keeps more');
+        foreach ([TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST] as $kind) {
+            $printed = $this->printed(TripDocumentRenderer::pdf($trip, [$kind], preview: true));
+
+            $this->assertContains('PREVIEW ONLY — not final document', $printed);
+            $this->assertEmpty(preg_grep('/^(DN|M)-\d/', $printed));
+        }
+    }
+
+    public function test_a_name_longer_than_its_cell_is_wrapped_then_shortened(): void
+    {
+        $doc = $this->docWith(3, 1);
+        $doc['services']['hazardous'] = [['label' => 'Contaminated soil and sludge from the old tank', 'checked' => false], ['label' => str_repeat('Contaminated material ', 20), 'checked' => false]];
+        $printed = $this->printed($this->draw($doc, TripDocuments::WASTE_MANIFEST));
+
+        $this->assertStringContainsString('Contaminated soil and sludge from the old tank', implode(' ', $printed), 'on two lines, whole');
+        $this->assertCount(1, preg_grep('/…$/u', $printed));
     }
 
     public function test_the_recycle_receipt_upload_must_be_a_photo(): void
@@ -628,44 +686,49 @@ class TripDocumentsTest extends TripTestCase
         $response->assertStatus(422)->assertJsonValidationErrors('recycle_receipt');
     }
 
-    public function test_the_printed_text_is_escaped_and_arabic_is_shaped(): void
+    public function test_the_text_is_printed_as_typed_and_arabic_is_shaped(): void
     {
         $this->company->forceFill(['name' => 'شركة <b>النخيل</b>'])->save();
-        $trip = $this->completed();
+        $printed = $this->printed(TripDocumentRenderer::pdf($this->completed()->fresh(), [TripDocuments::DELIVERY_NOTE]));
 
-        $html = view('tenant.trips.documents.pdf', ['pages' => [TripDocumentRenderer::pages($trip->fresh(), [TripDocuments::DELIVERY_NOTE])]])->render();
-
-        $this->assertStringNotContainsString('<b>', $html);
-        $this->assertStringNotContainsString('شركة', $html, 'raw Arabic would print unjoined — it goes through ArabicText::forPdf');
-        $this->assertStringContainsString(e(\App\Support\ArabicText::forPdf('شركة <b>النخيل</b>')), $html);
+        $this->assertContains(ArabicText::plainIsolated(ArabicText::forPdf('شركة <b>النخيل</b>')), $printed);
+        $this->assertEmpty(preg_grep('/شركة/u', $printed), 'raw Arabic would print unjoined — it goes through ArabicText::forPdf');
     }
 
-    /** A tall signature or stamp used to be lifted over the representative's name (DomPDF and inline images). */
-    #[DataProvider('signatureShapes')]
-    public function test_the_signature_and_stamp_never_cover_the_text_above_them(int $width, int $height): void
+    public function test_the_barcode_carries_the_trips_number(): void
     {
-        $image = UploadedFile::fake()->image('s.png', $width, $height);
-        $person = ['name' => 'Ahmed Gamal', 'phone' => '0500', 'signature' => 'data:image/png;base64,'.base64_encode($image->getContent())];
-        $person['stamp'] = $person['signature'];
-        $doc = array_merge(TripDocumentData::for($this->completed()), ['client' => $person, 'gcm' => $person]);
+        // "ALN" in Code 128 B: start, A = 33, L = 44, N = 46, check = (104 + 33 + 2·44 + 3·46) mod 103 = 54, stop.
+        $this->assertSame('2112141113231321311133213111232331112', implode('', \App\Support\Pdf\Code128::widths('ALN')));
+        $this->assertSame(11 * 11 + 13, array_sum(\App\Support\Pdf\Code128::widths('ALN-T0001')), 'start, 9 characters, check: 11 modules each; stop: 13');
+    }
 
-        $boxes = [];
-        TripDocumentListPages::reset();
-        $pdf = app('dompdf.wrapper');
-        $pdf->getDomPDF()->setCallbacks([['event' => 'end_frame', 'f' => function ($frame) use (&$boxes) {
-            $node = $frame->get_node();
-            if ($node->nodeName === 'img' && in_array($node->getAttribute('class'), ['signature', 'stamp'], true)) {
-                // it must stay inside its own cell: what is above it (the name, the row before) ends where the cell starts
-                for ($cell = $frame; $cell->get_node()->nodeName !== 'td'; $cell = $cell->get_parent());
-                $boxes[] = [$frame->get_position('y'), $cell->get_position('y'), $frame->get_position('y') + $frame->get_margin_height(), $cell->get_position('y') + $cell->get_margin_height()];
+    /** A tall signature or stamp must never cover the representative's name (client note 2026-12-17). */
+    #[DataProvider('signatureShapes')]
+    public function test_the_signature_and_stamp_never_cover_the_text_around_them(int $width, int $height): void
+    {
+        $image = 'data:image/png;base64,'.base64_encode(UploadedFile::fake()->image('s.png', $width, $height)->getContent());
+        $person = ['name' => 'Ahmed Gamal', 'signature' => $image, 'stamp' => $image];
+        $doc = $this->docWith(3, 1, ['client' => $person, 'gcm' => $person]);
+
+        [$note, $manifest] = $this->drawing($this->draw($doc, TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST));
+        $at = fn (array $page, string $text) => array_values(array_filter($page['texts'], fn ($t) => $t['text'] === $text))[0]['y'];
+        $signs = fn (array $page) => array_slice($page['images'], 2); // after the watermark and the logo
+
+        $this->assertCount(4, $signs($note));
+        foreach ($signs($note) as $sign) {
+            $this->assertGreaterThan($at($note, 'Ahmed Gamal') + 5, $sign['y'], 'over the name');
+            $this->assertLessThan($at($note, 'Stream 003'), $sign['y'] + $sign['h'], 'under the lists');
+        }
+
+        $this->assertCount(4, $signs($manifest));
+        foreach ($signs($manifest) as $i => $sign) {
+            [$above, $below] = $i < 2 ? ['Authorized Representative', 'TRANSPORTER'] : ['Vehicle No.', 'Discrepancy Indication Space'];
+            $this->assertLessThan($at($manifest, $above), $sign['y'] + $sign['h']);
+            if ($i >= 2) {
+                $this->assertGreaterThan($at($manifest, $below) + 5, $sign['y']);
+            } else {
+                $this->assertGreaterThan($at($manifest, 'Waste Transporter – Representative') + 5, $sign['y']);
             }
-        }]]);
-        $pdf->setPaper('a4')->loadView('tenant.trips.documents.pdf', ['pages' => [['doc' => $doc, 'kinds' => [TripDocuments::DELIVERY_NOTE, TripDocuments::WASTE_MANIFEST]]]])->output();
-
-        $this->assertCount(8, $boxes, 'two images for each of the two people, in both documents');
-        foreach ($boxes as [$top, $boxTop, $bottom, $boxBottom]) {
-            $this->assertGreaterThanOrEqual($boxTop - 0.1, $top);
-            $this->assertLessThanOrEqual($boxBottom + 0.1, $bottom);
         }
     }
 

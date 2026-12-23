@@ -2,14 +2,16 @@
 
 namespace App\Support;
 
+use App\Domain\Settings\Support\GeneralSettings;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * How long a sign-in on the website lasts: `session.lifetime` minutes (SESSION_LIFETIME) counted from the sign-in itself,
- * whatever is done meanwhile (product owner, 2026-12-21). EnsureTenant ends it; the pages warn ten minutes before
- * (resources/js/gcm-session.js). The mobile tokens have their own fixed life (sanctum.expiration).
+ * How long a sign-in on the website lasts: the hours the system admin set (GeneralSettings, SESSION_LIFETIME until then)
+ * counted from the sign-in itself, whatever is done meanwhile (product owner, 2026-12-21). A change applies at once, to
+ * those already signed in too. EnsureTenant ends it; the pages warn ten minutes before (resources/js/gcm-session.js).
+ * The mobile tokens have their own fixed life (sanctum.expiration).
  */
 final class SignInWindow
 {
@@ -38,6 +40,8 @@ final class SignInWindow
             $request->session()->put(self::KEY, now()->getTimestamp());
         }
 
-        return max(0, (int) $request->session()->get(self::KEY) + (int) config('session.lifetime') * 60 - now()->getTimestamp());
+        $minutes = app(GeneralSettings::class)->signInMinutes((int) Auth::guard('web')->user()->tenant_id);
+
+        return max(0, (int) $request->session()->get(self::KEY) + $minutes * 60 - now()->getTimestamp());
     }
 }

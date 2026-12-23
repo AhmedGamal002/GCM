@@ -1,12 +1,15 @@
 /**
- * A live-camera photo with the date, time and (optionally) the location burnt into the picture
+ * A live-camera photo with the date and time, and the lines the page gives, burnt into the picture
  * (trips, decision ج12: the driver photographs the trip on the spot — there is NO choosing from the gallery).
+ * The driver's form stamps the project and the vehicle (client review of 2026-12-22); the location is no longer on
+ * the photo, it stays on the trip as its own link.
  *
- *   const photo = await gcmCamera.capture({ location: { lat, lng }, timeZone: 'Asia/Riyadh' });
+ *   const photo = await gcmCamera.capture({ lines: ['Site: …', 'Vehicle: …'], timeZone: 'Asia/Riyadh' });
  *   photo.blob      Blob (image/jpeg)        photo.file   File ('trip-photo-….jpg')
  *   photo.takenAt   Date                     photo.width / photo.height
  *
  * The GCM logo (window.gcmLogoUrl) sits at the other end of the stamp band, on a white disc because its letters are navy.
+ * A line too long for the space next to it goes on in a second one, and only past that is it cut with "…".
  *
  * It opens a full-screen camera view (rear camera when there is one), "Take photo" freezes the frame with the
  * stamp on it, then "Use photo" resolves or "Retake" goes back to the live view. There is deliberately no
@@ -21,6 +24,8 @@
 
 const MAX_SIDE = 1920;
 const QUALITY = 0.85;
+const LINE_HEIGHT = 1.3;
+const MAX_ROWS = 2; // of one stamped line
 
 function text(key) {
   const i18n = window.gcmI18n || {};
@@ -38,7 +43,7 @@ class GcmCameraError extends Error {
 
 window.GcmCameraError = GcmCameraError;
 
-/** 'YYYY-MM-DD HH:mm:ss' in `timeZone`, Latin digits, 24 h. */
+/** 'YYYY-MM-DD hh:mm AM' in `timeZone`, Latin digits, 12 h (as on the client's sample photo). */
 function stampTime(date, timeZone) {
   const parts = {};
 
@@ -49,15 +54,16 @@ function stampTime(date, timeZone) {
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23'
+    hourCycle: 'h12'
   })
     .formatToParts(date)
     .forEach(function (p) {
       parts[p.type] = p.value;
     });
 
-  return parts.year + '-' + parts.month + '-' + parts.day + ' ' + parts.hour + ':' + parts.minute + ':' + parts.second;
+  return (
+    parts.year + '-' + parts.month + '-' + parts.day + ' ' + parts.hour + ':' + parts.minute + ' ' + parts.dayPeriod.toUpperCase()
+  );
 }
 
 function mapError(error) {
@@ -96,13 +102,11 @@ function loadLogo() {
   return img;
 }
 
-/** The logo at the right end of the band (the text is at the left), in a white disc. */
-function drawLogo(ctx, logo, w, h, band, pad) {
+/** The logo at the right end of the band (the text is at the left), in a white disc of diameter `d`. */
+function drawLogo(ctx, logo, w, h, band, pad, d) {
   if (!logo || !logo.complete || !logo.naturalWidth) return;
-  const margin = Math.round(pad * 0.4);
-  const d = band - margin * 2;
   const x = w - pad - d;
-  const y = h - band + margin;
+  const y = Math.round(h - band / 2 - d / 2);
 
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
@@ -111,7 +115,32 @@ function drawLogo(ctx, logo, w, h, band, pad) {
   ctx.drawImage(logo, x, y, d, d);
 }
 
-/** Draws the frame, then the stamp band along its bottom edge. */
+/** `line` as the rows that fit in `width`: broken between words, MAX_ROWS at most, the last one cut with "…". */
+function fitRows(ctx, line, width) {
+  const fits = (s) => ctx.measureText(s).width <= width;
+  const cut = (s) => {
+    if (fits(s)) return s;
+    let chars = Array.from(s);
+    while (chars.length && !fits(chars.join('').trimEnd() + '…')) chars = chars.slice(0, -1);
+
+    return chars.join('').trimEnd() + '…';
+  };
+
+  const rows = [];
+  let words = line.split(/\s+/).filter(Boolean);
+  while (words.length && rows.length < MAX_ROWS - 1) {
+    let n = words.length;
+    while (n > 1 && !fits(words.slice(0, n).join(' '))) n -= 1;
+    if (!fits(words.slice(0, n).join(' '))) break; // one word longer than the row: cut below
+    rows.push(words.slice(0, n).join(' '));
+    words = words.slice(n);
+  }
+  if (words.length) rows.push(cut(words.join(' ')));
+
+  return rows;
+}
+
+/** Draws the frame, then the stamp band along its bottom edge: the time, then the page's lines. */
 function drawStamped(video, takenAt, opts, logo) {
   const sourceW = video.videoWidth;
   const sourceH = video.videoHeight;
@@ -125,34 +154,36 @@ function drawStamped(video, takenAt, opts, logo) {
   const ctx = canvas.getContext('2d');
   ctx.drawImage(video, 0, 0, w, h);
 
-  const lines = [stampTime(takenAt, opts.timeZone)];
-  const loc = opts.location;
-  if (loc && Number.isFinite(Number(loc.lat)) && Number.isFinite(Number(loc.lng))) {
-    lines.push(Number(loc.lat).toFixed(6) + ', ' + Number(loc.lng).toFixed(6));
-  }
-
   const size = Math.max(14, Math.round(Math.min(w, h) * 0.034));
   const pad = Math.round(size * 0.6);
-  const band = lines.length * size * 1.25 + pad * 2;
+  const logoSize = Math.round(size * LINE_HEIGHT * 3); // three rows high, however many there are
+
+  ctx.font = '600 ' + size + 'px Cairo, Arial, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.direction = 'ltr';
+  ctx.textAlign = 'left';
+
+  const room = w - pad * 3 - logoSize;
+  const rows = [stampTime(takenAt, opts.timeZone)].concat(...(opts.lines || []).map((line) => fitRows(ctx, String(line), room)));
+  const band = Math.round(Math.max(rows.length * size * LINE_HEIGHT, logoSize) + pad * 2);
 
   ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
   ctx.fillRect(0, h - band, w, band);
+  ctx.fillStyle = '#3a8234'; // the logo's green
+  ctx.fillRect(0, h - band, w, Math.max(2, Math.round(size * 0.12)));
   ctx.fillStyle = '#ffffff';
-  ctx.font = '600 ' + size + 'px "Courier New", monospace';
-  ctx.textBaseline = 'top';
-  ctx.direction = 'ltr';
-  ctx.textAlign = 'left';
-  lines.forEach(function (line, i) {
-    ctx.fillText(line, pad, h - band + pad + i * size * 1.25);
+  const top = h - band / 2 - (rows.length * size * LINE_HEIGHT) / 2;
+  rows.forEach(function (row, i) {
+    ctx.fillText(row, pad, top + (i + 0.5) * size * LINE_HEIGHT);
   });
-  drawLogo(ctx, logo, w, h, band, pad);
+  drawLogo(ctx, logo, w, h, band, pad, logoSize);
 
   return canvas;
 }
 
 window.gcmCamera = {
   capture: function (options) {
-    const opts = Object.assign({ location: null, timeZone: 'Asia/Riyadh' }, options || {});
+    const opts = Object.assign({ lines: [], timeZone: 'Asia/Riyadh' }, options || {});
 
     return new Promise(function (resolve, reject) {
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {

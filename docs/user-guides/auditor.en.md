@@ -13,7 +13,7 @@ Dashboard, then an **Accounts** section (Users · Drivers), a **Fleet & Assets**
 ## 1. Sign in and profile
 
 - `/login` with email + password.
-- **How long a sign-in lasts:** one full day from the moment you sign in, even while you are working. Ten minutes before the end a notice shows at the bottom of every page. If the time runs out while you are filling in a form, sign in from the new tab the notice opens and come back: what you typed is still there.
+- **How long a sign-in lasts:** counted from the moment you sign in, even while you are working. Normally one full day; the System Admin sets it. Ten minutes before the end a notice shows at the bottom of every page. If the time runs out while you are filling in a form, sign in from the new tab the notice opens and come back: what you typed is still there.
 - **My Profile**: change your profile photo, **and your password too** (the "Security" tab — you enter your current password first). You can also upload your own **signature image and operational stamp image** (optional, PNG/JPG, max 2 MB). Name and email stay read-only.
 
 ## 2. Users — `/app/user/list`
@@ -79,7 +79,7 @@ Sidebar: **Trips** → List.
 
 - **List:** five counters (awaiting client approval / approved / rejected / completed / cancelled), a server-side table (newest first) with the trip number, date, driver and vehicle with their affiliation, client, project, sub-service, status and PO link; filters (time range, status, client → project, driver, vehicle, affiliations, main → sub-service), search, and **Excel / PDF export** that matches the screen.
 - **Details:** the full trip data and its history, with **no action buttons** (view only).
-- **Trip documents:** a completed trip shows its Delivery Note, Waste Manifest (not for supply trips) and the combined PDF.
+- **Trip documents:** a completed trip shows its Delivery Note, Waste Manifest (not for supply trips) and the combined PDF. Each document is **one page**: the text and the spacing get smaller when there are many services (only with several hundred does the rest go on to a continued page). The barcode on the delivery note is the trip number. On the manifest the transporter's representative is **the trip's driver** with their phone number, over the signature and stamp of GCM's representative.
 - **Trips table on the details pages (view and export):** the vehicle, driver and contractor pages and the **client company, project, main service, sub-service and PO** pages carry a «Trips» card with that one thing's trips (every status), with search, filters (status, time range, and the company / project / driver / service pickers the page doesn't already fix) and Excel / PDF export of the same rows. The PO's table lists every trip recorded on its items, including those not completed yet or cancelled, so it can show more than the «Trips of this contract» card (which counts completed trips only).
 
 ## 13. Notifications — `/app/notifications`

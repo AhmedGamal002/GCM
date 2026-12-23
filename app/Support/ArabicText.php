@@ -128,6 +128,23 @@ final class ArabicText
         return implode("\n", array_map(self::line(...), $lines));
     }
 
+    /**
+     * forPdf()'s output for a font without the 36 "isolated" presentation forms (Cairo): each is replaced by its plain
+     * letter, whose glyph is that same standalone shape. The joined forms stay as they are.
+     */
+    public static function plainIsolated(string $shaped): string
+    {
+        static $map = null;
+
+        if ($map === null) {
+            foreach (self::FORMS as $letter => $forms) {
+                $map[mb_chr($forms[0], 'UTF-8')] = mb_chr($letter, 'UTF-8');
+            }
+        }
+
+        return strtr($shaped, $map);
+    }
+
     private static function line(string $line): string
     {
         $line = preg_replace('/[\x{064B}-\x{065F}\x{0670}]/u', '', $line) ?? $line;

@@ -5,6 +5,9 @@
  * both are there. If the browser or the device refuses either, the widget's message says why and the form stays
  * unsent. The server requires both again and accepts only the widget's link format.
  *
+ * The project and the vehicle are stamped on the photo (client review of 2026-12-22), so the camera opens only once both
+ * are chosen, and changing either afterwards drops the photo: it would say another project or vehicle than the trip.
+ *
  * Connection lost (decision أ7): a clear "try again" message, nothing saved on the phone — the form keeps what the
  * driver chose, he presses Create again.
  */
@@ -21,7 +24,7 @@ $(function () {
   const selects = {};
   FIELDS.forEach((f) => (selects[f] = el(f)));
 
-  const state = { location: null, photo: null };
+  const state = { location: null, photo: null, stamped: null };
 
   // ---------------------------------------------------------------- errors
 
@@ -58,12 +61,13 @@ $(function () {
 
   // ---------------------------------------------------------------- the lists (the driver's own: no driver, no PO)
 
-  window.gcmTripFormLists({
+  const lists = window.gcmTripFormLists({
     staff: false,
     selects,
     onChange: (field, item) => {
       if (item && wrapper(field)) wrapper(field).querySelectorAll('.df-note').forEach((n) => n.remove());
       if (field === 'vehicle_id') el('vehicle_type').textContent = (item && item.category && item.category.name) || '—';
+      if (['company_id', 'project_id', 'vehicle_id'].includes(field)) refreshPhoto();
     },
     // a choice cleared because it no longer fits says so, under its field, until the driver chooses again
     onInvalidated: (field) => {
@@ -87,6 +91,35 @@ $(function () {
     const ready = !!state.location && !!state.photo;
     el('submit').disabled = !ready;
     el('hint').textContent = ready ? '' : t.choose_both;
+  }
+
+  /** What the photo is stamped with, or null while the project or the vehicle is missing. */
+  function stampOf() {
+    const project = lists.item('project_id');
+    const vehicle = lists.item('vehicle_id');
+
+    // the client's sample has these two words in English whatever the language
+    return project && vehicle ? ['Site: ' + project.name, 'Vehicle: ' + vehicle.plate] : null;
+  }
+
+  /** Opens / closes the camera button, and drops a photo whose stamp is no longer the trip's project and vehicle. */
+  function refreshPhoto() {
+    const stamp = stampOf();
+    el('take-photo').disabled = !stamp;
+
+    if (state.photo && JSON.stringify(stamp) !== JSON.stringify(state.stamped)) {
+      URL.revokeObjectURL(el('photo-preview').src);
+      state.photo = null;
+      state.stamped = null;
+      el('photo-preview').classList.add('d-none');
+      el('photo-status').className = 'small text-warning';
+      el('photo-status').textContent = t.photo_again;
+    } else if (!state.photo && !el('photo-status').classList.contains('text-warning')) {
+      el('photo-status').className = 'small text-muted';
+      el('photo-status').textContent = stamp ? '' : t.photo_needs;
+    }
+
+    refreshSubmit();
   }
 
   async function takeLocation() {
@@ -117,14 +150,15 @@ $(function () {
   el('get-location').addEventListener('click', takeLocation);
 
   el('take-photo').addEventListener('click', async function () {
+    const stamp = stampOf();
+    if (!stamp) return;
     this.disabled = true;
     wrapper('live_photo').querySelectorAll('.df-feedback').forEach((n) => n.remove());
 
     try {
-      // The stamp carries the location (and the page asks for it first if it doesn't have it yet).
-      if (!state.location) await takeLocation();
-      const photo = await window.gcmCamera.capture({ location: state.location });
+      const photo = await window.gcmCamera.capture({ lines: stamp });
       state.photo = photo.file;
+      state.stamped = stamp;
       el('photo-preview').src = URL.createObjectURL(photo.blob);
       el('photo-preview').classList.remove('d-none');
       el('photo-status').className = 'small text-success';
@@ -137,7 +171,7 @@ $(function () {
     }
   });
 
-  refreshSubmit();
+  refreshPhoto();
   // Ask for the location as the page opens (the browser's permission box); the button is there if it is refused.
   takeLocation();
 

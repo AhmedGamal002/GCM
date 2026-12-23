@@ -77,6 +77,9 @@ Route::prefix('v1')->group(function () {
         // General settings (system admin only) — the "expiring soon" thresholds for driver / vehicle documents.
         Route::get('/settings/document-expiry', [\App\Http\Controllers\Api\V1\SettingsController::class, 'showDocumentExpiry']);
         Route::patch('/settings/document-expiry', [\App\Http\Controllers\Api\V1\SettingsController::class, 'updateDocumentExpiry']);
+        // The contact number (WhatsApp) and how long a sign-in lasts.
+        Route::get('/settings/general', [\App\Http\Controllers\Api\V1\SettingsController::class, 'showGeneral']);
+        Route::patch('/settings/general', [\App\Http\Controllers\Api\V1\SettingsController::class, 'updateGeneral']);
         // The tenant's outgoing mailbox (system admin only), and its "send test e-mail" button.
         Route::get('/settings/mail', [\App\Http\Controllers\Api\V1\MailSettingsController::class, 'show']);
         Route::patch('/settings/mail', [\App\Http\Controllers\Api\V1\MailSettingsController::class, 'update']);

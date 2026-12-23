@@ -12,6 +12,12 @@
 return [
     'company_name' => 'Global Clear Mission',
 
+    // The top bar, as in the client's templates (2026-12-22).
+    'brand' => [
+        'name' => 'GCM Waste Management',
+        'sub' => 'Global Clear Mission · KSA',
+    ],
+
     'footer' => [
         'title' => 'Officially Certified Document',
         'issued_by' => 'This is an officially certified document issued by GCM',

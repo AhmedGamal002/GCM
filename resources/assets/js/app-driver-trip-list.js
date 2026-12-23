@@ -2,6 +2,7 @@
  * The driver's trips table (FRD V01.14 §1.14 "بيان (جدول) بالرحلات مرتبة زمنيا من الأحدث للأقدم", part 7.6) —
  * /api/v1/trips, which returns only the trips of this driver (Trip::scopeVisibleTo) with the fields he may see
  * (no costs, no PO number). Newest first; search by trip number, project, vehicle or service; "add trip".
+ * Also the table of the driver's home, today's trips only (`today_in`): no status filter, no second "add trip".
  * Mobile first: the responsive table folds the secondary columns into a row's detail.
  */
 'use strict';
@@ -21,7 +22,9 @@ $(function () {
   };
 
   const filters = { status: '' };
-  const listParams = () => ({ status: filters.status || undefined });
+  // sv-SE writes a date as YYYY-MM-DD; asked at every load, so a page left open overnight moves to the new day
+  const today = () => (t.today_in ? new Intl.DateTimeFormat('sv-SE', { timeZone: t.today_in }).format(new Date()) : undefined);
+  const listParams = () => ({ status: filters.status || undefined, date_from: today(), date_to: today() });
 
   dt.DataTable({
     processing: true,
@@ -78,15 +81,17 @@ $(function () {
     dom:
       '<"row"<"col-md-2"<"ms-n2"l>><"col-md-10"<"dt-action-buttons text-xl-end text-lg-start text-md-end text-start d-flex align-items-center justify-content-end flex-md-row flex-column mb-6 mb-md-0 mt-n6 mt-md-0"fB>>>t' +
       '<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-    buttons: [
-      {
-        text: '<i class="ti ti-plus me-0 me-sm-1 ti-xs"></i><span class="d-none d-sm-inline-block">' + escapeHtml(t.add_trip) + '</span>',
-        className: 'add-new btn btn-primary waves-effect waves-light',
-        action: () => {
-          window.location.href = t.add_url;
-        }
-      }
-    ],
+    buttons: t.today_in
+      ? []
+      : [
+          {
+            text: '<i class="ti ti-plus me-1 ti-xs"></i><span>' + escapeHtml(t.add_trip) + '</span>',
+            className: 'add-new btn btn-primary ms-md-4 waves-effect waves-light',
+            action: () => {
+              window.location.href = t.add_url;
+            }
+          }
+        ],
     responsive: {
       details: {
         display: $.fn.dataTable.Responsive.display.modal({ header: (row) => (t.view || 'Details') + ' — ' + row.data().code }),
@@ -102,6 +107,7 @@ $(function () {
       }
     },
     initComplete: function () {
+      if (t.today_in) return;
       const api = this.api();
       const select = $('<select class="form-select"><option value="">' + escapeHtml(t.all_statuses) + '</option></select>')
         .appendTo('.dt_status')

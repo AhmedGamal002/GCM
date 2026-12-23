@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\Storage;
  *    was approved (or uploaded by staff, د4) — never the account's current ones;
  *  - GCM's representative (د5 as revised by PH03 row 15): the person chosen to sign when the trip was
  *    completed (`gcm_signer_id`, not `completed_by` — whoever completed it) — the signature and stamp
- *    snapshotted then, the name and phone from their account;
+ *    snapshotted then, the name from their account; the manifest names the driver as the transporter's
+ *    representative, with the driver's phone (client's template, 2026-12-23);
  *  - the vehicle's permit (د7): the entry permit valid on the trip's date (the latest if several),
  *    empty if none — so the document doesn't change when the permit later expires;
  *  - dates (د9): 2026-11-03, Riyadh time, Latin digits.
@@ -48,7 +49,7 @@ final class TripDocumentData
     /**
      * The layout preview of a trip's documents (client request 2026-12-13): the trip's own data in the real
      * templates, but with everything that makes a document official left blank — the generated numbers (so
-     * previewing never reserves one), the receipt number and photo, and both representatives' names, phones,
+     * previewing never reserves one), the receipt number and photo, and both representatives' names,
      * signatures and stamps (no image is read). `preview` => true lets the templates say so on the page.
      *
      * @return array<string, mixed>
@@ -61,7 +62,7 @@ final class TripDocumentData
         $doc['delivery_note_number'] = null;
         $doc['waste_manifest_number'] = null;
         $doc['client'] = ['name' => null, 'signature' => null, 'stamp' => null];
-        $doc['gcm'] = ['name' => null, 'phone' => null, 'signature' => null, 'stamp' => null];
+        $doc['gcm'] = ['name' => null, 'signature' => null, 'stamp' => null];
         $doc['receipt'] = ['number' => null, 'image' => null];
 
         return $doc;
@@ -118,6 +119,7 @@ final class TripDocumentData
             'project' => $trip->project?->name,
             'date' => $date,
             'driver' => $trip->driver?->user?->name,
+            'driver_phone' => $trip->driver?->user?->phone,
             'vehicle' => $trip->vehicle?->plate(),
             'permit' => self::permit($trip),
             'facility' => $trip->facility?->name,
@@ -138,7 +140,6 @@ final class TripDocumentData
             ],
             'gcm' => [
                 'name' => $trip->gcmSigner?->name,
-                'phone' => $trip->gcmSigner?->phone,
                 'signature' => self::image($trip->gcm_signature_path),
                 'stamp' => self::image($trip->gcm_stamp_path),
             ],
@@ -189,11 +190,11 @@ final class TripDocumentData
             ->all();
     }
 
-    /** @return list<array{label: string, hex: ?string, checked: bool}> — the documents are English: the labels untranslated */
+    /** @return list<array{label: string, checked: bool}> — the documents are English: the labels untranslated */
     private static function colors(?string $selected): array
     {
         return collect(SubService::SKIP_COLORS)
-            ->map(fn (array $color, string $slug) => ['label' => $color[0], 'hex' => $color[1], 'checked' => $slug === $selected])
+            ->map(fn (array $color, string $slug) => ['label' => $color[0], 'checked' => $slug === $selected])
             ->values()
             ->all();
     }

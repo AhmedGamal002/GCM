@@ -40,6 +40,16 @@ class DriverTripPagesTest extends TripTestCase
         $this->assertMatchesRegularExpression('/id="df-submit"[^>]*disabled/', $html);
     }
 
+    /** The project and the vehicle are stamped on the photo, so the camera opens only once both are chosen. */
+    public function test_the_camera_button_starts_closed_until_the_project_and_the_vehicle_are_chosen(): void
+    {
+        $html = $this->actingAs($this->driver->user, 'web')->get('/app/driver-trip/add')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/id="df-take-photo"[^>]*disabled/', $html);
+        $this->assertStringContainsString('photo_needs', $html);
+        $this->assertStringContainsString('photo_again', $html);
+    }
+
     public function test_the_create_form_shows_the_drivers_name_as_text_not_an_input(): void
     {
         $this->driver->user->update(['name' => 'Salem Al-Otaibi']);
@@ -114,7 +124,12 @@ class DriverTripPagesTest extends TripTestCase
     {
         $ar = json_decode(file_get_contents(lang_path('ar.json')), true);
 
-        foreach (['My trips', 'On site', 'Upload', 'Current photo', 'Take the live location and the live photo to create the trip.'] as $key) {
+        foreach (['My trips', 'On site', 'Upload', 'Current photo', 'Take the live location and the live photo to create the trip.',
+            'Choose the project and the vehicle first: they are written on the photo.', 'The project or the vehicle changed. Take the photo again.',
+            'Share', 'This browser cannot share photos, so the photo was downloaded. Send it from WhatsApp.',
+            'The photo could not be loaded. Check your connection and press Share again.', 'The photo is ready. Press Share again.',
+            'The photo is copied. Choose the chat in WhatsApp Web, then paste it with Ctrl+V.',
+            'The photo was downloaded. Choose the chat in WhatsApp Web and attach it.', 'Open WhatsApp Web'] as $key) {
             $this->assertArrayHasKey($key, $ar, "ar.json lacks: $key");
             $this->assertNotSame($key, $ar[$key], "ar.json has the English text for: $key");
         }
@@ -142,5 +157,26 @@ class DriverTripPagesTest extends TripTestCase
         $this->assertStringNotContainsString('export-documents', $html);
         $this->assertStringContainsString('accept=".jpg,.jpeg,.png"', $html);
         $this->assertStringNotContainsString('.pdf', substr($html, strpos($html, 'dv-receipt-file') - 80, 260));
+    }
+
+    public function test_the_details_page_has_the_share_button_beside_the_live_photo_only(): void
+    {
+        $trip = $this->createByDriver();
+
+        $html = $this->actingAs($this->driver->user, 'web')->get("/app/driver-trip/view/{$trip->id}")->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'id="dv-share"'));
+        $this->assertLessThan(strpos($html, 'id="dv-photo"'), strpos($html, 'id="dv-share"'));
+        $this->assertGreaterThan(strpos($html, 'id="dv-photo"'), strpos($html, 'id="dv-receipt-current"'));
+    }
+
+    /** What the button shares: the photo itself, as a type the phone's share list takes. */
+    public function test_the_driver_gets_the_photo_itself_from_the_link_the_button_uses(): void
+    {
+        $trip = $this->createByDriver();
+        $this->actingAs($this->driver->user, 'web');
+
+        $url = $this->getJson("/api/v1/trips/{$trip->id}")->assertOk()->json('data.files.live-photo');
+        $this->assertContains($this->get($url)->assertOk()->headers->get('Content-Type'), ['image/jpeg', 'image/png']);
     }
 }

@@ -1,8 +1,8 @@
 # اختبار قبول المستخدم — دور السائق (`driver@gcm.test`)
 
-> آخر مزامنة: **FRD V01.14** (2026-10-15) · بنود خاصة بدور السائق بس (`build-uat.mjs` بيسحبها بالرقم). مش جزء من `checklist.html` الداخلي.
+> آخر مزامنة: **FRD V01.14** (2026-12-23) · بنود خاصة بدور السائق بس (`build-uat.mjs` بيسحبها بالرقم). مش جزء من `checklist.html` الداخلي.
 
-دور السائق حاليًا **صفحة الدخول + لوحة التحكم + الملف الشخصي** بس. شغل السائق الفعلي (الرحلات) بييجي مع التطبيق على الموبايل في مرحلة لاحقة.
+دور السائق: **الرئيسية (رحلات اليوم) + الإحصائيات + رحلاته + الملف الشخصي**.
 
 ---
 
@@ -10,9 +10,9 @@
 
 ### 1. الدخول والقائمة الجانبية
 - **FRD:** توصيف صفحات النظام لدور السائق
-- **الخطوات:** سجّل دخول بحسابك (`driver@gcm.test` / `password`) وبص على لوحة التحكم والقائمة الجانبية. بدّل اللغة لعربي.
-- **المتوقع:** بتدخل على Dashboard وفيها "Welcome, Driver". القائمة الجانبية فيها **Dashboard بس** — مفيش أي عنوان ولا موديول تاني (لا Users ولا Vehicles ولا Operations ولا Clients & Projects). الملف الشخصي من أيقونة الحساب أعلى الصفحة.
-- **يغطيه آليًا:** `MenuVisibilityTest::test_a_driver_sees_no_section_titles_at_all`
+- **الخطوات:** سجّل دخول بحسابك (`driver@gcm.test` / `password`) وبص على الرئيسية والقائمة الجانبية. بدّل اللغة لعربي.
+- **المتوقع:** بتدخل على الرئيسية وفيها "Welcome back" واسمك. القائمة الجانبية فيها **Dashboard وStatistics وTrips (List وAdd) بس** — مفيش أي موديول تاني (لا Users ولا Vehicles ولا Operations). الملف الشخصي من أيقونة الحساب أعلى الصفحة.
+- **يغطيه آليًا:** `MenuVisibilityTest::test_a_driver_does_not_see_users_drivers_or_vehicles_links`, `Trips/DriverTripPagesTest::test_the_drivers_menu_has_trips_with_list_and_add_only`, `Dashboard/DashboardPageTest::test_the_driver_opens_statistics_from_his_menu`
 - **النتيجة:** ⬜
 
 ### 2. صفحات النظام التانية مش متاحة ليك

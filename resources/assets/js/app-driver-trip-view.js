@@ -8,6 +8,7 @@
 'use strict';
 
 import { renderTripDocuments } from './trip/documents-card.js';
+import { sharePhoto } from './trip/share-photo.js';
 
 $(function () {
   const cfg = window.driverTripViewConfig;
@@ -31,6 +32,26 @@ $(function () {
     box.textContent = (Array.isArray(first) ? first[0] : first) || (data && data.message) || window.gcmErrorMessage(error);
     box.classList.remove('d-none');
   }
+
+  const share = sharePhoto($id('dv-share'), {
+    t,
+    notify(message, isError, link) {
+      const note = $id('dv-share-note');
+      note.textContent = message;
+      if (link) {
+        const a = document.createElement('a');
+        a.href = link;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.className = 'ms-1';
+        a.textContent = t.share_open;
+        note.appendChild(a);
+      }
+      note.classList.toggle('d-none', !message);
+      note.classList.toggle('text-danger', isError);
+      note.classList.toggle('text-success', !isError);
+    }
+  });
 
   function render(trip) {
     set('code', trip.code);
@@ -83,6 +104,7 @@ $(function () {
       img.className = 'img-fluid rounded border';
       img.style.maxHeight = '320px';
       $id('dv-photo').appendChild(img);
+      share.load(files['live-photo'], trip.code);
     } else {
       $id('dv-photo').textContent = '—';
     }

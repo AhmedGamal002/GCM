@@ -22,6 +22,8 @@
       need_photo: @json(__('A live photo from the site is required.')),
       location_ok: @json(__('Location saved.')),
       photo_ok: @json(__('Photo ready.')),
+      photo_needs: @json(__('Choose the project and the vehicle first: they are written on the photo.')),
+      photo_again: @json(__('The project or the vehicle changed. Take the photo again.')),
       locating: @json(__('Finding your location…')),
       choose_both: @json(__('Take the live location and the live photo to create the trip.'))
     }
@@ -102,7 +104,7 @@
         <div class="col-md-6" data-field="live_photo">
           <label class="form-label">{{ __('Live photo from the site') }} <span class="text-danger">*</span></label>
           <div class="d-flex align-items-center gap-3 flex-wrap">
-            <button type="button" class="btn btn-outline-primary" id="df-take-photo"><i class="ti ti-camera me-1"></i>{{ __('Take photo') }}</button>
+            <button type="button" class="btn btn-outline-primary" id="df-take-photo" disabled><i class="ti ti-camera me-1"></i>{{ __('Take photo') }}</button>
             <span class="small" id="df-photo-status"></span>
           </div>
           <img id="df-photo-preview" class="img-fluid rounded border mt-3 d-none" alt="" style="max-height: 180px" />

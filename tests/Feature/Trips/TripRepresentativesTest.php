@@ -104,7 +104,7 @@ class TripRepresentativesTest extends TripTestCase
         $this->assertSame($this->admin->id, $trip->completed_by, 'Who really completed it.');
 
         $printed = TripDocumentData::for($trip->fresh())['gcm'];
-        $this->assertSame(['Colleague', '0551112222'], [$printed['name'], $printed['phone']]);
+        $this->assertSame('Colleague', $printed['name']);
         $this->assertSame(base64_encode(Storage::disk('local')->get($colleague->signature_image)), explode(',', $printed['signature'])[1]);
         $this->assertSame(base64_encode(Storage::disk('local')->get($colleague->stamp_image)), explode(',', $printed['stamp'])[1]);
 

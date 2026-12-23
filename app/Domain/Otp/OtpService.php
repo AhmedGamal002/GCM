@@ -4,6 +4,7 @@ namespace App\Domain\Otp;
 
 use App\Domain\Otp\Exceptions\OtpException;
 use App\Domain\Otp\Mail\OtpCodeMail;
+use App\Domain\Settings\Support\GeneralSettings;
 use App\Models\OtpChallenge;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ use Throwable;
  *              again is refused for `otp.resend_after_seconds`; a new code
  *              cancels every older one of the same login.
  *  - verify(): the code is right → the login (session or API token) is
- *              verified for `otp.verified_for_minutes`; wrong → one try is
+ *              verified for as long as a sign-in lasts; wrong → one try is
  *              spent, and at `otp.max_attempts` the code is dead.
  *  - isVerified(): what the RequiresOtp guard asks before a sensitive action.
  *
@@ -136,11 +137,13 @@ class OtpService
     /** Whether this login (session / token) has entered a code recently enough. */
     public function isVerified(User $user, Request $request): bool
     {
+        $minutes = (int) (config('otp.verified_for_minutes') ?: app(GeneralSettings::class)->signInMinutes((int) $user->tenant_id));
+
         return OtpChallenge::query()
             ->where('user_id', $user->id)
             ->where('scope', OtpScope::of($request))
             ->whereNotNull('verified_at')
-            ->where('verified_at', '>=', now()->subMinutes((int) config('otp.verified_for_minutes')))
+            ->where('verified_at', '>=', now()->subMinutes($minutes))
             ->exists();
     }
 

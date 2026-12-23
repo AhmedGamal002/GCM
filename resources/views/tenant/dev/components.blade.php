@@ -38,11 +38,12 @@
 </div>
 
 <div class="card mb-6">
-  <h5 class="card-header">2. Live camera with date, time and location stamp</h5>
+  <h5 class="card-header">2. Live camera with a stamp (date, time and the lines below)</h5>
   <div class="card-body">
-    <div class="form-check mb-3">
-      <input class="form-check-input" type="checkbox" id="demo-cam-withloc" checked />
-      <label class="form-check-label" for="demo-cam-withloc">Stamp the live location too</label>
+    <div class="mb-3">
+      <label class="form-label" for="demo-cam-lines">Stamped lines (one per row)</label>
+      <textarea class="form-control" id="demo-cam-lines" rows="2">Site: RITZ / ريتز
+Vehicle: LTA 8702</textarea>
     </div>
     <button type="button" class="btn btn-primary" id="demo-cam-btn"><i class="ti ti-camera me-1"></i>Open camera</button>
     <div class="mt-4 d-none" id="demo-cam-result">

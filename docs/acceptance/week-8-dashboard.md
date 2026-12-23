@@ -13,8 +13,8 @@
 ### 1. الأقسام اللي كل دور بيشوفها
 - **FRD:** "لوحة التحكم — الاحصائيات والرسوم البيانية" + مستند توصيف اللوحة لكل دور (ملاحظات العميل صف 4)
 - **الدور:** كل الأدوار
-- **الخطوات:** افتح `/dashboard` بكل حساب بالترتيب: `admin` ثم `dataentry` ثم `auditor` ثم `client.manager` ثم `client.auditor` ثم `contractor.desert` ثم `driver`.
-- **المتوقع:** الكل: كارت الترحيب + السلايدر (أول شريحة «إحصائيات رحلات اليوم») + كارتي الرحلات (آخر 30 يوم والمدى الكامل) + «توزيع الخدمات الرئيسية» + «آخر الإشعارات». **كارت «إجمالي رحلات اليوم»** للكل ماعدا السائق. **شرايح الموارد** (السائقين والمركبات والحاويات والصهاريج) في السلايدر لمدير النظام ومدخل البيانات والمراقب ومستخدم المتعهد بس. **كارت التعاقدات** لمدير النظام والمراقب ومدير مشروعات العميل بس — عند الباقيين «توزيع الخدمات» بياخد الصف كله. زرار «أضف رحلة جديدة» في كارت الترحيب للسائق بس.
+- **الخطوات:** افتح `/dashboard` بكل حساب بالترتيب: `admin` ثم `dataentry` ثم `auditor` ثم `client.manager` ثم `client.auditor` ثم `contractor.desert`، وبحساب `driver` افتح `/app/driver-statistics` («الإحصائيات»).
+- **المتوقع:** الكل: كارت الترحيب (عند السائق في الرئيسية لوحدها) + السلايدر (أول شريحة «إحصائيات رحلات اليوم») + كارتي الرحلات (آخر 30 يوم والمدى الكامل) + «توزيع الخدمات الرئيسية» + «آخر الإشعارات». **كارت «إجمالي رحلات اليوم»** للكل ماعدا السائق. **شرايح الموارد** (السائقين والمركبات والحاويات والصهاريج) في السلايدر لمدير النظام ومدخل البيانات والمراقب ومستخدم المتعهد بس. **كارت التعاقدات** لمدير النظام والمراقب ومدير مشروعات العميل بس — عند الباقيين «توزيع الخدمات» بياخد الصف كله. زرار «أضف رحلة جديدة» في كارت الترحيب للسائق بس.
 - **يغطيه آليًا:** `Dashboard/DashboardApiTest::test_each_role_gets_the_new_keys_it_may_see`, `test_staff_get_every_section`, `test_data_entry_has_no_purchase_orders_section`, `test_the_clients_project_manager_gets_trips_and_purchase_orders_but_no_resources`, `test_the_clients_project_auditor_has_no_purchase_orders_either`, `test_the_driver_gets_his_trips_and_the_create_button_only`, `Dashboard/DashboardPageTest::test_every_role_opens_the_dashboard_with_its_blocks`
 - **النتيجة:** ⬜
 
@@ -146,12 +146,15 @@
 - **يغطيه آليًا:** `Dashboard/DashboardApiTest::test_the_auditor_gets_the_purchase_orders_section`, `test_each_role_gets_the_new_keys_it_may_see`
 - **النتيجة:** ⬜
 
-### 18. لوحة السائق وزرار «أضف رحلة جديدة»
-- **FRD:** §1.14 ("من خلال لوحة التحكم في حساب السائق") + مستند توصيف اللوحة — السائق
+### 18. رئيسية السائق وصفحة الإحصائيات
+- **FRD:** §1.14 ("من خلال لوحة التحكم في حساب السائق") + ملاحظات العميل PH03 (رئيسية السائق وصفحة الإحصائيات)
 - **الدور:** السائق (`driver`)
-- **الخطوات:** افتح اللوحة بـ`driver`، ودوس على «أضف رحلة جديدة».
-- **المتوقع:** كارت الترحيب **عريض** وجواه زرار «أضف رحلة جديدة» برسمة الشاحنة بيفتح فورم إنشاء رحلة السائق. **مفيش** كارت «إجمالي رحلات اليوم» ولا شرايح موارد ولا تعاقدات: السلايدر شريحة واحدة (رحلات اليوم) من غير نقط، وكارتي الرحلات وتوزيع الخدمات (بعرض الصف) والإشعارات — **رحلاته هو بس**. محدش غير السائق بيشوف الزرار ده.
-- **يغطيه آليًا:** `Dashboard/DashboardApiTest::test_the_driver_gets_his_trips_and_the_create_button_only`, `test_only_the_driver_can_create_a_trip_from_the_dashboard`, `Dashboard/DashboardPageTest::test_only_the_driver_gets_the_add_trip_button`, `test_staff_do_not_get_the_add_trip_button_of_the_driver`
+- **الخطوات:**
+  - سجّل دخول بحساب السائق، ودوس على «أضف رحلة جديدة» وسجّل رحلة، وارجع للرئيسية.
+  - قارن جدول «رحلات اليوم» بقايمة رحلاتك (Trips ← List) وفيها رحلات من أيام قبل كده.
+  - من القائمة الجانبية افتح **«الإحصائيات»**.
+- **المتوقع:** الرئيسية فيها **حاجتين بس**: كارت الترحيب بعرض الشاشة وجواه زرار «أضف رحلة جديدة»، وتحته جدول **رحلات اليوم** (تاريخها النهارده بس، ولو مفيش «لا توجد رحلات اليوم.»). صفحة «الإحصائيات» فيها الباقي من غير كارت الترحيب: كارت «إحصائيات رحلات اليوم» **بعرض الصفحة**، وكارتي الرحلات، وتوزيع الخدمات، وآخر الإشعارات — **رحلاته هو بس**، ومفيش موارد ولا تعاقدات. محدش غير السائق بيشوف «الإحصائيات» في القائمة ولا يقدر يفتحها.
+- **يغطيه آليًا:** `Dashboard/DashboardPageTest::test_the_drivers_home_is_the_welcome_card_and_todays_trips_only`, `test_the_rest_of_the_drivers_dashboard_is_on_his_statistics_page`, `test_the_statistics_page_is_the_drivers_only`, `test_only_the_driver_has_statistics_in_his_menu`, `test_the_drivers_table_of_today_holds_todays_trips_only`, `Dashboard/DashboardApiTest::test_the_driver_gets_his_trips_and_the_create_button_only`
 - **النتيجة:** ⬜
 
 ### 19. لوحة مستخدم المتعهد

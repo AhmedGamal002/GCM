@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
-/** A sign-in on the website lasts SESSION_LIFETIME minutes from the sign-in itself, however active the user is. */
+/** A sign-in on the website lasts SESSION_LIFETIME minutes (or the hours set in General Settings) from the sign-in itself, however active the user is. */
 class SignInWindowTest extends TestCase
 {
     use RefreshDatabase;
@@ -22,7 +22,7 @@ class SignInWindowTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        config(['session.lifetime' => 1440]);
+        config(['session.sign_in_minutes' => 1440]);
         $this->seed(RoleSeeder::class);
         $this->app->instance('tenant', Tenant::create(['name' => 'GCM', 'slug' => 'gcm', 'status' => 'active']));
         $this->user = User::factory()->create(['email' => 'admin@example.com', 'password' => bcrypt('secret-password')])->assignRole('system_admin');
@@ -93,7 +93,7 @@ class SignInWindowTest extends TestCase
 
     public function test_the_length_follows_the_setting(): void
     {
-        config(['session.lifetime' => 120]);
+        config(['session.sign_in_minutes' => 120]);
         $this->signIn();
 
         $this->travel(119)->minutes();
@@ -112,6 +112,6 @@ class SignInWindowTest extends TestCase
 
     public function test_the_verification_code_lasts_as_long_as_the_sign_in(): void
     {
-        $this->assertSame((int) env('SESSION_LIFETIME', 1440), config('otp.verified_for_minutes'));
+        $this->assertNull(config('otp.verified_for_minutes'), 'null = as long as the sign-in, see GeneralSettingsTest for the setting');
     }
 }

@@ -2,7 +2,7 @@
  * The dashboard (FRD V01.14 "لوحة التحكم" 8.3, redesigned by the client's PH03 spec «GCM_dashboard_all_roles»):
  * draws what GET /api/v1/dashboard sends for this user, card by card —
  *
- *   row 1: welcome (Blade) · today's total (`today_total`) · the statistics slider (`trips_today` + `resources`)
+ *   row 1: welcome (Blade; not on the driver's Statistics page, where the slider takes the row) · today's total (`today_total`) · the statistics slider (`trips_today` + `resources`)
  *   row 2: trips of the last 30 days stacked by status (`trips_30_days[].by_status`, the cancelled too — ق1) ·
  *          all-time trips by status with the completed share (`trip_statuses` + `trips_overall`, ق0ب)
  *   row 3: purchase orders, number and cost by status (`purchase_orders_cost`) · main services (`services_share`,
@@ -54,6 +54,12 @@ $(function () {
     const welcome = $id('db-welcome-col');
     const today = $id('db-today-col');
     const slider = $id('db-slider-col');
+    if (!welcome) {
+      today.className = hasToday ? 'col-xxl-6 col-12' : 'col-12 d-none';
+      slider.className = hasSlider ? (hasToday ? 'col-xxl-6 col-12' : 'col-12') : 'col-12 d-none';
+
+      return;
+    }
     // three across on wide screens (the spec's 1600px images); below that the slider takes its own line
     if (hasSlider) {
       welcome.className = hasToday ? 'col-xxl-3 col-md-6 col-12' : 'col-xxl-6 col-12';

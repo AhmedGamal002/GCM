@@ -36,6 +36,14 @@ class DriverTripPageController extends Controller
         return view('tenant.trips.driver.view', ['trip' => Trip::query()->visibleTo($request->user())->findOrFail($trip)]);
     }
 
+    /** The rest of his dashboard: the same blocks as everyone's, without the welcome card that is on his home. */
+    public function statistics(Request $request)
+    {
+        $this->driverOnly($request);
+
+        return view('dashboard', ['statisticsOnly' => true]);
+    }
+
     private function driverOnly(Request $request): void
     {
         abort_unless($request->user()->hasRole('driver') && $request->user()->driver !== null, 403);

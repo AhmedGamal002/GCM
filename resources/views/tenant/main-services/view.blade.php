@@ -112,7 +112,7 @@
          exist yet, so 0 until then. --}}
     @include('tenant.main-services._stats')
 
-    <div class="card">
+    <div class="card mb-6">
       <h5 class="card-header">{{ __('Sub-services under this main service') }}</h5>
       <div class="card-header border-top pt-4 pb-0">
         <div class="row g-4">

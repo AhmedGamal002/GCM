@@ -35,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
   {
     // One read of the tenant's expiry thresholds per request, however many documents a page lists.
     $this->app->singleton(\App\Domain\Settings\Support\ExpiryWarning::class);
+    $this->app->singleton(\App\Domain\Settings\Support\GeneralSettings::class);
 
     // Every e-mail goes through the tenant's own mail settings (or the server's .env ones) — see TenantMailManager.
     // extend(), not singleton(): Laravel's mail provider is deferred and would put its own manager back.

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EndIdlePlatformSession;
 use App\Http\Middleware\EnsureTenant;
 use App\Http\Middleware\LocaleMiddleware;
 use App\Http\Middleware\RequiresOtp;
@@ -16,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
-            Route::middleware('web')->group(__DIR__.'/../routes/platform.php');
+            Route::middleware(['web', EndIdlePlatformSession::class])->group(__DIR__.'/../routes/platform.php');
         },
     )
     ->withMiddleware(function (Middleware $middleware) {

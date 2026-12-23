@@ -6,17 +6,9 @@ use App\Models\Trip;
 use App\Support\ArabicText;
 
 /**
- * Draws a trip's documents into ONE PDF (DomPDF) from the templates in
- * resources/views/tenant/trips/documents — each kind its own page(s), in the
- * order asked. The templates are English (FRD: "جميع الملفات باللغة
- * الانجليزية"); the Arabic footer lines and any Arabic typed into the data
- * (a company, project or person's name, the notes) go through
- * ArabicText::forPdf() — DomPDF neither joins Arabic letters nor orders RTL.
- *
- * The page partials (_delivery-note, _waste-manifest, _recycle-receipt) take
- * the same `$doc` array (TripDocumentData) so the sustainability report (8.5),
- * which may append a trip's documents under each sub-service, can include
- * them in its own PDF.
+ * A trip's documents in ONE PDF: which of them print and from what data; TripDocumentPainter draws them, in the order
+ * asked, each on its own page. The documents are English (FRD: "جميع الملفات باللغة الانجليزية") with Arabic wherever it
+ * was typed into the data.
  */
 final class TripDocumentRenderer
 {
@@ -27,16 +19,7 @@ final class TripDocumentRenderer
      */
     public static function pdf(Trip $trip, array $kinds, bool $forReport = false, bool $preview = false): string
     {
-        // The middle pages of a long list are drawn on the canvas (TripDocumentListPages): the view registers
-        // them while it renders, the callback draws them while DomPDF renders.
-        TripDocumentListPages::reset();
-        $wrapper = app('dompdf.wrapper');
-        $wrapper->getDomPDF()->setCallbacks(TripDocumentListPages::callbacks());
-
-        return $wrapper
-            ->setPaper('a4')
-            ->loadView('tenant.trips.documents.pdf', ['pages' => [self::pages($trip, $kinds, $forReport, $preview)]])
-            ->output();
+        return TripDocumentPainter::render([self::pages($trip, $kinds, $forReport, $preview)]);
     }
 
     /**
@@ -66,40 +49,6 @@ final class TripDocumentRenderer
     public static function text(?string $value): string
     {
         return ArabicText::forPdf($value ?? '');
-    }
-
-    /**
-     * Free text over several lines: wrapped by words BEFORE shaping (shaped Arabic is in visual order,
-     * so DomPDF must never wrap it itself — the lines are printed nowrap).
-     *
-     * @return list<string>
-     */
-    public static function lines(?string $value, int $width = 100): array
-    {
-        if ($value === null || $value === '') {
-            return [];
-        }
-
-        $out = [];
-
-        foreach (preg_split('/\R/u', $value) ?: [] as $paragraph) {
-            $line = '';
-
-            foreach (preg_split('/\s+/u', trim($paragraph)) ?: [] as $word) {
-                if ($line !== '' && mb_strlen($line.' '.$word) > $width) {
-                    $out[] = $line;
-                    $line = $word;
-                } else {
-                    $line = $line === '' ? $word : $line.' '.$word;
-                }
-            }
-
-            if ($line !== '') {
-                $out[] = $line;
-            }
-        }
-
-        return array_map(fn (string $l) => ArabicText::forPdf($l), $out);
     }
 
     /**

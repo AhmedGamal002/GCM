@@ -19,6 +19,12 @@
       gcm: @json(__('GCM')),
       open_map: @json(__('Open in Google Maps')),
       receipt_saved: @json(__('The recycle receipt photo was saved.')),
+      share_downloaded: @json(__('This browser cannot share photos, so the photo was downloaded. Send it from WhatsApp.')),
+      share_copied: @json(__('The photo is copied. Choose the chat in WhatsApp Web, then paste it with Ctrl+V.')),
+      share_attach: @json(__('The photo was downloaded. Choose the chat in WhatsApp Web and attach it.')),
+      share_open: @json(__('Open WhatsApp Web')),
+      share_failed: @json(__('The photo could not be loaded. Check your connection and press Share again.')),
+      share_again: @json(__('The photo is ready. Press Share again.')),
       choose_file: @json(__('Choose the receipt photo first.')),
       delivery_note: @json(__('Delivery Note')),
       waste_manifest: @json(__('Waste Manifest'))
@@ -72,8 +78,14 @@
 
   <div class="col-xl-8 col-lg-7">
     <div class="card mb-6">
-      <h5 class="card-header">{{ __('Live photo from the site') }}</h5>
-      <div class="card-body" id="dv-photo">—</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">{{ __('Live photo from the site') }}</h5>
+        <button type="button" class="btn btn-primary d-none" id="dv-share"><i class="ti ti-share me-1"></i>{{ __('Share') }}</button>
+      </div>
+      <div class="card-body">
+        <div class="small mb-4 d-none" id="dv-share-note" role="status"></div>
+        <div id="dv-photo">—</div>
+      </div>
     </div>
 
     {{-- Part 8.1: the generated documents, once the trip is completed (GET /trips/{id} → documents). --}}

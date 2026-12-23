@@ -13,7 +13,7 @@ Dashboard, **Users**, **Drivers**, **Vehicles**, **Assets** — each with its **
 ## 1. Sign in and profile
 
 - `/login` with email + password.
-- **How long a sign-in lasts:** one full day from the moment you sign in, even while you are working. Ten minutes before the end a notice shows at the bottom of every page. If the time runs out while you are filling in a form, sign in from the new tab the notice opens and come back: what you typed is still there.
+- **How long a sign-in lasts:** counted from the moment you sign in, even while you are working. Normally one full day; the System Admin sets it. Ten minutes before the end a notice shows at the bottom of every page. If the time runs out while you are filling in a form, sign in from the new tab the notice opens and come back: what you typed is still there.
 - **My Profile**: change your profile photo and your password (current password first). No signature or stamp images for this role.
 
 ## 2. Users — `/app/user/list`

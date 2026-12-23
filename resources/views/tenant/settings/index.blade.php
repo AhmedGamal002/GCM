@@ -25,7 +25,7 @@
     generic_error: @json(__('Something went wrong. Please try again.'))
   };
 </script>
-@vite(['resources/assets/js/app-settings.js', 'resources/assets/js/app-settings-mail.js'])
+@vite(['resources/assets/js/app-settings.js', 'resources/assets/js/app-settings-general.js', 'resources/assets/js/app-settings-mail.js'])
 @endsection
 
 @section('content')
@@ -69,6 +69,8 @@
     <button type="submit" class="btn btn-primary">{{ __('Submit') }}</button>
   </div>
 </form>
+
+@include('tenant.settings._general')
 
 @include('tenant.settings._mail')
 

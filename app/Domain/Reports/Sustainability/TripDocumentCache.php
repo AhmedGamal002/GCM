@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Storage;
  *
  * A stored copy is only used while it is still the trip's documents (د3: the documents are the trip's CURRENT data):
  * its name carries TripDocumentData::fingerprint() — everything the documents print, the lists of services and
- * capacities included — plus the templates' own hash, so editing the trip, adding a sub-service or changing a
- * template makes a new copy, and the old one is deleted. Kept on the private disk under the tenant and the trip.
+ * capacities included — plus the design's own hash, so editing the trip, adding a sub-service or changing the
+ * design makes a new copy, and the old one is deleted. Kept on the private disk under the tenant and the trip.
  *
  * A trip's copy is rendered when it completes (WarmTripDocuments, in the background) and otherwise when a report
  * first needs it.
@@ -90,13 +90,14 @@ final class TripDocumentCache
         Storage::disk(TripFiles::DISK)->deleteDirectory(self::DIR.'/'.$trip->tenant_id.'/'.$trip->id);
     }
 
-    /** A hash of what draws the documents: their templates and fixed texts — a deploy that changes them renews every copy. */
+    /** A hash of what draws the documents: their design, pictures, font and fixed texts — a deploy that changes them renews every copy. */
     private static function templates(): string
     {
         if (self::$templates === null) {
             $files = [
-                ...glob(resource_path('views/tenant/trips/documents/*.blade.php')),
-                app_path('Domain/Trips/Documents/TripDocumentListPages.php'),
+                app_path('Domain/Trips/Documents/TripDocumentPainter.php'),
+                ...glob(resource_path('images/trip-documents/*')),
+                ...glob(resource_path('fonts/cairo/*.ttf')),
             ];
             sort($files);
 

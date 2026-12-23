@@ -129,6 +129,7 @@ return [
         'tax_number' => 'رقم السجل الضريبي',
         'driver_expiry_warning_days' => 'مدة التنبيه لوثائق السائقين',
         'vehicle_expiry_warning_days' => 'مدة التنبيه لوثائق المركبات',
+        'sign_in_hours' => 'مدة تسجيل الدخول',
         'paper_number' => 'رقم التعاقد',
         'starts_on' => 'تاريخ البداية',
         'ends_on' => 'تاريخ النهاية',

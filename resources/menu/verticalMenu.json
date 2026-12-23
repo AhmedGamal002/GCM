@@ -4,8 +4,15 @@
       "url": "dashboard",
       "name": "Dashboard",
       "icon": "menu-icon tf-icons ti ti-smart-home",
-      "slug": "app-dashboard",
+      "slug": "dashboard",
       "roles": ["system_admin", "data_entry", "auditor", "driver", "contractor_user"]
+    },
+    {
+      "url": "app/driver-statistics",
+      "name": "Statistics",
+      "icon": "menu-icon tf-icons ti ti-chart-bar",
+      "slug": "app-driver-statistics",
+      "roles": ["driver"]
     },
     {
       "menuHeader": "Accounts"

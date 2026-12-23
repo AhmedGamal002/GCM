@@ -152,8 +152,8 @@
 
 ### 19. إنشاء رحلة بالكاميرا والموقع الحيّين
 - **FRD:** §1.14 (إنشاء السائق للرحلة)
-- **الخطوات:** Trips ← Add بـ`driver` على موبايل أو متصفح فيه كاميرا. جرّب تدوس "Create" من غير صورة وموقع، وبعدين دوس "Get location" و"Take photo" واسمح للمتصفح. اختار الخدمة والفرعية والحاويات والكمية.
-- **المتوقع:** زرار الإنشاء **مقفول** لحد ما الموقع والصورة يتلقطوا، ومفيش رفع من المعرض ولا كتابة موقع. الصورة عليها ختم تاريخ ووقت وإحداثيات. الرحلة بتتنشأ في حالة "في انتظار اعتماد العميل" برقم `ALN-T000x`، ومربوطة بأنسب تعاقد لو الخدمة عليها بند في تعاقدات المشروع (الحصة بتتخصم لما الرحلة تكتمل)، ولو مالهاش بند بتتسجّل «بدون تعاقد» (قايمة الخدمات فيها كل الخدمات المناسبة للمركبة — ملاحظات العميل PH03 صف 14)، ومركبة السائق الافتراضية اتختارت لوحدها. لو رفضت الإذن بتظهر رسالة واضحة. (محتاج HTTPS أو localhost.)
+- **الخطوات:** Trips ← Add بـ`driver` على موبايل أو متصفح فيه كاميرا. جرّب تدوس "Create" من غير صورة وموقع، وجرّب تدوس "Take photo" قبل ما تختار المشروع والمركبة. اختارهم وبعدين دوس "Get location" و"Take photo" واسمح للمتصفح. بعد الصورة غيّر المشروع أو المركبة وشوف الصورة، وصوّر تاني. اختار الخدمة والفرعية والحاويات والكمية.
+- **المتوقع:** زرار الإنشاء **مقفول** لحد ما الموقع والصورة يتلقطوا، ومفيش رفع من المعرض ولا كتابة موقع. زرار الصورة مقفول لحد ما المشروع والمركبة يتختاروا. الصورة عليها شريط فيه التاريخ والوقت، و`Site:` باسم المشروع، و`Vehicle:` برقم المركبة، ولوجو GCM (**من غير إحداثيات** — الموقع بيتحفظ مع الرحلة كرابط)، وتغيير المشروع أو المركبة بيشيل الصورة ويطلب واحدة جديدة. الرحلة بتتنشأ في حالة "في انتظار اعتماد العميل" برقم `ALN-T000x`، ومربوطة بأنسب تعاقد لو الخدمة عليها بند في تعاقدات المشروع (الحصة بتتخصم لما الرحلة تكتمل)، ولو مالهاش بند بتتسجّل «بدون تعاقد» (قايمة الخدمات فيها كل الخدمات المناسبة للمركبة — ملاحظات العميل PH03 صف 14)، ومركبة السائق الافتراضية اتختارت لوحدها. لو رفضت الإذن بتظهر رسالة واضحة. (محتاج HTTPS أو localhost.)
 - **يغطيه آليًا:** `Trips/DriverTripApiTest`, `Trips/DriverTripPagesTest`, `SecurityHeadersTest`
 - **النتيجة:** ⬜
 
@@ -301,15 +301,15 @@
 ### 37. محتوى سند التسليم
 - **FRD:** §1.14 (مستند DN — مصدر المعلومات) + د5 + د6 + د8 + د9
 - **الخطوات:** افتح سند التسليم لرحلة مكتملة اعتمدها العميل بتوقيعه وختمه.
-- **المتوقع:** فيه رقم المستند ورقم الرحلة وشركة العميل والمشروع والتاريخ (`2026-11-03`، أرقام لاتينية) والسائق ورقم المركبة. قوايم الخدمات الفرعية (غير خطرة / خطرة / توريد) وكل سعات الحاويات **كاملة** وعليها علامة على المختار. ممثل العميل باسمه وتوقيعه وختمه **وقت الاعتماد** (لو غيّرهم بعدين المستند مابيتغيّرش)، وممثل GCM (المختار في الفورم وقت الاكتمال) باسمه ورقم تليفونه وتوقيعه وختمه. **مفيش تكلفة ولا رقم تعاقد.** النص العربي متوصّل وفي اتجاهه الصح.
-- **يغطيه آليًا:** `Trips/TripDocumentsTest::test_the_documents_print_the_trip_and_its_representatives`, `test_the_lists_print_every_active_item_with_the_trips_marked`, `test_the_trips_own_sub_service_stays_listed_after_it_is_deactivated`, `test_the_printed_text_is_escaped_and_arabic_is_shaped`
+- **المتوقع:** الشكل زي قالب العميل: شريط كحلي فوق فيه اللوجو ورقم المستند بالبرتقالي، وجدول الخدمات، والتوقيعات، والعنوان تحت، وعلامة GCM المائية في الخلفية. **باركود** بيتقري برقم الرحلة. فيه شركة العميل والمشروع والتاريخ (`2026-11-03`، أرقام لاتينية) والسائق ورقم المركبة. قوايم الخدمات الفرعية (غير خطرة / خطرة / توريد) وكل سعات الحاويات **كاملة** وعليها علامة على المختار. ممثل العميل باسمه وتوقيعه وختمه **وقت الاعتماد** (لو غيّرهم بعدين المستند مابيتغيّرش)، وممثل GCM (المختار في الفورم وقت الاكتمال) باسمه وتوقيعه وختمه، والختم **مابيغطيش الاسم** ولا أي كتابة. **مفيش تكلفة ولا رقم تعاقد.** النص العربي متوصّل وفي اتجاهه الصح.
+- **يغطيه آليًا:** `Trips/TripDocumentsTest::test_the_documents_print_the_trip_and_its_representatives`, `test_the_lists_print_every_active_item_with_the_trips_marked`, `test_the_trips_own_sub_service_stays_listed_after_it_is_deactivated`, `test_the_text_is_printed_as_typed_and_arabic_is_shaped`, `test_the_documents_print_the_trip_in_the_clients_design`, `test_the_barcode_carries_the_trips_number`, `test_the_signature_and_stamp_never_cover_the_text_around_them`
 - **النتيجة:** ⬜
 
 ### 38. محتوى بيان النفايات ورحلة التوريد
 - **FRD:** §1.14 (مستند Manifest — مصدر المعلومات) + د7
 - **الخطوات:** افتح بيان النفايات لرحلة مكتملة بمركبة عليها تصريح دخول ساري يوم الرحلة، وبعدين لرحلة مركبتها مالهاش تصريح ساري يومها. افتح تفاصيل رحلة توريد مكتملة.
-- **المتوقع:** البيان فيه نفس البيانات الأساسية + منشأة التخلص والتدوير + أكواد ألوان الحاويات وعليها علامة على كود الخدمة الفرعية + **رقم تصريح الدخول الساري يوم الرحلة** (الأحدث لو أكتر من واحد، وفاضي لو مفيش). رحلة التوريد ليها سند تسليم بس — **مالهاش بيان نفايات**.
-- **يغطيه آليًا:** `Trips/TripDocumentsTest::test_the_permit_is_the_entry_permit_valid_on_the_trip_date`, `test_there_is_no_permit_when_none_is_valid_on_the_trip_date`, `test_a_supplying_trip_has_a_delivery_note_but_no_waste_manifest`
+- **المتوقع:** البيان فيه نفس البيانات الأساسية + منشأة التخلص والتدوير + أكواد ألوان الحاويات بالاسم (من غير مربعات ملونة) وعليها علامة على كود الخدمة الفرعية + **رقم تصريح الدخول الساري يوم الرحلة** (الأحدث لو أكتر من واحد، و«—» لو مفيش). **ممثل الناقل = سائق الرحلة ورقم تليفونه**، وتوقيعه وختمه بتوع ممثل GCM. عند المستلم: اسم المنشأة في «Facility Owner / Operator» و«Facility Name»، و«Designation» فيها «—»، ومساحة الملاحظات والتوقيع فاضيين للكتابة بالإيد. رحلة التوريد ليها سند تسليم بس — **مالهاش بيان نفايات**.
+- **يغطيه آليًا:** `Trips/TripDocumentsTest::test_the_permit_is_the_entry_permit_valid_on_the_trip_date`, `test_there_is_no_permit_when_none_is_valid_on_the_trip_date`, `test_a_supplying_trip_has_a_delivery_note_but_no_waste_manifest`, `test_the_documents_print_the_trip_in_the_clients_design`
 - **النتيجة:** ⬜
 
 ### 39. الملف المجمّع (موظفو GCM بس)
@@ -323,12 +323,26 @@
 - **FRD:** §1.14 + د10 + ج18 + ج19
 - **الخطوات:** افتح تفاصيل نفس الرحلة المكتملة بكل دور: `admin` و`auditor` (`/app/trip/view/…`)، `client.manager` و`client.auditor` (`/app/client-trip/view/…`)، `driver` (`/app/driver-trip/view/…`)، ومستخدم المتعهد لو مركبتها أو سائقها تبعه (`/app/contractor-trip/view/…`). بعدين افتح رحلة لسه ماكتملتش.
 - **المتوقع:** الإدارة والمراقب: المستندين + زرار الملف المجمّع. **حسابات العميل: المستندين عرض بس، من غير الملف المجمّع.** السائق ومستخدم المتعهد: سند التسليم بس. حد مالوش علاقة بالرحلة (سائق تاني، متعهد تاني، عميل شركة تانية) مابيلاقيهاش أصلًا. الرحلة اللي ماكتملتش الكارت بيقول إن المستندات بتتولّد بعد الاكتمال.
-- **يغطيه آليًا:** `Trips/TripDocumentsTest::test_staff_and_the_client_open_both_documents_and_only_staff_export_them`, `test_the_details_list_the_documents_each_role_may_open`, `test_the_client_sees_both_documents_without_the_export`, `test_the_driver_opens_the_delivery_note_of_their_trip_only`, `test_the_contractor_user_opens_the_delivery_note_of_a_trip_with_its_vehicle`, `test_a_client_of_another_company_does_not_find_the_trip`, `test_an_unfinished_trip_lists_no_documents`, `Trips/ClientTripPagesTest::test_the_details_page_has_the_trip_documents_card`
+- **يغطيه آليًا:** `Trips/TripDocumentsTest::test_staff_and_the_client_open_both_documents_and_only_staff_export_them`, `test_the_details_list_the_documents_each_role_may_open`, `test_the_client_sees_both_documents_without_the_export`, `test_the_driver_opens_the_delivery_note_of_their_trip_only`, `test_the_contractor_user_opens_the_delivery_note_of_a_trip_with_its_vehicle`, `test_a_client_of_another_company_does_not_find_the_trip`, `test_an_unfinished_trip_lists_no_documents_only_their_previews`, `Trips/ClientTripPagesTest::test_the_details_page_has_the_trip_documents_card`
 - **النتيجة:** ⬜
 
-### 41. القوايم الطويلة في المستند
+### 41. كل مستند في صفحة واحدة مهما كترت الخدمات
 - **FRD:** د8 (كل الخدمات الفرعية وكل السعات من غير حد أقصى)
-- **الخطوات:** لو عندك خدمات فرعية أو سعات كتير (عشرات)، افتح سند التسليم لرحلة مكتملة وقلّب في كل صفحاته.
-- **المتوقع:** القايمة بتكمّل على صفحات زيادة من غير صفحات فاضية ومن غير ما بند يتكرر أو يقع، والأسماء الطويلة بتتقصّر بنفس الشكل في كل الصفحات.
-- **يغطيه آليًا:** `Trips/TripDocumentsTest::test_the_middle_pages_of_a_long_list_are_drawn_and_cover_every_row_once`, `test_a_list_label_too_wide_for_its_cell_is_shortened_the_same_way_on_every_page`
+- **الخطوات:** لو عندك خدمات فرعية أو سعات كتير (عشرات)، افتح سند التسليم وبيان النفايات لرحلة مكتملة. جرّب كمان خدمة باسم طويل جدًا.
+- **المتوقع:** كل مستند **صفحة واحدة** وكل الخدمات والسعات ظاهرة: المسافات والخط بيصغروا والقوايم بتتقسم على أعمدة أكتر. الاسم الطويل بينزل على سطر تاني. بالمئات بس الباقي بيكمّل في صفحة مكتوب عليها «continued» من غير ما بند يتكرر أو يقع.
+- **يغطيه آليًا:** `Trips/TripDocumentsTest::test_each_document_prints_on_one_page_with_every_service`, `test_hundreds_of_services_go_on_to_continued_pages_and_none_is_left_out`, `test_a_name_longer_than_its_cell_is_wrapped_then_shortened`, `test_nothing_is_drawn_outside_the_page`
+- **النتيجة:** ⬜
+
+---
+
+## ط) مشاركة صورة الرحلة
+
+### 42. زرار «مشاركة» جنب صورة الرحلة
+- **FRD:** ملاحظات العميل PH03 (صف 7) — خارج الـFRD
+- **الدور:** السائق (`driver`)
+- **الخطوات:**
+  - على الموبايل: افتح تفاصيل رحلة ← دوس **«مشاركة»** جنب الصورة ← اختار واتساب ← اختار المحادثة وابعت.
+  - على الكمبيوتر: نفس الزرار، وبعدين اختار المحادثة في واتساب ويب ودوس Ctrl+V.
+- **المتوقع:** بيتبعت **الصورة نفسها** مش رابط. على الموبايل بتفتح قايمة المشاركة بتاعة الجهاز، وعلى الكمبيوتر رسالة إن الصورة اتنسخت وواتساب ويب بيتفتح في تبويب جديد (لو المتصفح منع التبويب بيظهر رابط، ولو منع النسخ الصورة بتتنزّل عشان ترفقها). محتاج HTTPS أو localhost.
+- **يغطيه آليًا:** `Trips/DriverTripPagesTest::test_the_details_page_has_the_share_button_beside_the_live_photo_only`, `test_the_driver_gets_the_photo_itself_from_the_link_the_button_uses` (الإرسال نفسه بالإيد)
 - **النتيجة:** ⬜

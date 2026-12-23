@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Settings\Support\GeneralSettings;
 use Illuminate\Support\Str;
 
 return [
@@ -32,9 +33,13 @@ return [
   |
   */
 
-  // Counted from the sign-in, not from the last click — see App\Support\SignInWindow. The verification code
-  // stays accepted for the same time (config/otp.php).
-  'lifetime' => (int) env('SESSION_LIFETIME', 1440),
+  // The session is kept for the longest sign-in the General Settings page allows (one week); the sign-in itself ends
+  // earlier, in App\Support\SignInWindow (the Super Admin's: App\Http\Middleware\EndIdlePlatformSession).
+  'lifetime' => max((int) env('SESSION_LIFETIME', 1440), GeneralSettings::MAX_HOURS * 60),
+
+  // How long a sign-in lasts until the system admin sets it (minutes), counted from the sign-in, not from the last click.
+  // The verification code stays accepted for the same time (OtpService).
+  'sign_in_minutes' => (int) env('SESSION_LIFETIME', 1440),
 
   'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 

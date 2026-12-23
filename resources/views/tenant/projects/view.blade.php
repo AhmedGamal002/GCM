@@ -153,7 +153,7 @@
       @include('tenant.purchase-orders._related-card', ['showProject' => false])
     </div>
 
-    <div class="card">
+    <div class="card mb-6">
       <h5 class="card-header">{{ __('Assets in this project') }}</h5>
       <div class="card-header border-top pt-4 pb-0">
         <div class="row">

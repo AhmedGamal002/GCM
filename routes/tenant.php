@@ -176,6 +176,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('/app/trip/edit/{trip}', [TripPageController::class, 'edit'])->whereNumber('trip')->middleware('can:create,App\Models\Trip')->name('app-trip-edit');
 
     // The driver's trips (part 7.6): his table, the create form, the details. GCM's are /app/trip/*, the client's /app/client-trip/*.
+    Route::get('/app/driver-statistics', [DriverTripPageController::class, 'statistics'])->name('app-driver-statistics');
     Route::get('/app/driver-trip/list', [DriverTripPageController::class, 'list'])->name('app-driver-trip-list');
     Route::get('/app/driver-trip/add', [DriverTripPageController::class, 'add'])->middleware('can:createAsDriver,App\Models\Trip')->name('app-driver-trip-add');
     Route::get('/app/driver-trip/view/{trip}', [DriverTripPageController::class, 'view'])->whereNumber('trip')->name('app-driver-trip-view');
