@@ -47,7 +47,7 @@ class TripPhotoSharingTest extends TripTestCase
 
         $this->assertSame(1, preg_match('/data-texts="([^"]+)"/', $html, $found));
         $texts = json_decode(html_entity_decode($found[1], ENT_QUOTES), true);
-        $this->assertSame(['downloaded', 'copied_title', 'copied', 'attach_title', 'attach', 'open', 'no_app', 'failed', 'again'], array_keys($texts));
+        $this->assertSame(['downloaded', 'copied_title', 'copied', 'attach_title', 'attach', 'open', 'no_app', 'loading', 'failed', 'again'], array_keys($texts));
     }
 
     /** What the buttons send and save: the photo itself, as a type the device's share list takes. */

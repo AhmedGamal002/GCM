@@ -32,6 +32,14 @@ const onPhone = () =>
 
 const canShare = (file) => Boolean(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
 
+/** By the photo's first bytes, not the name the server gives its type: a photo the page shows is a photo to send or save. */
+async function photoType(blob) {
+  const [a, b] = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+  if (a === 0xff && b === 0xd8) return 'image/jpeg';
+
+  return a === 0x89 && b === 0x50 ? 'image/png' : null;
+}
+
 /** The clipboard takes pictures as PNG only. */
 async function asPng(blob) {
   if (blob.type === 'image/png') return blob;
@@ -46,13 +54,14 @@ async function asPng(blob) {
 
 export function sharePhoto() {
   const box = document.getElementById('trip-share');
-  const buttons = [document.getElementById('trip-share-button'), document.getElementById('trip-download-button')];
-  const [shareButton, downloadButton] = buttons;
+  const shareButton = document.getElementById('trip-share-button');
+  const downloadButton = document.getElementById('trip-download-button');
   const note = document.getElementById('trip-share-note');
   const t = JSON.parse(box.dataset.texts);
   let photo = null; // the File, once it is here
-  let png = null; // the same photo for the clipboard, on a computer
+  let png = null; // a promise of the same photo for the clipboard, where the browser cannot share files
   let source = null; // { url, name }
+  let loading = null; // the fetch under way
 
   function notify(message, isError) {
     note.textContent = message;
@@ -61,26 +70,34 @@ export function sharePhoto() {
     note.classList.toggle('text-success', !isError);
   }
 
-  async function fetchPhoto() {
-    buttons.forEach((button) => (button.disabled = true));
-    const wanted = source.url;
+  function fetchPhoto() {
+    const wanted = source;
 
-    try {
-      const response = await fetch(wanted, { credentials: 'same-origin', headers: { Accept: 'image/*' } });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const blob = await response.blob();
-      if (!EXTENSIONS[blob.type]) throw new Error('Not a photo: ' + blob.type);
-      const copy = onPhone() ? null : await asPng(blob).catch(() => null);
+    const mine = (async () => {
+      try {
+        const response = await fetch(wanted.url, { credentials: 'same-origin', headers: { Accept: 'image/*' } });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const blob = await response.blob();
+        const type = await photoType(blob);
+        if (!type) throw new Error('Not a photo: ' + blob.type);
+        if (source !== wanted) return;
 
-      if (source.url === wanted) {
-        photo = new File([blob], source.name + '.' + EXTENSIONS[blob.type], { type: blob.type });
-        png = copy;
+        photo = new File([blob], wanted.name + '.' + EXTENSIONS[type], { type });
+
+        if (!onPhone() && !canShare(photo)) {
+          png = asPng(photo);
+          png.catch(() => {}); // the copy itself reports it
+        }
+      } catch (error) {
+        // no photo: the next press tries again
+      } finally {
+        if (loading === mine) loading = null;
       }
-    } catch (error) {
-      photo = null; // the next press tries again
-    } finally {
-      buttons.forEach((button) => (button.disabled = false));
-    }
+    })();
+
+    loading = mine;
+
+    return mine;
   }
 
   function download() {
@@ -123,7 +140,7 @@ export function sharePhoto() {
 
     // Copy on the press itself: once the app is in front, this page may no longer write the clipboard.
     try {
-      await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': png })]);
+      await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': png || asPng(photo) })]);
       copied = true;
     } catch (error) {
       download();
@@ -137,20 +154,26 @@ export function sharePhoto() {
     notify(message + ' ' + t.no_app, false);
   }
 
-  /** Runs the button's action on the photo; one that did not load with the page is asked for again first. */
-  async function withPhoto(action) {
-    notify('', false);
-
+  /**
+   * Runs a button's action on the photo. Pressed before a large photo has arrived, it says so and carries on by itself;
+   * a photo that did not load with the page is asked for again first.
+   */
+  async function withPhoto(button, action) {
     if (!photo) {
-      await fetchPhoto();
+      button.disabled = true;
+      notify(t.loading, false);
+      await (loading || fetchPhoto());
+      button.disabled = false;
       if (!photo) return notify(t.failed, true);
     }
+
+    notify('', false);
 
     return action();
   }
 
-  shareButton.addEventListener('click', () => withPhoto(send));
-  downloadButton.addEventListener('click', () => withPhoto(download));
+  shareButton.addEventListener('click', () => withPhoto(shareButton, send));
+  downloadButton.addEventListener('click', () => withPhoto(downloadButton, download));
 
   return {
     load(url, name) {

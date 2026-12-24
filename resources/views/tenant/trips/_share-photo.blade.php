@@ -11,6 +11,7 @@
   'attach' => __('Choose the chat in WhatsApp and attach the photo from your downloads.'),
   'open' => __('Open WhatsApp'),
   'no_app' => __('If WhatsApp did not open, install its app on this computer.'),
+  'loading' => __('Preparing your file...'),
   'failed' => __('The photo could not be loaded. Check your connection and try again.'),
   'again' => __('The photo is ready. Press Share again.'),
 ]) }}">
