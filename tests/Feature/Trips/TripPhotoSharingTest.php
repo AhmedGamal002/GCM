@@ -8,7 +8,7 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Sending a trip's photo (client's PH03 notes, row 7; product owner 2026-12-23): the same button in the details page
+ * Sending and saving a trip's photo (client's PH03 notes, row 7; product owner 2026-12-23/24): the same two buttons in the details page
  * of every role that may open the photo — GCM staff, the client's accounts and the driver — and in no other page.
  * One actor per test.
  */
@@ -35,13 +35,13 @@ class TripPhotoSharingTest extends TripTestCase
     }
 
     #[DataProvider('readers')]
-    public function test_the_details_page_has_the_button_its_texts_and_the_line_under_it_once(string $who, string $page, string $photo): void
+    public function test_the_details_page_has_the_two_buttons_their_texts_and_the_line_under_them_once(string $who, string $page, string $photo): void
     {
         $trip = $this->createByDriver();
 
         $html = $this->actingAs($this->reader($who), 'web')->get("{$page}/{$trip->id}")->assertOk()->getContent();
 
-        foreach (['trip-share', 'trip-share-button', 'trip-share-note', $photo] as $id) {
+        foreach (['trip-share', 'trip-share-button', 'trip-download-button', 'trip-share-note', $photo] as $id) {
             $this->assertSame(1, substr_count($html, "id=\"{$id}\""), $id);
         }
 
@@ -50,9 +50,9 @@ class TripPhotoSharingTest extends TripTestCase
         $this->assertSame(['downloaded', 'copied_title', 'copied', 'attach_title', 'attach', 'open', 'no_app', 'failed', 'again'], array_keys($texts));
     }
 
-    /** What the button sends: the photo itself, as a type the device's share list takes. */
+    /** What the buttons send and save: the photo itself, as a type the device's share list takes. */
     #[DataProvider('readers')]
-    public function test_the_reader_gets_the_photo_itself_from_the_link_the_button_uses(string $who): void
+    public function test_the_reader_gets_the_photo_itself_from_the_link_the_buttons_use(string $who): void
     {
         $trip = $this->createByDriver();
         $this->actingAs($this->reader($who), 'web');
@@ -62,14 +62,14 @@ class TripPhotoSharingTest extends TripTestCase
     }
 
     /** ج18: a contractor's user opens none of a trip's files. */
-    public function test_the_contractors_user_has_no_photo_to_send(): void
+    public function test_the_contractors_user_has_no_photo_to_send_or_save(): void
     {
         $contractor = Contractor::factory()->create();
         $trip = $this->createByDriver();
         Driver::whereKey($this->driver->id)->update(['contractor_id' => $contractor->id]);
 
         $this->actingAs(User::factory()->contractorUser($contractor)->create(), 'web')
-            ->get("/app/contractor-trip/view/{$trip->id}")->assertOk()->assertDontSee('trip-share', false);
+            ->get("/app/contractor-trip/view/{$trip->id}")->assertOk()->assertDontSee('trip-share', false)->assertDontSee('trip-download-button', false);
     }
 
     private function reader(string $who): User

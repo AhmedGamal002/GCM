@@ -126,8 +126,8 @@ class DriverTripPagesTest extends TripTestCase
 
         foreach (['My trips', 'On site', 'Upload', 'Current photo', 'Take the live location and the live photo to create the trip.',
             'Choose the project and the vehicle first: they are written on the photo.', 'The project or the vehicle changed. Take the photo again.',
-            'Share', 'This browser cannot share photos, so the photo was downloaded. Send it from WhatsApp.',
-            'The photo could not be loaded. Check your connection and press Share again.', 'The photo is ready. Press Share again.',
+            'Share', 'Download', 'This browser cannot share photos, so the photo was downloaded. Send it from WhatsApp.',
+            'The photo could not be loaded. Check your connection and try again.', 'The photo is ready. Press Share again.',
             'Choose the chat in WhatsApp, press Ctrl+V to paste the photo, then send it.',
             'Choose the chat in WhatsApp and attach the photo from your downloads.', 'The photo is copied', 'The photo was downloaded', 'Open WhatsApp',
             'If WhatsApp did not open, install its app on this computer.'] as $key) {

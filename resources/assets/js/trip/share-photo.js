@@ -5,7 +5,7 @@
  *
  *   const share = sharePhoto();   share.load(url, name)   // no url = the trip has no photo
  *
- * Works on _share-photo.blade.php (the button and its texts) and the page's #trip-share-note, in the details page of
+ * Works on _share-photo.blade.php (the two buttons and their texts) and the page's #trip-share-note, in the details page of
  * every role that may open the photo: GCM staff, the client's accounts and the driver.
  *
  * One button, «مشاركة», that does the same on every device (product owner, 2026-12-23): the device's own share window
@@ -13,6 +13,8 @@
  *  - A browser that cannot share files, or a share window that failed: on a computer the photo is copied, a window says to
  *    choose the chat and press Ctrl+V, and WhatsApp's app opens (its app, not its site); on a phone it is downloaded.
  *  - Copying refused: the photo is downloaded to be attached.
+ *
+ * Beside it «تحميل» (product owner, 2026-12-24): the same photo saved on the device, named after the trip.
  *
  * The photo is fetched when the page shows it, not on the click: a browser opens the share list, writes the clipboard or
  * opens an app only straight from the tap.
@@ -44,7 +46,8 @@ async function asPng(blob) {
 
 export function sharePhoto() {
   const box = document.getElementById('trip-share');
-  const button = document.getElementById('trip-share-button');
+  const buttons = [document.getElementById('trip-share-button'), document.getElementById('trip-download-button')];
+  const [shareButton, downloadButton] = buttons;
   const note = document.getElementById('trip-share-note');
   const t = JSON.parse(box.dataset.texts);
   let photo = null; // the File, once it is here
@@ -59,7 +62,7 @@ export function sharePhoto() {
   }
 
   async function fetchPhoto() {
-    button.disabled = true;
+    buttons.forEach((button) => (button.disabled = true));
     const wanted = source.url;
 
     try {
@@ -76,7 +79,7 @@ export function sharePhoto() {
     } catch (error) {
       photo = null; // the next press tries again
     } finally {
-      button.disabled = false;
+      buttons.forEach((button) => (button.disabled = false));
     }
   }
 
@@ -134,7 +137,8 @@ export function sharePhoto() {
     notify(message + ' ' + t.no_app, false);
   }
 
-  button.addEventListener('click', async function () {
+  /** Runs the button's action on the photo; one that did not load with the page is asked for again first. */
+  async function withPhoto(action) {
     notify('', false);
 
     if (!photo) {
@@ -142,8 +146,11 @@ export function sharePhoto() {
       if (!photo) return notify(t.failed, true);
     }
 
-    return send();
-  });
+    return action();
+  }
+
+  shareButton.addEventListener('click', () => withPhoto(send));
+  downloadButton.addEventListener('click', () => withPhoto(download));
 
   return {
     load(url, name) {
