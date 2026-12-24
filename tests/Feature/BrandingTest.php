@@ -97,4 +97,38 @@ class BrandingTest extends TestCase
         $this->assertStringContainsString('GLOBAL CLEAR MISSION', $html);
         $this->assertStringNotContainsString('Digitswat', $html);
     }
+
+    /** On the server the site's folder is a copy of public/, and the designer edits the copy. */
+    public function test_an_edit_to_the_designers_css_in_the_sites_own_folder_changes_its_version(): void
+    {
+        $site = sys_get_temp_dir().'/gcm-site-'.uniqid();
+        $css = $site.'/assets/css/gcm_custom.css';
+        mkdir(dirname($css), 0777, true);
+        $server = ['SCRIPT_FILENAME' => $site.'/index.php'];
+
+        try {
+            file_put_contents($css, 'a{}');
+            touch($css, 1790000000);
+            $this->withServerVariables($server)->get('/login')->assertSee('assets/css/gcm_custom.css?v=1790000000-3', false);
+
+            // an FTP program that keeps the old date: the size still changes it
+            file_put_contents($css, 'a{color:red}');
+            touch($css, 1790000000);
+            clearstatcache();
+            $this->withServerVariables($server)->get('/login')->assertSee('assets/css/gcm_custom.css?v=1790000000-12', false);
+        } finally {
+            unlink($css);
+            rmdir($site.'/assets/css');
+            rmdir($site.'/assets');
+            rmdir($site);
+        }
+    }
+
+    public function test_the_designers_css_falls_back_to_the_projects_own_file(): void
+    {
+        $file = public_path('assets/css/gcm_custom.css');
+
+        $this->withServerVariables(['SCRIPT_FILENAME' => sys_get_temp_dir().'/nowhere/index.php'])->get('/login')
+            ->assertSee('assets/css/gcm_custom.css?v='.filemtime($file).'-'.filesize($file), false);
+    }
 }

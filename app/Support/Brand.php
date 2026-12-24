@@ -49,4 +49,18 @@ final class Brand
     {
         return public_path('assets/img/branding/logo-email.png');
     }
+
+    /**
+     * The designer's stylesheet, with a version that changes with every edit so browsers fetch it at once. The file is
+     * read next to the index.php that is running: on the server the site's folder is a copy of public/, and that copy
+     * is the one the designer edits over FTP. The size is there for FTP programs that keep the file's old date.
+     */
+    public static function customCssUrl(): string
+    {
+        $css = 'assets/css/gcm_custom.css';
+        $served = dirname((string) request()->server('SCRIPT_FILENAME')).'/'.$css;
+        $file = is_file($served) ? $served : public_path($css);
+
+        return asset($css).(is_file($file) ? '?v='.filemtime($file).'-'.filesize($file) : '');
+    }
 }

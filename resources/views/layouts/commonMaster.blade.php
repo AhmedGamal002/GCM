@@ -44,7 +44,7 @@ $contentLayout = (isset($container) ? (($container === 'container-xxl') ? "layou
   @include('layouts/sections/scriptsIncludes' . $isFront)
 
   <!-- GCM custom styles — keep this LAST so it overrides theme/vendor/page styles (edited by the designer, no build step) -->
-  <link id="gcm-custom-css" rel="stylesheet" href="{{ asset('assets/css/gcm_custom.css') }}?v={{ @filemtime(public_path('assets/css/gcm_custom.css')) }}" />
+  <link id="gcm-custom-css" rel="stylesheet" href="{{ \App\Support\Brand::customCssUrl() }}" />
 </head>
 
 <body @if(auth()->user() instanceof \App\Models\User && auth()->user()->hasAnyRole(['auditor', 'contractor_user']) && ! auth()->user()->hasAnyRole(['system_admin', 'data_entry'])) data-gcm-view-only="1" @endif>
